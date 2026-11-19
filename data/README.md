@@ -13,13 +13,22 @@ Extraia cada base em sua própria subpasta, sem misturar, e sem rodar nada de de
 
 ```
 data/
-├── parkinsonhw/        <- ParkinsonHW-UCI395.zip  (+ ParkinsonHW-UCI358-edicao-anterior.zip)
+├── parkinsonhw395/     <- ParkinsonHW-UCI395.zip
+├── parkinsonhw358/     <- ParkinsonHW-UCI358-edicao-anterior.zip   (conferência apenas)
 ├── zhu2025/            <- Zhu-2025-Parkinson-desenho-smartphone.zip
 ├── diagramo/           <- DiaGraMo-Zenodo-21236910.zip
-├── drotar-dobes/       <- Drotar-Dobes-Dysgraphia.zip
+├── drotar/             <- Drotar-Dobes-Dysgraphia.zip, e o ZIP interno em drotar/raw/
 ├── newhandpd/          <- NewHandPD-HealthySignals.zip + NewHandPD-PatientSignals.zip
 └── svc2004/            <- SVC2004-HKUST-Task2.zip
 ```
+
+Esses são os nomes que `scripts/common.py` espera. O Drotár–Dobeš tem um ZIP dentro do ZIP:
+extraia `dataSciRep_public.zip` em `data/drotar/raw/`, de modo que exista
+`data/drotar/raw/dataSciRep_public/user00006/session00001/…svc`.
+
+A edição UCI 358 do ParkinsonHW é extraída só para a conferência de duplicatas registrada em
+`protocols/PROTOCOL-parkinsonhw.md`; **ela não entra em nenhuma coorte** (35 dos seus 40
+arquivos são idênticos byte a byte aos da edição 395).
 
 O estudo anterior do DiaGraMo esperava o caminho
 `data/DiaGraMo-project/data/raw_data/handwriting_data/data_SVC/`; se for reaproveitar aqueles

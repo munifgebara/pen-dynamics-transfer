@@ -1,17 +1,54 @@
-# scripts/ — runners por base
+# Runners
 
-Convenção herdada do estudo do DiaGraMo (`../reference/diagramo/scripts/`): um script por etapa,
-prefixado pela base e numerado na ordem de execução, lendo de `data/` e escrevendo em `runs/`.
+Numbered in execution order. Each takes an optional list of cohort names
+(`svc2004`, `parkinsonhw`, `zhu`, `drotar`, `pahaw`); with none it runs every cohort.
+All paths, seeds, the SVM grid and the cohort registry live in [`common.py`](common.py);
+[`stats.py`](stats.py) is the participant-level bootstrap and randomisation, copied unchanged
+from the DiaGraMo study.
 
+| script | what it does | writes under `runs/<cohort>/` |
+|---|---|---|
+| `h0_visual_check.py` | contact sheets per cohort, plus the axis-order control | `../visual_check/` |
+| `h1_render_features.py` | audit, render every declared variant (V0 and V3), LPQ, build and checksum both split sets | `audit/`, `images/`, `features/`, `splits/` |
+| `h2_encodings.py` | **E1** — independent nested SVM per encoding, geometry and task | `e1_encodings/` |
+| `h3_selection_controls.py` | **E2** — training-only encoding selection and the two spatial controls | `e2_selection/` |
+| `h4_baseline_features.py` | 83 kinematic attributes and frozen ResNet18 embeddings | `features/` |
+| `h5_competitive.py` | **E3** — the four competitive pipelines on identical folds | `e3_competitive/` |
+| `h6_confirm.py` | **E4** — the same arms plus the geometry-selection arms on fresh splits | `e4_confirmation/` |
+| `h7_report.py` | assembles every summary into Markdown tables | prints to stdout |
+| `a1_parkinsonhw_source.py` | ParkinsonHW addendum A — acquisition-source control | `a1_source_among_pd/`, `a2_within_hw_dataset/` |
+| `a2_parkinsonhw_nuisance.py` | addenda B/C — what capture alone reaches, on three sub-cohorts | `b1_*/` |
+| `a3_parkinsonhw_clean.py` | addendum C2 — the clean sub-cohort on confirmation splits | `c2_clean_confirmation/` |
+| `a4_capture_floor.py` | addendum D — the capture-artefact floor, in every cohort | `d1_capture_floor/` |
+| `v1_svc2004_check.py` | reader and renderer verification, writer-independent | `v1_verification/` |
+| `v2_pahaw_control.py` | regression control on PaHaW, T2–T4 and all eight tasks | `v2_control_t234*/`, `e4_confirmation/` |
+
+A full run from a clean checkout:
+
+```powershell
+.venv\Scripts\python scripts\h1_render_features.py
 ```
-h1_<base>_inventory.py     inventário e auditoria dos arquivos brutos (contagens, SHA-256, canais)
-h2_<base>_render.py         renderiza as variantes de minimapa que a base permite
-h3_<base>_lpq_svm.py        LPQ + SVM com CV aninhada separada por participante
-h4_<base>_kinematic.py      linha de base cinemática/pressão
-h5_<base>_transfer.py       features ResNet18 congelado (e CNN, se for o caso)
-h6_<base>_fusion.py         fusão por participante e métricas finais
-h7_<base>_analyze.py        tabelas, intervalos bootstrap, testes de randomização
+
+```powershell
+.venv\Scripts\python scripts\h2_encodings.py; .venv\Scripts\python scripts\h3_selection_controls.py; .venv\Scripts\python scripts\h4_baseline_features.py
 ```
 
-Cada etapa com escolha de projeto grava um `config.json` e um `DECISION.md` ao lado da saída.
-Nenhum script decide nada olhando métrica de teste.
+```powershell
+.venv\Scripts\python scripts\h5_competitive.py; .venv\Scripts\python scripts\h6_confirm.py
+```
+
+```powershell
+.venv\Scripts\python scripts\a1_parkinsonhw_source.py; .venv\Scripts\python scripts\a2_parkinsonhw_nuisance.py; .venv\Scripts\python scripts\a3_parkinsonhw_clean.py
+```
+
+```powershell
+.venv\Scripts\python scripts\a4_capture_floor.py
+```
+
+```powershell
+.venv\Scripts\python scripts\v1_svc2004_check.py; .venv\Scripts\python scripts\v2_pahaw_control.py
+```
+
+```powershell
+.venv\Scripts\python scripts\h7_report.py > RESULTS-tables.md
+```

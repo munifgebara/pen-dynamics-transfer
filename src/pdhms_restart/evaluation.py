@@ -22,6 +22,14 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 
+DEFAULT_POSITIVE_LABEL = "PD"
+"""Class code treated as the positive class when a caller does not declare one.
+
+PaHaW (the cohort this package was written for) codes its positive class ``PD``; every
+other cohort declares its own code in its reader and passes it to :func:`run_nested_cv`.
+"""
+
+
 @dataclass(frozen=True)
 class Candidate:
     """One SVM configuration considered only in inner validation."""
@@ -161,8 +169,13 @@ def run_nested_cv(
     features: np.ndarray,
     split_payload: dict[str, Any],
     candidates: list[Candidate],
+    positive_label: str = DEFAULT_POSITIVE_LABEL,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Tune in inner splits and predict every outer test participant."""
+    """Tune in inner splits and predict every outer test participant.
+
+    ``positive_label`` is the class code mapped to 1; it defaults to PaHaW's ``PD`` so
+    that existing callers are unaffected.
+    """
 
     metadata = metadata.reset_index(drop=True).copy()
     metadata["subject_id"] = metadata["subject_id"].astype(str).str.zfill(5)
@@ -190,8 +203,8 @@ def run_nested_cv(
                     inner_train_mask = train_mask & metadata["subject_id"].isin(inner_train_subjects).to_numpy()
                     validation_mask = train_mask & metadata["subject_id"].isin(validation_subjects).to_numpy()
                     model = make_model(candidate)
-                    y_inner = (metadata.loc[inner_train_mask, "label"].to_numpy() == "PD").astype(int)
-                    y_validation = (metadata.loc[validation_mask, "label"].to_numpy() == "PD").astype(int)
+                    y_inner = (metadata.loc[inner_train_mask, "label"].to_numpy() == positive_label).astype(int)
+                    y_validation = (metadata.loc[validation_mask, "label"].to_numpy() == positive_label).astype(int)
                     model.fit(features[inner_train_mask], y_inner)
                     predicted = model.predict(features[validation_mask])
                     fold_scores.append(
@@ -224,8 +237,8 @@ def run_nested_cv(
                     row["selected"] = True
                     break
             model = make_model(best_candidate)
-            y_train = (train_rows["label"].to_numpy() == "PD").astype(int)
-            y_test = (test_rows["label"].to_numpy() == "PD").astype(int)
+            y_train = (train_rows["label"].to_numpy() == positive_label).astype(int)
+            y_test = (test_rows["label"].to_numpy() == positive_label).astype(int)
             model.fit(features[train_mask], y_train)
             y_pred = model.predict(features[test_mask]).astype(int)
             scores = model.decision_function(features[test_mask]).astype(float)
