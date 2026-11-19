@@ -9,3 +9,6 @@ runs/*
 __pycache__/
 *.egg-info/
 *.pyc
+# Vinculo (junction) somente leitura para a pasta dos ZIPs das bases:
+# os arquivos originais nunca entram neste repositorio
+datasets/

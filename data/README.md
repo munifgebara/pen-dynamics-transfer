@@ -1,8 +1,13 @@
 # data/ — onde extrair as bases
 
-Nada nesta pasta vai para o git. Os ZIPs originais estão em
-`C:\Users\munif\doutorado\Datasets\` com os SHA-256 conferidos em
-`../reference/LEVANTAMENTO_DATASETS.md`.
+Nada nesta pasta vai para o git, só este README.
+
+Os ZIPs originais estão em `C:\Users\munif\doutorado\Datasets\`, alcançável de dentro do projeto
+como **`../datasets/`** (um vínculo do tipo junction, criado em 2026-11-19). Esse caminho é
+**somente leitura**: leia e extraia de lá para cá, e não escreva, mova nem apague nada através
+dele — do outro lado está a coleção original, com os SHA-256 registrados em
+`../reference/LEVANTAMENTO_DATASETS.md`. O vínculo não é protegido pelo sistema de arquivos; a
+regra é de disciplina, e uma escrita através dele atinge a pasta real.
 
 Extraia cada base em sua própria subpasta, sem misturar, e sem rodar nada de dentro delas:
 
