@@ -1,0 +1,11 @@
+# Gravações das bases (não são nossas para redistribuir): conteúdo fora, instruções dentro
+data/*
+!data/README.md
+# Minimapas gerados, features, predições, checkpoints, logs
+runs/*
+!runs/.gitkeep
+# Ambiente local
+.venv/
+__pycache__/
+*.egg-info/
+*.pyc
