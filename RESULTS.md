@@ -31,7 +31,7 @@ at all** — the device sampling period and the session clock origin.
 | DiaGraMo | 273 | 14 tasks, both kinds | 0.658 | 0.708 | 0.716 | 0.453 | gain over the narrow floor, but see finding 5 |
 | Character Trajectories | 853 rec. | 20 characters, one writer | 0.982 | 0.996 | 0.998 | 0.501 | null, as registered |
 
-Six findings.
+Seven findings.
 
 1. **The method transfers to Parkinson's disease on constrained drawing tasks, and clearly.**
    On Zhu et al. the minimap arm beats the static trace by **0.252** macro F1 (95 % CI
@@ -74,6 +74,13 @@ Six findings.
    what H1 and H2 were really measuring. Within LPQ the gains on ParkinsonHW and Zhu are +0.086
    and +0.109, real and positional; whether they survive the same baseline is **unmeasured**.
    This is the first thing to run, and it can change the paper's headline number. §8 item 7.
+
+7. **A null channel is as good as a real one, for the backbone — and nowhere near it, for LPQ.**
+   Added after addendum E. Painting a channel that carries nothing about the writer (acquisition
+   order, smoothness-matched AR(1), white noise) leaves the LPQ arm at its static baseline while
+   the real speed channel gains +0.109: the gain is the channel's **content**, which the spatial
+   controls could not have shown, since they keep the real values. Under the frozen backbone every
+   arm — bare trace, real minimap, white-noise minimap — lands at 0.88–0.91 on Zhu. §3.1.
 
 ---
 
@@ -128,6 +135,45 @@ This is the cleanest cohort in the study. Every recording starts its clock at ze
 device samples at 60 Hz, so the two capture descriptors are constant and the floor is exactly
 chance. Forty-three of the 83 kinematic attributes are also constant here, for want of
 pressure and pen angles — and the method still wins, on three columns of data.
+
+**Addendum E: the null-channel probe, and the +0.252 taken apart.** The spatial controls move the
+*real* values, so they cannot tell whether the benefit is the channel's content or the mere act of
+adding a channel that varies. So we painted channels that carry nothing about the writer — the
+acquisition index as a ramp, an AR(1) sequence whose lag-1 autocorrelation is taken from that
+recording's own signal so the smoothness matches, and white noise — through the identical renderer.
+Confirmation splits, participant macro F1:
+
+| arm | LPQ | frozen ResNet18 |
+|---|---|---|
+| static trace | 0.6272 | **0.8926** |
+| real minimap (speed) | **0.7362** | 0.8787 |
+| null: acquisition order | 0.6561 | 0.9137 |
+| null: AR(1), smoothness-matched | 0.6125 | 0.8860 |
+| null: white noise | 0.6154 | 0.8996 |
+
+**H6 holds under LPQ, and it is a control this method had never faced.** The real channel gains
++0.109 (CI +0.036 to +0.189, *p* = 0.006); the nulls gain +0.029, −0.015, −0.012, every interval
+across zero, every *p* ≥ 0.29. The gain is in what the channel contains. H7 — which predicted a
+null would recover half the gain — is refused. The +0.029 is the ramp, the null declared weakest in
+advance because it still encodes the trace's parameterisation, and it is reported at the edge of the
+band rather than inside it.
+
+**Under the backbone the question is moot, because there is no encoding gain to explain.** The bare
+trace reaches 0.8926 and the real minimap 0.8787 (+0.014 for static, *p* = 0.64), with every null
+in the same place. Nothing painted on the stroke changes what this descriptor does here.
+
+**So Zhu's headline +0.252 is two things added together and credited to one.** It is the ResNet18
+minimap (0.8787) over `lpq_static` (0.6272): an **encoding** gain of +0.109, which no null
+reproduces and which the spatial controls remove, plus a **descriptor** gain — the backbone's bare
+trace beats the LPQ minimap by +0.156 (CI +0.061 to +0.261) and its own minimap by +0.014. This is
+the second cohort where a within-descriptor baseline removes the ResNet18 margin, after DiaGraMo,
+and the first on confirmation splits.
+
+**One unregistered reading, flagged as such.** The rule says the encoding helps when the label is
+not already in the shape. Here the task fixes the figure, so the premise looked satisfied — but the
+backbone reads the label off the bare trace at 0.893, so for *that* descriptor the shape does carry
+it. If that survives the other cohorts, the antecedent of the rule is a property of the descriptor
+rather than of the task. One cohort of 58 participants; recorded as a hypothesis, not a finding.
 
 ### 3.2 ParkinsonHW — a real gain, inside a contaminated dataset
 

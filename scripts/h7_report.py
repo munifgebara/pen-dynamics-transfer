@@ -206,6 +206,24 @@ def main() -> None:
                     print(table(frame, CONTRAST_COLUMNS))
                     print()
 
+        if name == "zhu":
+            section("Addendum E — the null-channel probe (H6, H7)")
+            for step, title in (
+                ("n1_null_screening", "Null channels, screening splits"),
+                ("n1_null_confirmation", "Null channels, confirmation splits"),
+            ):
+                emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
+                path = cohort.out_dir(step) / "contrasts.csv"
+                if path.exists():
+                    frame = pd.read_csv(path)
+                    frame = frame[
+                        (frame.endpoint == "participant")
+                        & frame.contrast.str.startswith(("lpq_static -", "resnet18_static -"))
+                    ]
+                    print(f"**{title} — contrasts against each descriptor's own static arm**\n")
+                    print(table(frame, CONTRAST_COLUMNS))
+                    print()
+
         if name == "chartraj":
             section("Addendum A — the canonical 20-class character problem")
             for which in ("screening", "confirmation"):

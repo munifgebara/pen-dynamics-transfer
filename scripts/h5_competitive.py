@@ -88,6 +88,12 @@ def arm_inputs(cohort: Cohort, arm: str) -> tuple[dict[str, np.ndarray], list]:
         # Addendum C: the bare trace under this descriptor, which the baseline for a ResNet18
         # control has to be. The `lpq_static` arm is a different descriptor and a different grid.
         return {"static": load_features(cohort, "V0_static_resnet18")}, logistic_models()
+    if arm.startswith("lpq_null_"):
+        # Addendum E: one null channel, one candidate, so no selection enters the comparison.
+        return {arm: load_features(cohort, f"null_{arm.removeprefix('lpq_null_')}_lpq_rgb")}, svm_models
+    if arm.startswith("resnet18_null_"):
+        kind = arm.removeprefix("resnet18_null_")
+        return {arm: load_features(cohort, f"null_{kind}_resnet18")}, logistic_models()
     if arm in ("resnet18_circular_shift", "resnet18_joint_permutation"):
         # Addendum C: the same control rasters the LPQ controls were computed on, same seeds,
         # described by the frozen backbone instead of LPQ.

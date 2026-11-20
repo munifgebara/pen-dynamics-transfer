@@ -407,6 +407,81 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | resnet18_selected | 0.879 | [0.803, 0.945] | 0.883 | 0.957 | 0.867 |
 
 
+## Addendum E — the null-channel probe (H6, H7)
+
+**Null channels, screening splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.683 | [0.584, 0.770] | 0.695 | 0.760 | 0.687 |
+| lpq_selected | 0.750 | [0.650, 0.841] | 0.755 | 0.821 | 0.748 |
+| resnet18_static | 0.896 | [0.836, 0.948] | 0.899 | 0.968 | 0.891 |
+| resnet18_selected | 0.886 | [0.817, 0.945] | 0.889 | 0.956 | 0.868 |
+| lpq_null_index | 0.676 | [0.577, 0.767] | 0.688 | 0.754 | 0.681 |
+| lpq_null_noise_ar1 | 0.668 | [0.571, 0.758] | 0.671 | 0.708 | 0.644 |
+| lpq_null_noise_white | 0.642 | [0.540, 0.736] | 0.653 | 0.688 | 0.632 |
+| resnet18_null_index | 0.924 | [0.868, 0.969] | 0.927 | 0.983 | 0.907 |
+| resnet18_null_noise_ar1 | 0.903 | [0.828, 0.965] | 0.906 | 0.958 | 0.877 |
+| resnet18_null_noise_white | 0.903 | [0.840, 0.955] | 0.906 | 0.960 | 0.866 |
+
+**Null channels, screening splits — contrasts against each descriptor's own static arm**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.067 | -0.143 | 0.007 | 0.090 | 1.000 |
+| participant | lpq_static - resnet18_static | -0.213 | -0.314 | -0.119 | 0.000 | 0.004 |
+| participant | lpq_static - resnet18_selected | -0.203 | -0.305 | -0.107 | 0.000 | 0.011 |
+| participant | lpq_static - lpq_null_index | 0.006 | -0.031 | 0.045 | 0.751 | 1.000 |
+| participant | lpq_static - lpq_null_noise_ar1 | 0.015 | -0.035 | 0.065 | 0.572 | 1.000 |
+| participant | lpq_static - lpq_null_noise_white | 0.040 | -0.006 | 0.092 | 0.121 | 1.000 |
+| participant | lpq_static - resnet18_null_index | -0.241 | -0.339 | -0.151 | 0.000 | 0.004 |
+| participant | lpq_static - resnet18_null_noise_ar1 | -0.220 | -0.326 | -0.119 | 0.000 | 0.007 |
+| participant | lpq_static - resnet18_null_noise_white | -0.220 | -0.317 | -0.130 | 0.000 | 0.004 |
+| participant | resnet18_static - resnet18_selected | 0.010 | -0.018 | 0.039 | 0.545 | 1.000 |
+| participant | resnet18_static - lpq_null_index | 0.220 | 0.123 | 0.321 | 0.000 | 0.010 |
+| participant | resnet18_static - lpq_null_noise_ar1 | 0.229 | 0.129 | 0.331 | 0.000 | 0.007 |
+| participant | resnet18_static - lpq_null_noise_white | 0.254 | 0.156 | 0.356 | 0.000 | 0.004 |
+| participant | resnet18_static - resnet18_null_index | -0.028 | -0.064 | 0.003 | 0.165 | 1.000 |
+| participant | resnet18_static - resnet18_null_noise_ar1 | -0.007 | -0.048 | 0.032 | 0.707 | 1.000 |
+| participant | resnet18_static - resnet18_null_noise_white | -0.007 | -0.042 | 0.025 | 0.707 | 1.000 |
+
+**Null channels, confirmation splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.627 | [0.519, 0.725] | 0.635 | 0.713 | 0.661 |
+| lpq_selected | 0.736 | [0.634, 0.829] | 0.741 | 0.819 | 0.751 |
+| resnet18_static | 0.893 | [0.825, 0.952] | 0.896 | 0.971 | 0.891 |
+| resnet18_selected | 0.879 | [0.803, 0.945] | 0.883 | 0.957 | 0.867 |
+| lpq_null_index | 0.656 | [0.549, 0.755] | 0.667 | 0.735 | 0.672 |
+| lpq_null_noise_ar1 | 0.613 | [0.507, 0.710] | 0.616 | 0.641 | 0.603 |
+| lpq_null_noise_white | 0.615 | [0.511, 0.711] | 0.625 | 0.664 | 0.613 |
+| resnet18_null_index | 0.914 | [0.847, 0.969] | 0.916 | 0.976 | 0.903 |
+| resnet18_null_noise_ar1 | 0.886 | [0.807, 0.952] | 0.889 | 0.952 | 0.877 |
+| resnet18_null_noise_white | 0.900 | [0.828, 0.959] | 0.903 | 0.964 | 0.866 |
+
+**Null channels, confirmation splits — contrasts against each descriptor's own static arm**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.109 | -0.189 | -0.036 | 0.006 | 0.134 |
+| participant | lpq_static - resnet18_static | -0.265 | -0.380 | -0.159 | 0.000 | 0.004 |
+| participant | lpq_static - resnet18_selected | -0.252 | -0.374 | -0.131 | 0.000 | 0.009 |
+| participant | lpq_static - lpq_null_index | -0.029 | -0.081 | 0.020 | 0.286 | 1.000 |
+| participant | lpq_static - lpq_null_noise_ar1 | 0.015 | -0.043 | 0.069 | 0.625 | 1.000 |
+| participant | lpq_static - lpq_null_noise_white | 0.012 | -0.055 | 0.077 | 0.731 | 1.000 |
+| participant | lpq_static - resnet18_null_index | -0.286 | -0.401 | -0.178 | 0.000 | 0.004 |
+| participant | lpq_static - resnet18_null_noise_ar1 | -0.259 | -0.378 | -0.142 | 0.000 | 0.007 |
+| participant | lpq_static - resnet18_null_noise_white | -0.272 | -0.387 | -0.160 | 0.000 | 0.004 |
+| participant | resnet18_static - resnet18_selected | 0.014 | -0.039 | 0.062 | 0.636 | 1.000 |
+| participant | resnet18_static - lpq_null_index | 0.237 | 0.131 | 0.352 | 0.000 | 0.007 |
+| participant | resnet18_static - lpq_null_noise_ar1 | 0.280 | 0.180 | 0.389 | 0.000 | 0.004 |
+| participant | resnet18_static - lpq_null_noise_white | 0.277 | 0.177 | 0.385 | 0.000 | 0.004 |
+| participant | resnet18_static - resnet18_null_index | -0.021 | -0.068 | 0.017 | 0.325 | 1.000 |
+| participant | resnet18_static - resnet18_null_noise_ar1 | 0.007 | -0.046 | 0.056 | 0.878 | 1.000 |
+| participant | resnet18_static - resnet18_null_noise_white | -0.007 | -0.060 | 0.040 | 0.801 | 1.000 |
+
+
 ---
 
 # Drotar-Dobes - dysgraphia in children, full channel set

@@ -263,3 +263,56 @@ participants is reported as one cohort's control and nothing more.
 
 **Declared limitation.** 58 participants, 116 recordings. Whatever this shows, it shows on one
 small cohort, and H7 holding here would require the other cohorts before any general claim.
+
+## Addendum E — what N1 found on Zhu (20 November 2026, after the run)
+
+Participant macro F1, confirmation splits (screening agrees throughout and is in `RESULTS.md`):
+
+| arm | LPQ | frozen ResNet18 |
+|---|---|---|
+| static trace | 0.6272 | 0.8926 |
+| real minimap (speed) | **0.7362** | 0.8787 |
+| null: acquisition order | 0.6561 | 0.9137 |
+| null: AR(1), smoothness-matched | 0.6125 | 0.8860 |
+| null: white noise | 0.6154 | 0.8996 |
+
+**H6 holds under LPQ, and it is a control the method had not faced.** The real speed channel gains
++0.109 over the static trace (CI +0.036 to +0.189, p = 0.006). The three null channels gain +0.029,
+−0.015 and −0.012, every interval across zero, every p ≥ 0.29. The gain is in what the channel
+contains, not in the act of adding a channel. H7 predicted at least +0.055 from a null and is
+refused.
+
+The +0.029 from the acquisition-order ramp sits at the edge of the ±0.03 band. That is the null the
+addendum declared weakest, because a ramp still encodes how the trace was parameterised in time.
+It is reported at the edge rather than rounded into the null group.
+
+**Under the frozen backbone the question is moot, because there is no encoding gain to explain.**
+The bare trace reaches 0.8926 and the real minimap 0.8787 (contrast +0.014 for the static trace,
+p = 0.64). Every null is in the same place. Nothing painted on the stroke changes what this
+descriptor does on this cohort.
+
+### The consequence for the headline margin, measured rather than inferred
+
+Zhu's reported Δ of +0.252 is the best minimap arm (ResNet18, 0.8787) over `lpq_static` (0.6272).
+This run separates that into two quantities that the definition had added together:
+
+* an **encoding** gain of **+0.109**, under LPQ, which no null channel reproduces and which the
+  spatial controls remove;
+* a **descriptor** gain, of which the clearest measurement is that the backbone's *bare trace*
+  beats the LPQ minimap by **+0.156** (CI +0.061 to +0.261) and the backbone's own minimap by
+  +0.014.
+
+The headline number is the sum, attributed to the encoding. This is the second cohort where a
+within-descriptor baseline removes the ResNet18 margin, after DiaGraMo (addendum C), and the first
+on confirmation splits. `resnet18_static` on the clean ParkinsonHW sub-cohort is the remaining
+measurement and is not run here.
+
+### An unregistered reading, flagged as such
+
+The study's rule says the encoding helps when the label is not already in the shape. On Zhu the
+task fixes the figure, so the premise was taken to hold. The backbone reads the label off the bare
+trace at 0.893, so for *that* descriptor the shape does carry the label on this cohort. If this
+survives the other cohorts, then "the label is not in the shape" is a property of the
+**descriptor**, not of the task, and the rule has to be stated relative to one. That is an
+interpretation of one cohort of 58 participants, it was not registered, and it is recorded here as
+a hypothesis for a later study rather than as a finding.
