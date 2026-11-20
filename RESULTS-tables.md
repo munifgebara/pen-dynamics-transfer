@@ -807,6 +807,69 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | selected:joint_permutation | 0.657 | [0.613, 0.699] | 0.658 | 0.726 | 0.617 |
 
 
+## Addendum C — the spatial controls under the frozen ResNet18 (H4, H5)
+
+**ResNet18 controls, all 14 slots, screening splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| resnet18_static | 0.714 | [0.669, 0.757] | 0.714 | 0.788 | 0.604 |
+| resnet18_selected | 0.708 | [0.664, 0.751] | 0.708 | 0.771 | 0.598 |
+| resnet18_circular_shift | 0.709 | [0.663, 0.752] | 0.708 | 0.785 | 0.603 |
+| resnet18_joint_permutation | 0.725 | [0.680, 0.766] | 0.724 | 0.788 | 0.605 |
+
+**ResNet18 controls, all 14 slots, screening splits — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | resnet18_static - resnet18_selected | 0.006 | -0.019 | 0.030 | 0.639 | 1.000 |
+| participant | resnet18_static - resnet18_circular_shift | 0.005 | -0.018 | 0.028 | 0.653 | 1.000 |
+| participant | resnet18_static - resnet18_joint_permutation | -0.011 | -0.035 | 0.013 | 0.385 | 1.000 |
+| participant | resnet18_selected - resnet18_circular_shift | -0.001 | -0.023 | 0.021 | 0.958 | 1.000 |
+| participant | resnet18_selected - resnet18_joint_permutation | -0.017 | -0.039 | 0.006 | 0.144 | 0.726 |
+| participant | resnet18_circular_shift - resnet18_joint_permutation | -0.016 | -0.036 | 0.004 | 0.121 | 0.726 |
+
+**ResNet18 controls, graphomotor slots**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| resnet18_static | 0.671 | [0.626, 0.715] | 0.670 | 0.726 | 0.584 |
+| resnet18_selected | 0.660 | [0.615, 0.703] | 0.659 | 0.707 | 0.576 |
+| resnet18_circular_shift | 0.659 | [0.615, 0.701] | 0.658 | 0.716 | 0.580 |
+| resnet18_joint_permutation | 0.672 | [0.628, 0.715] | 0.671 | 0.723 | 0.583 |
+
+**ResNet18 controls, graphomotor slots — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | resnet18_static - resnet18_selected | 0.012 | -0.017 | 0.039 | 0.423 | 1.000 |
+| participant | resnet18_static - resnet18_circular_shift | 0.012 | -0.016 | 0.040 | 0.394 | 1.000 |
+| participant | resnet18_static - resnet18_joint_permutation | -0.001 | -0.031 | 0.029 | 0.953 | 1.000 |
+| participant | resnet18_selected - resnet18_circular_shift | 0.001 | -0.024 | 0.026 | 0.965 | 1.000 |
+| participant | resnet18_selected - resnet18_joint_permutation | -0.012 | -0.038 | 0.013 | 0.328 | 1.000 |
+| participant | resnet18_circular_shift - resnet18_joint_permutation | -0.013 | -0.038 | 0.011 | 0.298 | 1.000 |
+
+**ResNet18 controls, writing slots**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| resnet18_static | 0.726 | [0.681, 0.771] | 0.723 | 0.785 | 0.655 |
+| resnet18_selected | 0.719 | [0.673, 0.763] | 0.716 | 0.794 | 0.663 |
+| resnet18_circular_shift | 0.699 | [0.652, 0.743] | 0.696 | 0.777 | 0.655 |
+| resnet18_joint_permutation | 0.716 | [0.670, 0.761] | 0.713 | 0.790 | 0.660 |
+
+**ResNet18 controls, writing slots — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | resnet18_static - resnet18_selected | 0.008 | -0.023 | 0.039 | 0.636 | 1.000 |
+| participant | resnet18_static - resnet18_circular_shift | 0.027 | -0.002 | 0.057 | 0.073 | 0.439 |
+| participant | resnet18_static - resnet18_joint_permutation | 0.010 | -0.022 | 0.042 | 0.558 | 1.000 |
+| participant | resnet18_selected - resnet18_circular_shift | 0.020 | -0.002 | 0.042 | 0.074 | 0.439 |
+| participant | resnet18_selected - resnet18_joint_permutation | 0.002 | -0.021 | 0.025 | 0.850 | 1.000 |
+| participant | resnet18_circular_shift - resnet18_joint_permutation | -0.018 | -0.041 | 0.006 | 0.141 | 0.564 |
+
+
 ---
 
 # UCI Character Trajectories - character identity, one writer, non-clinical

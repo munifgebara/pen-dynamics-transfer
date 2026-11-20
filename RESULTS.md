@@ -31,7 +31,7 @@ at all** — the device sampling period and the session clock origin.
 | DiaGraMo | 273 | 14 tasks, both kinds | 0.658 | 0.708 | 0.716 | 0.453 | gain over the narrow floor, but see finding 5 |
 | Character Trajectories | 853 rec. | 20 characters, one writer | 0.982 | 0.996 | 0.998 | 0.501 | null, as registered |
 
-Five findings.
+Six findings.
 
 1. **The method transfers to Parkinson's disease on constrained drawing tasks, and clearly.**
    On Zhu et al. the minimap arm beats the static trace by **0.252** macro F1 (95 % CI
@@ -65,6 +65,15 @@ Five findings.
    on the writing tasks — the reverse of the prediction, and only the writing half clears the
    noise band. §3.6 reports it, and reports the two measurements that limit how much the
    failure can be read as evidence about dynamics at all.
+
+6. **The reported margin is partly a change of descriptor, not of encoding.** Added after the
+   ResNet18 controls were run (addendum C). Δ is the best minimap arm over `lpq_static`, and on
+   four of six cohorts the best minimap arm is the ResNet18 one, so Δ spans two descriptors. On
+   DiaGraMo, the only cohort where a backbone static baseline now exists, **the encoding adds
+   nothing against it in any task set** — which is why the controls had no margin to remove, and
+   what H1 and H2 were really measuring. Within LPQ the gains on ParkinsonHW and Zhu are +0.086
+   and +0.109, real and positional; whether they survive the same baseline is **unmeasured**.
+   This is the first thing to run, and it can change the paper's headline number. §8 item 7.
 
 ---
 
@@ -346,8 +355,43 @@ every value inside ±0.015, every interval across zero, every Holm-corrected *p*
 Addendum B registered this outcome as likely **before** running it, with the reason — the
 controls exist only for the LPQ arm, which has no gain on this cohort, so there is nothing
 positional to destroy on either half. H3 is therefore reported as uninformative, not as
-support, and the missing experiment — spatial controls described by ResNet18 — is named rather
-than approximated.
+support.
+
+**Addendum C: the missing experiment, run — and it dissolved what it was aimed at.** The spatial
+controls described by the frozen ResNet18, on the identical control rasters (verified bit-identical
+to the ones the LPQ controls used), screening splits:
+
+| task set | ResNet18 static | ResNet18 minimap | circular shift | joint permutation |
+|---|---|---|---|---|
+| all 14 | 0.7139 | 0.7082 | 0.7087 | 0.7247 |
+| graphomotor (10) | 0.6715 | 0.6599 | 0.6593 | 0.6723 |
+| writing (4) | 0.7263 | 0.7188 | 0.6989 | 0.7164 |
+
+**H4 fails.** It predicted both controls would cost more than +0.03 on the writing slots. They cost
++0.020 (shift, CI −0.002 to +0.042, *p*_Holm = 0.44) and +0.002 (permutation, CI −0.021 to +0.025,
+*p*_Holm = 1.00). **H5 holds weakly**, as addendum C declared in advance it could only do: the
+margin is not positional. The pre-declared confirmation run is not performed, because addendum C
+made it conditional on a cost outside ±0.03 and neither is.
+
+**The unregistered observation is the important one.** Making the controls interpretable required a
+static trace described by the same backbone — the arm `resnet18_static`, which the pipeline did not
+have. Against it, **the encoding adds nothing on this cohort in any task set**: 0.7263 against
+0.7188 on writing (contrast +0.008 for static, CI −0.023 to +0.039, *p* = 0.64), 0.6715 against
+0.6599 on graphomotor, 0.7139 against 0.7082 on all 14. Three task sets, one direction, every
+contrast a null.
+
+So the +0.069 margin that broke H1 and H2 is the headline definition of Δ — best minimap arm over
+`lpq_static` — and on this cohort the best minimap arm is the ResNet18 one. That quantity is the
+difference between **two descriptors over the same images**, not between two encodings under one
+descriptor. Measured within the descriptor there is no margin here at all, which is why no control
+could remove one.
+
+This bears on the headline table beyond DiaGraMo: on four of the six cohorts with a participant
+endpoint the best minimap arm is the ResNet18 one. Within LPQ the gains are +0.086 (ParkinsonHW
+clean) and +0.109 (Zhu) — still far outside the noise band, and they are the gains the spatial
+controls act on. Whether those cohorts keep a gain against a backbone static baseline is
+**unmeasured**; it needs `resnet18_static` per cohort, which costs no rendering, and an addendum of
+its own first. See §8 item 7.
 
 ### 3.7 UCI Character Trajectories — the null end of the rule, deliberately
 
@@ -538,11 +582,21 @@ the regression control.
 4. ~~Reconcile DiaGraMo's local ZIP with the September 2026 run and add it as a sixth
    cohort.~~ **Done** (§3.6). It is now the cohort that falsified the study's own explanation,
    which makes the next item the priority.
-5. **Run the spatial controls on DiaGraMo described by ResNet18.** The controls exist only for
-   the LPQ arm, which has no gain on that cohort, so the margin that broke H1 and H2 is
-   currently untested for localisation. No new idea is needed: render the two controls, run the
-   frozen backbone over them, compare. This is the single most informative experiment left.
+5. ~~Run the spatial controls on DiaGraMo described by ResNet18.~~ **Done** (§3.6, addendum C).
+   H4 fails, H5 holds weakly, and the test dissolved its own target: within the ResNet18
+   descriptor there is no margin on that cohort for a control to remove. It also turned up the
+   item below.
 6. **Decide what to do about the acquisition-nuisance arm.** On two cohorts it beats everything
    real. Either it becomes a second reported quantity beside the narrow floor, or the protocol
    has to say why duration and sample count are part of the phenomenon in a clinical cohort and
    not a nuisance. It cannot stay unresolved in a paper that argues for floors.
+7. **Run `resnet18_static` on the other five cohorts, and decide what Δ means.** This is now the
+   top item, ahead of everything above. The headline Δ is the best minimap arm over `lpq_static`,
+   and on four of six cohorts the best minimap arm is the ResNet18 one, so Δ mixes a change of
+   encoding with a change of descriptor. On DiaGraMo, where the within-descriptor baseline now
+   exists, the margin does not survive it. The arm needs no rendering — `V0_static_resnet18`
+   already exists for every cohort — so this is one `competitive_run` per cohort on both split
+   families. It has to be registered as an addendum first, with the direction declared, because
+   the answer changes the paper's central number: if the gains on ParkinsonHW and Zhu do not
+   survive it either, the honest headline is +0.086 and +0.109 under one descriptor, not +0.168
+   and +0.252 across two.

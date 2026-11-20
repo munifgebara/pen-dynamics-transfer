@@ -191,6 +191,21 @@ def main() -> None:
             ):
                 emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
 
+            section("Addendum C — the spatial controls under the frozen ResNet18 (H4, H5)")
+            for step, title in (
+                ("e5_resnet_controls_all14", "ResNet18 controls, all 14 slots, screening splits"),
+                ("e5_resnet_controls_graphomotor", "ResNet18 controls, graphomotor slots"),
+                ("e5_resnet_controls_writing", "ResNet18 controls, writing slots"),
+            ):
+                emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
+                path = cohort.out_dir(step) / "contrasts.csv"
+                if path.exists():
+                    frame = pd.read_csv(path)
+                    frame = frame[frame.endpoint == "participant"]
+                    print(f"**{title} — contrasts, participant endpoint**\n")
+                    print(table(frame, CONTRAST_COLUMNS))
+                    print()
+
         if name == "chartraj":
             section("Addendum A — the canonical 20-class character problem")
             for which in ("screening", "confirmation"):

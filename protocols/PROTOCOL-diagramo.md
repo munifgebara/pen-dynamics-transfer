@@ -282,3 +282,52 @@ near the edge of what this cohort can resolve, so a null on `writing` will be re
 evidence for H5 rather than as a demonstration, and the interval will be given with it. The
 `graphomotor` slots are run for contrast and are expected to show little either way, since the
 ResNet18 margin there is +0.030 to begin with.
+
+### Addendum C — what it found (20 November 2026, after the run)
+
+Screening splits, participant macro F1, all four arms from one run per task set:
+
+| task set | ResNet18 static | ResNet18 minimap | circular shift | joint permutation |
+|---|---|---|---|---|
+| all14 | 0.7139 | 0.7082 | 0.7087 | 0.7247 |
+| graphomotor (10) | 0.6715 | 0.6599 | 0.6593 | 0.6723 |
+| writing (4) | 0.7263 | 0.7188 | 0.6989 | 0.7164 |
+
+**H4 fails.** It predicted that both controls would cost more than +0.03 on `writing` and fall back
+to the static baseline. The observed costs are **+0.020** for the circular shift
+(CI -0.002 to +0.042, p_Holm = 0.44) and **+0.002** for the joint permutation
+(CI -0.021 to +0.025, p_Holm = 1.00). Both are inside the declared noise band and both intervals
+cross zero.
+
+**H5 holds, weakly, exactly as declared.** The margin on `writing` is not positional. Addendum C
+said in advance that a null here would be weak evidence rather than a demonstration, because the
+margin under test is +0.069 with an interval of +0.020 to +0.119 and a cost of 0.03 is near what
+this cohort resolves. That is how it is reported.
+
+**The pre-declared confirmation run is not performed.** Addendum C made it conditional on a control
+cost outside ±0.03 on `writing`. Neither is. There is nothing to confirm.
+
+### An unregistered observation, and it is the important one
+
+The ResNet18 controls needed a ResNet18 static baseline to be interpretable, so `resnet18_static`
+was added as an arm. It did not exist before, and it answers a question Addendum C did not ask:
+
+**Within the ResNet18 descriptor, there is no minimap margin on this cohort in any task set.**
+Static 0.7263 against minimap 0.7188 on `writing` (contrast +0.008 in favour of static, CI -0.023
+to +0.039, p = 0.64), 0.6715 against 0.6599 on `graphomotor`, 0.7139 against 0.7082 on `all14`.
+Three task sets, the same direction, every one a null.
+
+The +0.069 margin on `writing` that broke H1 and H2 is the headline definition of the margin: the
+best minimap arm over `lpq_static`. On this cohort the best minimap arm is the ResNet18 one, so
+that quantity is the difference between **two descriptors over the same images**, and not between
+two encodings under one descriptor. Measured within the descriptor, the encoding adds nothing here.
+
+This is an observation, not a registered endpoint, and it is on screening splits, so it needs its
+own registration and its own confirmation run before anything is claimed from it. What it already
+licenses is narrower and certain: the account in the paper's "What the failure is" paragraph —
+that the writing margin belongs to the ResNet18 arm — is right, and the reason is now visible.
+
+The same definition is used for every cohort in the headline table, and on four of the six the best
+minimap arm is the ResNet18 one. Whether those gains survive a within-descriptor baseline is
+unmeasured and is not answered here. It needs `resnet18_static` on each cohort, which costs no
+rendering, and it needs an addendum of its own first.
