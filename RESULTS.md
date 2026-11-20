@@ -6,8 +6,10 @@ Written after the runs. Protocols, fixed before any model was fitted, are in
 numbered scripts in [`scripts/`](scripts/).
 
 The question the project set out to answer: **does the VISAPP 2027 method carry information in
-cohorts other than PaHaW?** It does, in two of them, clearly. But answering it honestly forced
-a second question that turned out to matter more, and that is where this report starts.
+cohorts other than PaHaW?** It does, in two of them, clearly, and the pattern of where it does
+and does not is consistent across all seven. But answering it honestly forced a second question
+that turned out to matter more — and the one experiment designed to test the pattern under
+controlled conditions came out against it. Both are in §1.
 
 ---
 
@@ -26,8 +28,10 @@ at all** — the device sampling period and the session clock origin.
 | **ParkinsonHW, clean sub-cohort** | 51 | spiral tracing | 0.757 | **0.925** | 0.854 | 0.666 | **transfers** |
 | **Zhu et al. 2025** | 58 | finger spiral + wave | 0.627 | **0.879** | 0.843 | **0.473** | **transfers** |
 | Drotár–Dobeš | 120 | children's handwriting | 0.767 | 0.777 | 0.783 | **0.929** | does not transfer; cohort confounded |
+| DiaGraMo | 273 | 14 tasks, both kinds | 0.658 | 0.708 | 0.716 | 0.453 | gain over the narrow floor, but see finding 5 |
+| Character Trajectories | 853 rec. | 20 characters, one writer | 0.982 | 0.996 | 0.998 | 0.501 | null, as registered |
 
-Four findings.
+Five findings.
 
 1. **The method transfers to Parkinson's disease on constrained drawing tasks, and clearly.**
    On Zhu et al. the minimap arm beats the static trace by **0.252** macro F1 (95 % CI
@@ -46,10 +50,21 @@ Four findings.
    shift changes nothing (±0.03). That is direct evidence for the paper's localisation claim,
    and it is a cheap test to run on a new cohort *before* committing to the representation.
 
-4. **Three of these five widely-used cohorts are partly or wholly separable from capture
+4. **Three of these widely-used cohorts are partly or wholly separable from capture
    metadata, and one of them is PaHaW.** This is the result that was not expected, it is
    stated in full in §4, and it changes how every absolute number in this literature —
    including the ones in the VISAPP paper — should be read.
+
+5. **The one controlled test of the explanation failed.** The cross-cohort rule — the minimap
+   helps when the label is not already in the shape — holds across every cohort here without
+   exception, but between cohorts the instrument, the population and the task all change
+   together. DiaGraMo lets the rule be tested inside one cohort: the same children, the same
+   tablet, the same session, ten tasks whose figure is imposed and four whose shape is not.
+   Hypotheses **H1** and **H2** were registered with their direction before the splits were
+   drawn, and **both failed**: the margin is **+0.030** on the graphomotor tasks and **+0.069**
+   on the writing tasks — the reverse of the prediction, and only the writing half clears the
+   noise band. §3.6 reports it, and reports the two measurements that limit how much the
+   failure can be read as evidence about dynamics at all.
 
 ---
 
@@ -65,6 +80,8 @@ majority fusion, same bootstrap and randomisation.
 | ParkinsonHW | 76 (61 PD / 15 H) | 148, 2 tasks | x, y, t, pressure, GripAngle | static, S, P, G, SPG |
 | Zhu et al. 2025 | 58 (28 PD / 30 H) | 116, 2 tasks | x, y, t | static, S |
 | Drotár–Dobeš | 120 (57 DYS / 63 TD) | 120, 1 each | all seven | nine |
+| DiaGraMo | 273 (156 HD / 117 TD) | 3,796, 14 task slots | all seven | nine |
+| Character Trajectories | 853 recordings, one writer | 853, 3 declared pairs | x, y, t, force | static, S, P |
 | SVC2004 | 40 writers, 1,600 signatures | — | all seven | nine (verification) |
 
 Two declared geometry arms throughout: **V0** (the paper's per-recording canvas fit, 4 px
@@ -255,6 +272,114 @@ participant is the unit" forbids. One verification-only deviation is recorded in
 the solver is capped at 2,000,000 iterations, because `C = 100` with a linear kernel on 1,280
 training signatures does not converge in practical time with libsvm's default.
 
+### 3.6 DiaGraMo — the one controlled test, and it came out backwards
+
+The cohort this project most wanted. 273 children (156 with handwriting difficulty, 117
+typically developing), one Wacom Cintiq 16, one session, 3,796 recordings across 14 task
+slots — and crucially, **both regimes inside it**: ten graphomotor slots where the target
+figure is imposed (spirals, loops, a saw, a rainbow) and four writing slots where it is not
+(RCFT recognition, RCFT recall, dictation, copy). Every other comparison in this study changes
+the instrument and the population along with the task; this one changes nothing else.
+
+The reader was validated by reproduction before anything was fitted: it returns exactly the
+counts of the independent September study (273 participants with recordings, 156/117, 3,796
+recordings). Two differences from that study are recorded in the protocol — the two shared
+timestamp repairs are applied here, and `y` is negated, which the September study did not do,
+so its images were mirrored. That is metric-irrelevant for LPQ and **not** for ResNet18.
+
+**E1, all 14 tasks.** Static 0.662, best encoding 0.672 on V0; V3 static 0.650, best 0.673.
+A margin of **+0.010** over static — inside the noise band, and the same answer Drotár–Dobeš
+gave.
+
+**The registered contrast.** H1 predicted a larger minimap margin on the graphomotor slots
+than on the writing slots; H2 predicted the writing margin would be within ±0.03 of zero.
+
+| task set | static | LPQ minimap | ResNet18 minimap | Δ best over static |
+|---|---|---|---|---|
+| all 14 | 0.658 | 0.637 | 0.708 | +0.050 |
+| graphomotor (10) | 0.616 | 0.599 | 0.647 | **+0.030** (CI −0.009…+0.070, *p*<sub>Holm</sub> = 1.00) |
+| writing (4) | 0.635 | 0.623 | 0.703 | **+0.069** (CI +0.020…+0.119, *p*<sub>Holm</sub> = 0.036) |
+
+**Both hypotheses fail.** The ordering is reversed, and only the writing half — where the rule
+says the encoding should be useless — clears the noise band. The screening splits agree in
+direction (+0.026 against +0.079), so it is not one unlucky partition. This is reported as a
+failure of the explanation, not re-described as a secondary finding.
+
+Two measurements bound what the failure can mean, and both point the same way.
+
+1. **The whole margin is the ResNet18 arm.** The LPQ arm — the descriptor the method was
+   defined with — sits at or below the static trace in every task set here: −0.021 on all 14,
+   −0.018 on graphomotor, +0.012 on writing. An effect that appears under one descriptor and
+   not the other is not well described as localised dynamics.
+
+2. **Six acquisition descriptors beat every real arm — and they do it in exactly the half where
+   the hypothesis broke.** Addendum B ran the floor per task set. The narrow two-feature floor
+   is at chance in both halves (0.432 graphomotor, 0.424 writing), so no clock artefact is
+   involved. The six-feature `acquisition_nuisance` arm — sample count, duration and four
+   timing statistics, no handwriting among them — splits:
+
+   | task set | narrow floor | six-feature nuisance | best image arm | kinematic 83 |
+   |---|---|---|---|---|
+   | graphomotor (10) | 0.432 | 0.593 | 0.647 | 0.650 |
+   | writing (4) | 0.424 | **0.846** | 0.703 | 0.789 |
+   | all 14 | 0.453 | 0.784 | 0.708 | 0.716 |
+
+   On the writing slots, how much a child wrote and for how long predicts the diagnosis at
+   **0.846**, far above anything computed from the handwriting itself; on the graphomotor
+   slots the same descriptors fall *below* the static trace. Multi-line dictation and copy vary
+   enormously in length between children, a single spiral does not, and a global CNN descriptor
+   over a canvas-fitted page is well placed to read quantity off the ink. The experiments here
+   cannot separate that from a genuine dynamic effect — but a margin obtained on a subset whose
+   nuisance ceiling is 0.846 is not evidence against the rule either. The registered prediction
+   failed; what the failure measures is mostly why that subset could not have tested it.
+
+**The spatial controls say nothing is positional, and H3 is uninformative.** On all 14 tasks:
+authentic 0.645, circular shift 0.669, joint permutation 0.648. Per task set (addendum B):
+
+| task set | authentic | circular shift | joint permutation | cost of shift | cost of perm. |
+|---|---|---|---|---|---|
+| graphomotor (10) | 0.616 | 0.624 | 0.602 | −0.007 | +0.015 |
+| writing (4) | 0.645 | 0.648 | 0.657 | −0.003 | −0.012 |
+
+H3 predicted a larger cost on the graphomotor half. It is nominally there and it is nothing:
+every value inside ±0.015, every interval across zero, every Holm-corrected *p* = 1.00.
+Addendum B registered this outcome as likely **before** running it, with the reason — the
+controls exist only for the LPQ arm, which has no gain on this cohort, so there is nothing
+positional to destroy on either half. H3 is therefore reported as uninformative, not as
+support, and the missing experiment — spatial controls described by ResNet18 — is named rather
+than approximated.
+
+### 3.7 UCI Character Trajectories — the null end of the rule, deliberately
+
+Not a clinical cohort, and the only one where **the label is the shape**: a reader identifies a
+character from ink alone. If the explanation is right, the static trace should already be
+nearly sufficient and the minimap should add almost nothing. Declared as **H4** before any fit.
+
+The archive does not ship trajectories: it ships differentiated, Gaussian-smoothed, normalised
+and temporally aligned velocities. `scripts/x1_chartraj_extract.py` undoes the normalisation
+and integrates. Every consequence is accepted rather than corrected and listed in the protocol,
+including the one that matters most — timestamps are reconstructed as exact 5 ms steps, so this
+cohort's capture floor is **chance by construction**, which makes it a check on the floor
+procedure rather than a finding about the data. It passes: 0.501.
+
+**Three declared character pairs** (u/v, o/a, m/n, chosen for shape similarity before any
+metric). Static 0.982, best minimap 0.996, kinematic 0.998 — a margin of **+0.015**, inside the
+noise band. H4 confirmed, but under a ceiling: every arm above 0.98 makes a large gain
+arithmetically impossible, and a null under a ceiling is weak evidence.
+
+**Addendum A restored the headroom without choosing a task after seeing a metric**, by running
+the canonical 20-class problem over all 2,858 recordings — the dataset's standard use, never a
+choice of ours. Static 0.944, speed 0.956, pressure 0.956 on both split families; mean margin
+**+0.012**, positive in 23 of the 25 outer folds, Wilcoxon *p* = 3 × 10⁻⁷. So the minimap does
+add something real here — and an order of magnitude less than the +0.25 of the Parkinson
+cohorts. **H5 confirmed.**
+
+The sharpest thing this cohort produced was not about minimaps. The narrow two-feature floor is
+exactly 0.501, as designed; the six-feature `acquisition_nuisance` arm is **1.000** —
+legitimately, because duration and sample count encode which character was written. That is the
+clearest available argument for keeping the floor narrow enough that no behaviour of the writer
+can move it, and for reporting the wider arm as an upper bound rather than as a floor.
+
 ---
 
 ## 4. The capture floor, and what it does to this literature
@@ -273,6 +398,8 @@ produced by how a person writes.
 | ParkinsonHW, `hw_dataset` subset | **0.973** | 0.950 | −0.02 |
 | PaHaW | **0.642** | 0.650 | +0.01 |
 | Drotár–Dobeš | **0.929** | 0.783 | **−0.15** |
+| DiaGraMo | 0.453 | 0.716 | +0.26, but its six-feature arm is **0.784** |
+| Character Trajectories | 0.501 (chance by construction) | 0.998 | +0.50, and its six-feature arm is **1.000** |
 
 Read it row by row.
 
@@ -283,6 +410,12 @@ Read it row by row.
 - **PaHaW** does not clear its floor. Four pipelines, including the paper's own, sit within
   0.01 of a session-clock classifier.
 - **Drotár–Dobeš** is below its floor by 0.15.
+- **DiaGraMo and Character Trajectories** clear the *narrow* floor comfortably and are the two
+  cohorts that show why the narrow floor is the right instrument. Widen it by four descriptors
+  that a writer *can* influence — sample count, duration, two more timing statistics — and it
+  reaches 0.784 on DiaGraMo, above every real arm there, and 1.000 on the characters, where it
+  is simply measuring how long each letter takes to write. The narrow arm is the floor; the
+  wide arm is an upper bound on nuisance, and the two must not be confused.
 
 What this does **not** mean. It does not mean those published results are wrong, and it does
 not mean the pipelines are reading the clock: the renderers never see a timestamp origin, and
@@ -315,7 +448,18 @@ trace throws away.
 **When it does not.** Free handwriting by children, where the shape itself carries the
 diagnosis, where the page is multi-line, and where a static trace already reaches 0.77. There
 the dynamics add nothing the geometry has not already given, and the canvas fit that must
-shrink a whole page costs more than the colour channels gain.
+shrink a whole page costs more than the colour channels gain. The non-clinical cohorts put the
+same claim on a label with no disease in it at all: a skilled forgery copies the shape on
+purpose and the static trace falls to chance (SVC2004, 0.491) while every dynamic encoding
+rises above it; a character *is* its shape and the static trace is already at 0.98.
+
+**But the rule failed its one controlled test.** Everything above is a regularity across seven
+datasets whose instrument, population and task change together. DiaGraMo holds all of that
+fixed and the registered prediction came out backwards (§3.6). The honest status of the rule is
+therefore: a clean cross-cohort pattern with a mechanism control behind it, and a failed
+within-cohort confirmation whose failure is itself partly explained by that cohort's nuisance
+level. The next experiment is not another cohort — it is the ResNet18 spatial control on
+DiaGraMo, which would say whether the margin that broke H1 is positional at all.
 
 **LPQ is the weak link, not the encoding.** In both cohorts where the method transfers, the
 jump comes from replacing LPQ with a frozen ImageNet backbone on the same images: Zhu
@@ -332,11 +476,17 @@ worse than fixing V0 and is better on Zhu (0.879 → 0.900).
 ## 6. What changed in the package
 
 - **Added**: `sampling.py` (the two timestamp repairs), `scaled_image.py` (fixed physical
-  scale, copied from the DiaGraMo expansion), and five readers — `data_parkinsonhw.py`,
-  `data_zhu.py`, `data_drotar.py`, `data_svc2004.py`, `data_pahaw.py`.
+  scale, copied from the DiaGraMo expansion), and seven readers — `data_parkinsonhw.py`,
+  `data_zhu.py`, `data_drotar.py`, `data_svc2004.py`, `data_pahaw.py`, `data_diagramo.py`,
+  `data_chartraj.py`.
 - **Modified**: `evaluation.run_nested_cv` gained an optional `positive_label` argument whose
   default is PaHaW's `PD`, so existing callers are untouched. That is the only edit to a
-  pre-existing file; `git diff src/` shows nothing else.
+  pre-existing file in `src/`; `git diff src/` shows nothing else.
+- **Modified in `scripts/`**: `h3_selection_controls.py` gained an optional `task_subset`
+  argument and a `run()` entry point, so Addendum B of the DiaGraMo protocol could restrict the
+  spatial controls to a task set. The default reproduces the previous behaviour exactly and
+  `git diff -w` on that file shows only the new argument, the `step` parameter and the moved
+  function header.
 - `data.py` — the PaHaW reader the paper used — is **not** touched, so it keeps reproducing the
   published results exactly.
 - The package's own test suite passes (61 tests). Three tests error for a reason that predates
@@ -355,8 +505,15 @@ the regression control.
 
 ## 7. Limits, stated plainly
 
-- Every cohort here is small. 51, 58, 75 and 120 participants give wide intervals, and the
-  single-cohort gains, large as they are, rest on 15 to 63 participants per class.
+- The cohorts where the method gains are small. 51 and 58 participants give wide intervals, and
+  those gains rest on 15 to 30 participants per class. The two large cohorts here — DiaGraMo
+  with 273 children and Character Trajectories with 853 recordings — are both nulls or worse
+  for the method.
+- Character Trajectories is a reconstruction: its released signals were differentiated,
+  smoothed and temporally aligned by the original authors, so it is a directional control and
+  not a measurement of raw dynamics.
+- SVC2004 is a single writer-independent split with no nested repeats and no floor. It supports
+  the rule; it carries no confidence interval.
 - ParkinsonHW carries an artefact floor of 0.666 even in its clean sub-cohort, and its
   participant identity is assumed, not given.
 - Zhu et al. supports only two encodings, so it tests the *principle* of the minimap, not the
@@ -378,6 +535,14 @@ the regression control.
    channels, and the per-task axis the paper's protocol is built on is currently missing.
 3. **Replace LPQ** in the paper's pipeline. Both transfers came from the backbone, not from the
    descriptor, and the 64 × 64 reduction is the stated suspect.
-4. **Reconcile DiaGraMo**'s local ZIP with the September 2026 run, add it as a sixth cohort to
-   §1, and measure its capture floor too; it is the second dysgraphia cohort and would make
-   that null a pair.
+4. ~~Reconcile DiaGraMo's local ZIP with the September 2026 run and add it as a sixth
+   cohort.~~ **Done** (§3.6). It is now the cohort that falsified the study's own explanation,
+   which makes the next item the priority.
+5. **Run the spatial controls on DiaGraMo described by ResNet18.** The controls exist only for
+   the LPQ arm, which has no gain on that cohort, so the margin that broke H1 and H2 is
+   currently untested for localisation. No new idea is needed: render the two controls, run the
+   frozen backbone over them, compare. This is the single most informative experiment left.
+6. **Decide what to do about the acquisition-nuisance arm.** On two cohorts it beats everything
+   real. Either it becomes a second reported quantity beside the narrow floor, or the protocol
+   has to say why duration and sample count are part of the phenomenon in a clinical cohort and
+   not a nuisance. It cannot stay unresolved in a paper that argues for floors.

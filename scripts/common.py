@@ -21,7 +21,10 @@ from typing import Any, Callable, Sequence
 import numpy as np
 import pandas as pd
 
-from pdhms_restart import data_drotar, data_pahaw, data_parkinsonhw, data_svc2004, data_zhu
+from pdhms_restart import (
+    data_chartraj, data_diagramo, data_drotar, data_pahaw, data_parkinsonhw, data_svc2004,
+    data_zhu,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,6 +190,37 @@ SVC2004 = Cohort(
     clinical=False,
 )
 
+DIAGRAMO = Cohort(
+    name="diagramo",
+    title="DiaGraMo - handwriting difficulties in children, full channel set",
+    root=DATA / "diagramo" / "DiaGraMo-project",
+    reader=data_diagramo,
+    encodings=NINE_ENCODINGS,
+    positive_label=data_diagramo.POSITIVE_LABEL,
+    negative_label=data_diagramo.NEGATIVE_LABEL,
+    tasks=tuple(data_diagramo.TASK_SLOTS),
+)
+
+#: Declared task subsets of DiaGraMo: the one cohort that elicits both kinds of task under a
+#: single acquisition setup. Used by the competitive and confirmation runners.
+DIAGRAMO_TASK_SETS = {
+    "all14": tuple(data_diagramo.TASK_SLOTS),
+    "graphomotor": data_diagramo.GRAPHOMOTOR_SLOTS,
+    "writing": data_diagramo.WRITING_SLOTS,
+}
+
+CHARTRAJ = Cohort(
+    name="chartraj",
+    title="UCI Character Trajectories - character identity, one writer, non-clinical",
+    root=DATA / "chartraj",
+    reader=data_chartraj,
+    # Position and pen-tip force only: no azimuth, no altitude, so no triple encoding.
+    encodings=("static", "speed", "pressure"),
+    positive_label=data_chartraj.POSITIVE_LABEL,
+    negative_label=data_chartraj.NEGATIVE_LABEL,
+    tasks=tuple(data_chartraj.TASK_SLOTS),
+)
+
 PAHAW = Cohort(
     name="pahaw",
     title="PaHaW - Parkinson's disease, the cohort of the VISAPP 2027 paper",
@@ -199,7 +233,8 @@ PAHAW = Cohort(
 )
 
 COHORTS: dict[str, Cohort] = {
-    cohort.name: cohort for cohort in (SVC2004, PARKINSONHW, ZHU, DROTAR, PAHAW)
+    cohort.name: cohort
+    for cohort in (SVC2004, CHARTRAJ, PARKINSONHW, ZHU, DROTAR, DIAGRAMO, PAHAW)
 }
 
 CLINICAL_COHORTS = tuple(name for name, cohort in COHORTS.items() if cohort.clinical)

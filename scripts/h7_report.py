@@ -90,7 +90,7 @@ def main() -> None:
     print("Macro F1 at the participant level unless stated otherwise;")
     print("intervals are 10,000 diagnosis-stratified participant bootstrap resamples.")
 
-    order = ["pahaw", "parkinsonhw", "zhu", "drotar"]
+    order = ["pahaw", "parkinsonhw", "zhu", "drotar", "diagramo", "chartraj"]
     for name in order:
         cohort = COHORTS[name]
         print(f"\n---\n\n# {cohort.title}\n")
@@ -164,6 +164,70 @@ def main() -> None:
                 ("c2_clean_confirmation", "new_dataset PD + controls, confirmation splits"),
             ):
                 emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
+
+        if name == "diagramo":
+            section("Task sets — the registered graphomotor/writing contrast (H1, H2)")
+            for step, title in (
+                ("e3_graphomotor", "Graphomotor slots 4-13, screening splits"),
+                ("e4_graphomotor", "Graphomotor slots 4-13, confirmation splits"),
+                ("e3_writing", "Writing slots 1, 2, 3, 14, screening splits"),
+                ("e4_writing", "Writing slots 1, 2, 3, 14, confirmation splits"),
+            ):
+                emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
+                path = cohort.out_dir(step) / "contrasts.csv"
+                if path.exists():
+                    frame = pd.read_csv(path)
+                    frame = frame[frame.endpoint == "participant"]
+                    print(f"**{title} — contrasts, participant endpoint**\n")
+                    print(table(frame, CONTRAST_COLUMNS))
+                    print()
+
+            section("Addendum B — floor and spatial controls per task set (H3)")
+            for step, title in (
+                ("d1_floor_graphomotor", "Capture floor, graphomotor slots"),
+                ("d1_floor_writing", "Capture floor, writing slots"),
+                ("e2_graphomotor", "Spatial controls, graphomotor slots"),
+                ("e2_writing", "Spatial controls, writing slots"),
+            ):
+                emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
+
+        if name == "chartraj":
+            section("Addendum A — the canonical 20-class character problem")
+            for which in ("screening", "confirmation"):
+                path = cohort.out_dir("x4_multiclass") / f"{which}_folds.csv"
+                if path.exists():
+                    frame = pd.read_csv(path)
+                    means = (
+                        frame.groupby("representation").macro_f1.agg(["mean", "std"]).reset_index()
+                    )
+                    print(f"**Macro F1 over 20 classes, {which} splits**\n")
+                    print(
+                        table(
+                            means,
+                            {
+                                "representation": "representation",
+                                "mean": "macro F1",
+                                "std": "SD over folds",
+                            },
+                        )
+                    )
+                    print()
+                path = cohort.out_dir("x4_multiclass") / f"{which}_contrasts.csv"
+                if path.exists():
+                    print(f"**Contrasts across the 25 outer folds, {which}**\n")
+                    print(
+                        table(
+                            pd.read_csv(path),
+                            {
+                                "contrast": "contrast",
+                                "mean_delta": "mean delta",
+                                "delta_low": "min fold",
+                                "delta_high": "max fold",
+                                "p_value": "Wilcoxon p",
+                            },
+                        )
+                    )
+                    print()
 
     print("\n---\n\n# SVC2004 — pipeline verification\n")
     svc = COHORTS["svc2004"]

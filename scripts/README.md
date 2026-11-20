@@ -1,7 +1,8 @@
 # Runners
 
 Numbered in execution order. Each takes an optional list of cohort names
-(`svc2004`, `parkinsonhw`, `zhu`, `drotar`, `pahaw`); with none it runs every cohort.
+(`svc2004`, `chartraj`, `parkinsonhw`, `zhu`, `drotar`, `diagramo`, `pahaw`); with none it runs
+every cohort.
 All paths, seeds, the SVM grid and the cohort registry live in [`common.py`](common.py);
 [`stats.py`](stats.py) is the participant-level bootstrap and randomisation, copied unchanged
 from the DiaGraMo study.
@@ -22,6 +23,12 @@ from the DiaGraMo study.
 | `a4_capture_floor.py` | addendum D — the capture-artefact floor, in every cohort | `d1_capture_floor/` |
 | `v1_svc2004_check.py` | reader and renderer verification, writer-independent | `v1_verification/` |
 | `v2_pahaw_control.py` | regression control on PaHaW, T2–T4 and all eight tasks | `v2_control_t234*/`, `e4_confirmation/` |
+| `x1_chartraj_extract.py` | materialises UCI Character Trajectories as one recording per sample | `data/chartraj/samples/` |
+| `x2_diagramo_tasksets.py` | the graphomotor-vs-writing contrast inside DiaGraMo | `e3_*/`, `e4_*/` |
+| `x3_paper_tables.py` | emits the LaTeX tables of `paper/main.tex` from the runs | `paper/tables/` |
+| `x4_chartraj_multiclass.py` | addendum A of the character protocol: all 20 classes at once | `x4_multiclass/` |
+| `x5_diagramo_floor_controls.py` | addendum B: capture floor and spatial controls per DiaGraMo task set | `d1_floor_*/`, `e2_*/` |
+| `x6_paper_figure.py` | composes the paper's example figure from already-rendered images | `paper/figures/` |
 
 A full run from a clean checkout:
 
@@ -50,5 +57,19 @@ A full run from a clean checkout:
 ```
 
 ```powershell
-.venv\Scripts\python scripts\h7_report.py > RESULTS-tables.md
+.venv\Scripts\python scripts\x2_diagramo_tasksets.py; .venv\Scripts\python scripts\x5_diagramo_floor_controls.py
+```
+
+```powershell
+.venv\Scripts\python scripts\x4_chartraj_multiclass.py
+```
+
+```powershell
+.venv\Scripts\python scripts\h7_report.py > RESULTS-tables.md; .venv\Scripts\python scripts\x3_paper_tables.py; .venv\Scripts\python scripts\x6_paper_figure.py
+```
+
+Character Trajectories has to be materialised once before `h1` can read it:
+
+```powershell
+.venv\Scripts\python scripts\x1_chartraj_extract.py
 ```

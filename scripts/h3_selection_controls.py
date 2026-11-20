@@ -132,13 +132,22 @@ def rows_of(metadata: pd.DataFrame, task: int, ids: set[str]) -> np.ndarray:
     )
 
 
-def unit(cohort: Cohort, condition: str, policy: str, outer: dict) -> pd.DataFrame:
+def unit(
+    cohort: Cohort,
+    condition: str,
+    policy: str,
+    outer: dict,
+    task_subset: tuple[int, ...] | None = None,
+) -> pd.DataFrame:
     """One outer split: choose an encoding inside training, then predict the test once."""
 
     with threadpool_limits(1):
         metadata = load_metadata(cohort)
         truth = (metadata.label.to_numpy() == cohort.positive_label).astype(np.int8)
         tasks = sorted(metadata.task_id.unique().tolist())
+        if task_subset is not None:
+            keep = set(int(value) for value in task_subset)
+            tasks = [task for task in tasks if int(task) in keep]
         candidates = candidates_from_config(SVM_SEARCH)
         train_ids = [str(value) for value in outer["train_subject_ids"]]
         test_ids = {str(value) for value in outer["test_subject_ids"]}
@@ -213,133 +222,144 @@ def unit(cohort: Cohort, condition: str, policy: str, outer: dict) -> pd.DataFra
     return pd.DataFrame(records)
 
 
+def run(
+    cohort: Cohort,
+    step: str = "e2_selection",
+    task_subset: tuple[int, ...] | None = None,
+) -> None:
+    """E2 on one cohort, optionally restricted to a subset of task slots."""
+
+    started = time.perf_counter()
+    out = cohort.out_dir(step)
+    print(f"\n=== {cohort.name}: E2 rendering spatial controls")
+    for control in ("circular_shift", "joint_permutation"):
+        control_features(cohort, control)
+
+    splits = load_json(cohort.out_dir("splits") / "screening.json")
+    dynamic = [name for name in cohort.encodings if ENCODING_SIGNALS[name]]
+    arms = [("authentic", "static"), ("authentic", "selected")]
+    if len(dynamic) > 1:
+        arms = [("authentic", "static"), ("authentic", "selected")]
+    arms += [(control, "selected") for control in ("circular_shift", "joint_permutation")]
+    jobs = [
+        (condition, policy, outer)
+        for condition, policy in arms
+        for outer in splits["outer_splits"]
+    ]
+    print(f"=== {cohort.name}: E2 over {len(arms)} arms, {len(jobs)} units")
+    with parallel_config(backend="loky", inner_max_num_threads=1):
+        frames = Parallel(n_jobs=N_JOBS, verbose=1)(
+            delayed(unit)(cohort, condition, policy, outer, task_subset)
+            for condition, policy, outer in jobs
+        )
+    predictions = pd.concat(frames, ignore_index=True)
+    predictions.to_csv(out / "task_predictions.csv.gz", index=False)
+    fused = majority_fusion(predictions, ["arm"])
+    fused.to_csv(out / "participant_predictions.csv", index=False)
+
+    participants, labels, cells = prepare(predictions)
+    _, _, fused_cells = prepare(fused)
+    weights = stratified_weights(labels, BOOTSTRAP["resamples"], BOOTSTRAP["seed"])
+
+    rows = []
+    for condition, policy in arms:
+        arm = f"{policy}:{condition}"
+        task_frame = predictions[predictions.arm == arm]
+        part_frame = fused[fused.arm == arm]
+        t_mean, t_low, t_high = bootstrap_ci(task_frame, weights, participants, cells)
+        p_mean, p_low, p_high = bootstrap_ci(part_frame, weights, participants, fused_cells)
+        counts = task_frame.drop_duplicates(["repeat", "outer_fold"]).selected_encoding
+        rows.append(
+            {
+                "arm": arm,
+                "policy": policy,
+                "condition": condition,
+                "recording_macro_f1": t_mean,
+                "recording_ci_low": t_low,
+                "recording_ci_high": t_high,
+                "participant_macro_f1": p_mean,
+                "participant_ci_low": p_low,
+                "participant_ci_high": p_high,
+                "selected_counts": counts.value_counts().to_dict(),
+                **{f"participant_{k}": v for k, v in descriptive(part_frame, "score").items()},
+            }
+        )
+    summary = pd.DataFrame(rows)
+    summary.to_csv(out / "summary.csv", index=False)
+
+    contrasts = []
+    reference = "static:authentic"
+    for condition, policy in arms:
+        arm = f"{policy}:{condition}"
+        if arm == reference:
+            continue
+        for endpoint, frame, grid in (
+            ("recording", predictions, cells),
+            ("participant", fused, fused_cells),
+        ):
+            contrasts.append(
+                {
+                    "family": f"e2-{endpoint}",
+                    "endpoint": endpoint,
+                    "contrast": f"{arm} - {reference}",
+                    **paired_test(
+                        frame[frame.arm == arm],
+                        frame[frame.arm == reference],
+                        participants,
+                        grid,
+                        BOOTSTRAP["resamples"],
+                        RANDOMIZATION_SEED,
+                        weights,
+                    ),
+                }
+            )
+    for control in ("circular_shift", "joint_permutation"):
+        for endpoint, frame, grid in (
+            ("recording", predictions, cells),
+            ("participant", fused, fused_cells),
+        ):
+            contrasts.append(
+                {
+                    "family": f"e2-{endpoint}",
+                    "endpoint": endpoint,
+                    "contrast": f"selected:authentic - selected:{control}",
+                    **paired_test(
+                        frame[frame.arm == "selected:authentic"],
+                        frame[frame.arm == f"selected:{control}"],
+                        participants,
+                        grid,
+                        BOOTSTRAP["resamples"],
+                        RANDOMIZATION_SEED,
+                        weights,
+                    ),
+                }
+            )
+    contrasts = pd.DataFrame(contrasts)
+    contrasts["p_holm"] = pd.concat(
+        [
+            pd.Series(holm(group.p_value.tolist()), index=group.index)
+            for _, group in contrasts.groupby("family")
+        ]
+    )
+    contrasts.to_csv(out / "contrasts.csv", index=False)
+    save_json(
+        {"arms": [f"{p}:{c}" for c, p in arms], "seconds": round(time.perf_counter() - started, 1)},
+        out / "manifest.json",
+    )
+    print(summary.drop(columns=["selected_counts"]).round(4).to_string(index=False))
+    print()
+    for row in rows:
+        print(f"  {row['arm']}: chosen encodings {row['selected_counts']}")
+    print()
+    print(contrasts.round(4).to_string(index=False))
+
+
 def main() -> None:
     for cohort in resolve_cohorts(sys.argv[1:]):
         if not cohort.clinical:
             print(f"skipping {cohort.name}: not a participant-level cohort")
             continue
-        started = time.perf_counter()
-        out = cohort.out_dir("e2_selection")
-        print(f"\n=== {cohort.name}: E2 rendering spatial controls")
-        for control in ("circular_shift", "joint_permutation"):
-            control_features(cohort, control)
-
-        splits = load_json(cohort.out_dir("splits") / "screening.json")
-        dynamic = [name for name in cohort.encodings if ENCODING_SIGNALS[name]]
-        arms = [("authentic", "static"), ("authentic", "selected")]
-        if len(dynamic) > 1:
-            arms = [("authentic", "static"), ("authentic", "selected")]
-        arms += [(control, "selected") for control in ("circular_shift", "joint_permutation")]
-        jobs = [
-            (condition, policy, outer)
-            for condition, policy in arms
-            for outer in splits["outer_splits"]
-        ]
-        print(f"=== {cohort.name}: E2 over {len(arms)} arms, {len(jobs)} units")
-        with parallel_config(backend="loky", inner_max_num_threads=1):
-            frames = Parallel(n_jobs=N_JOBS, verbose=1)(
-                delayed(unit)(cohort, condition, policy, outer) for condition, policy, outer in jobs
-            )
-        predictions = pd.concat(frames, ignore_index=True)
-        predictions.to_csv(out / "task_predictions.csv.gz", index=False)
-        fused = majority_fusion(predictions, ["arm"])
-        fused.to_csv(out / "participant_predictions.csv", index=False)
-
-        participants, labels, cells = prepare(predictions)
-        _, _, fused_cells = prepare(fused)
-        weights = stratified_weights(labels, BOOTSTRAP["resamples"], BOOTSTRAP["seed"])
-
-        rows = []
-        for condition, policy in arms:
-            arm = f"{policy}:{condition}"
-            task_frame = predictions[predictions.arm == arm]
-            part_frame = fused[fused.arm == arm]
-            t_mean, t_low, t_high = bootstrap_ci(task_frame, weights, participants, cells)
-            p_mean, p_low, p_high = bootstrap_ci(part_frame, weights, participants, fused_cells)
-            counts = task_frame.drop_duplicates(["repeat", "outer_fold"]).selected_encoding
-            rows.append(
-                {
-                    "arm": arm,
-                    "policy": policy,
-                    "condition": condition,
-                    "recording_macro_f1": t_mean,
-                    "recording_ci_low": t_low,
-                    "recording_ci_high": t_high,
-                    "participant_macro_f1": p_mean,
-                    "participant_ci_low": p_low,
-                    "participant_ci_high": p_high,
-                    "selected_counts": counts.value_counts().to_dict(),
-                    **{f"participant_{k}": v for k, v in descriptive(part_frame, "score").items()},
-                }
-            )
-        summary = pd.DataFrame(rows)
-        summary.to_csv(out / "summary.csv", index=False)
-
-        contrasts = []
-        reference = "static:authentic"
-        for condition, policy in arms:
-            arm = f"{policy}:{condition}"
-            if arm == reference:
-                continue
-            for endpoint, frame, grid in (
-                ("recording", predictions, cells),
-                ("participant", fused, fused_cells),
-            ):
-                contrasts.append(
-                    {
-                        "family": f"e2-{endpoint}",
-                        "endpoint": endpoint,
-                        "contrast": f"{arm} - {reference}",
-                        **paired_test(
-                            frame[frame.arm == arm],
-                            frame[frame.arm == reference],
-                            participants,
-                            grid,
-                            BOOTSTRAP["resamples"],
-                            RANDOMIZATION_SEED,
-                            weights,
-                        ),
-                    }
-                )
-        for control in ("circular_shift", "joint_permutation"):
-            for endpoint, frame, grid in (
-                ("recording", predictions, cells),
-                ("participant", fused, fused_cells),
-            ):
-                contrasts.append(
-                    {
-                        "family": f"e2-{endpoint}",
-                        "endpoint": endpoint,
-                        "contrast": f"selected:authentic - selected:{control}",
-                        **paired_test(
-                            frame[frame.arm == "selected:authentic"],
-                            frame[frame.arm == f"selected:{control}"],
-                            participants,
-                            grid,
-                            BOOTSTRAP["resamples"],
-                            RANDOMIZATION_SEED,
-                            weights,
-                        ),
-                    }
-                )
-        contrasts = pd.DataFrame(contrasts)
-        contrasts["p_holm"] = pd.concat(
-            [
-                pd.Series(holm(group.p_value.tolist()), index=group.index)
-                for _, group in contrasts.groupby("family")
-            ]
-        )
-        contrasts.to_csv(out / "contrasts.csv", index=False)
-        save_json(
-            {"arms": [f"{p}:{c}" for c, p in arms], "seconds": round(time.perf_counter() - started, 1)},
-            out / "manifest.json",
-        )
-        print(summary.drop(columns=["selected_counts"]).round(4).to_string(index=False))
-        print()
-        for row in rows:
-            print(f"  {row['arm']}: chosen encodings {row['selected_counts']}")
-        print()
-        print(contrasts.round(4).to_string(index=False))
+        run(cohort)
 
 
 if __name__ == "__main__":

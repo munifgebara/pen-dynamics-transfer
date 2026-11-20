@@ -12,3 +12,15 @@ __pycache__/
 # Vinculo (junction) somente leitura para a pasta dos ZIPs das bases:
 # os arquivos originais nunca entram neste repositorio
 datasets/
+# Subprodutos do LaTeX: o PDF e os auxiliares sao recompilaveis a partir de paper/main.tex
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+# Folhas de estilo do ICML como foram baixadas (os .sty/.bst usados estao em paper/)
+paper/style/
+# A figura de exemplos traz tracos de gravacoes que nao sao nossas para redistribuir;
+# x6_paper_figure.py a reconstroi a partir de runs/
+paper/figures/

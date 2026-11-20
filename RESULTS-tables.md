@@ -535,6 +535,409 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 
 ---
 
+# DiaGraMo - handwriting difficulties in children, full channel set
+
+- 3796 recordings, 273 participants {'HD': 156, 'TD': 117}
+- encodings: static, S, P, A, Z, SPA, SPZ, SAZ, PAZ
+- repairs: 22216 duplicate timestamps, 62520 gap breaks
+
+## E1 — encodings (screening splits)
+
+**All variants**
+
+| geometry | encoding | participant macro F1 | 95% CI | recording macro F1 |
+|---|---|---|---|---|
+| V0 | static | 0.662 | [0.617, 0.708] | 0.578 |
+| V0 | S | 0.672 | [0.626, 0.718] | 0.576 |
+| V0 | P | 0.671 | [0.624, 0.716] | 0.582 |
+| V0 | A | 0.668 | [0.622, 0.712] | 0.580 |
+| V0 | Z | 0.670 | [0.624, 0.715] | 0.580 |
+| V0 | SPA | 0.666 | [0.621, 0.710] | 0.579 |
+| V0 | SPZ | 0.651 | [0.605, 0.697] | 0.583 |
+| V0 | SAZ | 0.643 | [0.595, 0.690] | 0.570 |
+| V0 | PAZ | 0.661 | [0.614, 0.708] | 0.582 |
+| V3 | static | 0.650 | [0.602, 0.695] | 0.568 |
+| V3 | S | 0.657 | [0.609, 0.702] | 0.571 |
+| V3 | P | 0.648 | [0.602, 0.693] | 0.574 |
+| V3 | A | 0.643 | [0.595, 0.688] | 0.569 |
+| V3 | Z | 0.644 | [0.597, 0.691] | 0.564 |
+| V3 | SPA | 0.673 | [0.626, 0.717] | 0.580 |
+| V3 | SPZ | 0.649 | [0.603, 0.693] | 0.577 |
+| V3 | SAZ | 0.664 | [0.618, 0.708] | 0.570 |
+| V3 | PAZ | 0.654 | [0.607, 0.701] | 0.575 |
+
+**Contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | S - static | 0.010 | -0.015 | 0.034 | 0.441 | 1.000 |
+| participant | P - static | 0.008 | -0.021 | 0.037 | 0.580 | 1.000 |
+| participant | A - static | 0.006 | -0.020 | 0.032 | 0.667 | 1.000 |
+| participant | Z - static | 0.008 | -0.021 | 0.036 | 0.595 | 1.000 |
+| participant | SPA - static | 0.003 | -0.035 | 0.041 | 0.869 | 1.000 |
+| participant | SPZ - static | -0.011 | -0.049 | 0.027 | 0.577 | 1.000 |
+| participant | SAZ - static | -0.019 | -0.060 | 0.021 | 0.356 | 1.000 |
+| participant | PAZ - static | -0.001 | -0.038 | 0.034 | 0.962 | 1.000 |
+| participant | S - static | 0.007 | -0.018 | 0.031 | 0.602 | 1.000 |
+| participant | P - static | -0.002 | -0.031 | 0.027 | 0.899 | 1.000 |
+| participant | A - static | -0.007 | -0.034 | 0.020 | 0.608 | 1.000 |
+| participant | Z - static | -0.005 | -0.035 | 0.024 | 0.724 | 1.000 |
+| participant | SPA - static | 0.023 | -0.020 | 0.067 | 0.299 | 1.000 |
+| participant | SPZ - static | -0.001 | -0.044 | 0.042 | 0.977 | 1.000 |
+| participant | SAZ - static | 0.014 | -0.027 | 0.054 | 0.505 | 1.000 |
+| participant | PAZ - static | 0.005 | -0.038 | 0.048 | 0.831 | 1.000 |
+| participant | V3 - V0 (static) | -0.013 | -0.056 | 0.031 | 0.575 | 1.000 |
+| participant | V3 - V0 (S) | -0.016 | -0.050 | 0.018 | 0.380 | 1.000 |
+| participant | V3 - V0 (P) | -0.023 | -0.059 | 0.013 | 0.217 | 1.000 |
+| participant | V3 - V0 (A) | -0.026 | -0.067 | 0.015 | 0.215 | 1.000 |
+| participant | V3 - V0 (Z) | -0.026 | -0.065 | 0.014 | 0.189 | 1.000 |
+| participant | V3 - V0 (SPA) | 0.007 | -0.032 | 0.046 | 0.713 | 1.000 |
+| participant | V3 - V0 (SPZ) | -0.002 | -0.037 | 0.033 | 0.910 | 1.000 |
+| participant | V3 - V0 (SAZ) | 0.020 | -0.020 | 0.062 | 0.340 | 1.000 |
+| participant | V3 - V0 (PAZ) | -0.007 | -0.045 | 0.031 | 0.723 | 1.000 |
+
+
+## E2 — training-only selection and spatial controls
+
+**Arms**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| static:authentic | 0.663 | [0.619, 0.707] | 0.662 | 0.749 | 0.579 |
+| selected:authentic | 0.645 | [0.599, 0.690] | 0.646 | 0.736 | 0.577 |
+| selected:circular_shift | 0.669 | [0.624, 0.713] | 0.667 | 0.738 | 0.575 |
+| selected:joint_permutation | 0.648 | [0.603, 0.692] | 0.648 | 0.739 | 0.577 |
+
+**Contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | selected:authentic - static:authentic | -0.018 | -0.046 | 0.009 | 0.206 | 0.826 |
+| participant | selected:circular_shift - static:authentic | 0.005 | -0.015 | 0.026 | 0.606 | 1.000 |
+| participant | selected:joint_permutation - static:authentic | -0.015 | -0.040 | 0.009 | 0.237 | 0.826 |
+| participant | selected:authentic - selected:circular_shift | -0.024 | -0.052 | 0.003 | 0.093 | 0.465 |
+| participant | selected:authentic - selected:joint_permutation | -0.003 | -0.035 | 0.029 | 0.867 | 1.000 |
+
+
+## E3 — competitive pipelines (screening splits)
+
+**Arms**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.663 | [0.619, 0.707] | 0.662 | 0.749 | 0.579 |
+| lpq_selected | 0.645 | [0.599, 0.690] | 0.646 | 0.736 | 0.577 |
+| kinematic83 | 0.721 | [0.675, 0.765] | 0.718 | 0.804 | 0.619 |
+| resnet18_selected | 0.708 | [0.664, 0.751] | 0.708 | 0.771 | 0.598 |
+
+
+## E4 — confirmation (fresh splits, seed 20261219)
+
+**Arms**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.658 | [0.613, 0.703] | 0.657 | 0.744 | 0.578 |
+| lpq_selected | 0.637 | [0.591, 0.682] | 0.638 | 0.719 | 0.570 |
+| kinematic83 | 0.716 | [0.671, 0.760] | 0.713 | 0.808 | 0.623 |
+| resnet18_selected | 0.708 | [0.662, 0.752] | 0.707 | 0.784 | 0.604 |
+| lpq_selected_geo | 0.643 | [0.599, 0.686] | 0.645 | 0.725 | 0.572 |
+| resnet18_selected_geo | 0.708 | [0.662, 0.752] | 0.707 | 0.784 | 0.604 |
+
+
+## Addendum D — the capture-artefact floor (confirmation splits)
+
+**Capture arms beside the four pipelines**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| capture_artifact | 0.453 | [0.428, 0.477] | 0.500 | 0.495 | 0.444 |
+| acquisition_nuisance | 0.784 | [0.741, 0.824] | 0.778 | 0.855 | 0.613 |
+| lpq_static | 0.658 | [0.613, 0.703] | 0.657 | 0.744 | 0.578 |
+| lpq_selected | 0.637 | [0.591, 0.682] | 0.638 | 0.719 | 0.570 |
+| kinematic83 | 0.716 | [0.671, 0.760] | 0.713 | 0.808 | 0.623 |
+| resnet18_selected | 0.708 | [0.662, 0.752] | 0.707 | 0.784 | 0.604 |
+
+
+## Task sets — the registered graphomotor/writing contrast (H1, H2)
+
+**Graphomotor slots 4-13, screening splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.634 | [0.588, 0.679] | 0.635 | 0.689 | 0.565 |
+| lpq_selected | 0.616 | [0.569, 0.662] | 0.619 | 0.676 | 0.563 |
+| kinematic83 | 0.654 | [0.605, 0.701] | 0.653 | 0.705 | 0.585 |
+| resnet18_selected | 0.660 | [0.615, 0.703] | 0.659 | 0.707 | 0.576 |
+
+**Graphomotor slots 4-13, screening splits — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | 0.018 | -0.013 | 0.049 | 0.250 | 0.931 |
+| participant | lpq_static - kinematic83 | -0.019 | -0.081 | 0.041 | 0.523 | 1.000 |
+| participant | lpq_static - resnet18_selected | -0.026 | -0.066 | 0.017 | 0.233 | 0.931 |
+| participant | lpq_selected - kinematic83 | -0.037 | -0.092 | 0.018 | 0.181 | 0.906 |
+| participant | lpq_selected - resnet18_selected | -0.044 | -0.082 | -0.005 | 0.037 | 0.222 |
+| participant | kinematic83 - resnet18_selected | -0.006 | -0.066 | 0.054 | 0.836 | 1.000 |
+
+**Graphomotor slots 4-13, confirmation splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.616 | [0.570, 0.662] | 0.618 | 0.686 | 0.566 |
+| lpq_selected | 0.599 | [0.554, 0.644] | 0.601 | 0.661 | 0.560 |
+| kinematic83 | 0.650 | [0.601, 0.698] | 0.649 | 0.703 | 0.586 |
+| resnet18_selected | 0.647 | [0.600, 0.691] | 0.646 | 0.710 | 0.580 |
+| lpq_selected_geo | 0.599 | [0.555, 0.643] | 0.603 | 0.654 | 0.557 |
+| resnet18_selected_geo | 0.641 | [0.595, 0.685] | 0.640 | 0.703 | 0.577 |
+
+**Graphomotor slots 4-13, confirmation splits — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | 0.018 | -0.010 | 0.045 | 0.205 | 1.000 |
+| participant | lpq_static - kinematic83 | -0.033 | -0.094 | 0.027 | 0.277 | 1.000 |
+| participant | lpq_static - resnet18_selected | -0.030 | -0.070 | 0.009 | 0.146 | 1.000 |
+| participant | lpq_static - lpq_selected_geo | 0.018 | -0.013 | 0.047 | 0.251 | 1.000 |
+| participant | lpq_static - resnet18_selected_geo | -0.025 | -0.064 | 0.014 | 0.224 | 1.000 |
+| participant | lpq_selected - kinematic83 | -0.051 | -0.109 | 0.006 | 0.079 | 0.794 |
+| participant | lpq_selected - resnet18_selected | -0.048 | -0.087 | -0.009 | 0.025 | 0.346 |
+| participant | lpq_selected - lpq_selected_geo | -0.000 | -0.015 | 0.015 | 0.997 | 1.000 |
+| participant | lpq_selected - resnet18_selected_geo | -0.043 | -0.082 | -0.003 | 0.041 | 0.508 |
+| participant | kinematic83 - resnet18_selected | 0.003 | -0.057 | 0.065 | 0.928 | 1.000 |
+| participant | kinematic83 - lpq_selected_geo | 0.051 | -0.005 | 0.108 | 0.080 | 0.794 |
+| participant | kinematic83 - resnet18_selected_geo | 0.008 | -0.052 | 0.071 | 0.790 | 1.000 |
+| participant | resnet18_selected - lpq_selected_geo | 0.048 | 0.009 | 0.087 | 0.022 | 0.330 |
+| participant | resnet18_selected - resnet18_selected_geo | 0.005 | 0.000 | 0.011 | 0.065 | 0.716 |
+| participant | lpq_selected_geo - resnet18_selected_geo | -0.043 | -0.081 | -0.004 | 0.039 | 0.508 |
+
+**Writing slots 1, 2, 3, 14, screening splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.639 | [0.593, 0.684] | 0.641 | 0.719 | 0.612 |
+| lpq_selected | 0.645 | [0.602, 0.686] | 0.649 | 0.715 | 0.610 |
+| kinematic83 | 0.765 | [0.724, 0.803] | 0.759 | 0.852 | 0.703 |
+| resnet18_selected | 0.719 | [0.673, 0.763] | 0.716 | 0.794 | 0.663 |
+
+**Writing slots 1, 2, 3, 14, screening splits — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.006 | -0.041 | 0.030 | 0.759 | 0.759 |
+| participant | lpq_static - kinematic83 | -0.125 | -0.179 | -0.073 | 0.000 | 0.001 |
+| participant | lpq_static - resnet18_selected | -0.079 | -0.129 | -0.031 | 0.002 | 0.006 |
+| participant | lpq_selected - kinematic83 | -0.120 | -0.171 | -0.069 | 0.000 | 0.001 |
+| participant | lpq_selected - resnet18_selected | -0.074 | -0.117 | -0.031 | 0.001 | 0.006 |
+| participant | kinematic83 - resnet18_selected | 0.046 | -0.007 | 0.100 | 0.091 | 0.183 |
+
+**Writing slots 1, 2, 3, 14, confirmation splits**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.635 | [0.588, 0.681] | 0.637 | 0.711 | 0.606 |
+| lpq_selected | 0.623 | [0.580, 0.665] | 0.628 | 0.703 | 0.602 |
+| kinematic83 | 0.789 | [0.750, 0.826] | 0.783 | 0.870 | 0.715 |
+| resnet18_selected | 0.703 | [0.658, 0.747] | 0.700 | 0.778 | 0.653 |
+| lpq_selected_geo | 0.625 | [0.586, 0.664] | 0.629 | 0.712 | 0.606 |
+| resnet18_selected_geo | 0.696 | [0.652, 0.739] | 0.693 | 0.769 | 0.648 |
+
+**Writing slots 1, 2, 3, 14, confirmation splits — contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | 0.012 | -0.022 | 0.046 | 0.502 | 1.000 |
+| participant | lpq_static - kinematic83 | -0.155 | -0.207 | -0.102 | 0.000 | 0.001 |
+| participant | lpq_static - resnet18_selected | -0.069 | -0.119 | -0.020 | 0.006 | 0.036 |
+| participant | lpq_static - lpq_selected_geo | 0.010 | -0.027 | 0.048 | 0.622 | 1.000 |
+| participant | lpq_static - resnet18_selected_geo | -0.061 | -0.111 | -0.013 | 0.013 | 0.064 |
+| participant | lpq_selected - kinematic83 | -0.166 | -0.216 | -0.118 | 0.000 | 0.001 |
+| participant | lpq_selected - resnet18_selected | -0.080 | -0.125 | -0.036 | 0.001 | 0.007 |
+| participant | lpq_selected - lpq_selected_geo | -0.002 | -0.023 | 0.018 | 0.825 | 1.000 |
+| participant | lpq_selected - resnet18_selected_geo | -0.073 | -0.117 | -0.030 | 0.002 | 0.014 |
+| participant | kinematic83 - resnet18_selected | 0.086 | 0.036 | 0.137 | 0.002 | 0.014 |
+| participant | kinematic83 - lpq_selected_geo | 0.164 | 0.119 | 0.211 | 0.000 | 0.001 |
+| participant | kinematic83 - resnet18_selected_geo | 0.093 | 0.043 | 0.144 | 0.001 | 0.008 |
+| participant | resnet18_selected - lpq_selected_geo | 0.078 | 0.034 | 0.122 | 0.000 | 0.006 |
+| participant | resnet18_selected - resnet18_selected_geo | 0.007 | -0.005 | 0.020 | 0.250 | 1.000 |
+| participant | lpq_selected_geo - resnet18_selected_geo | -0.071 | -0.114 | -0.028 | 0.002 | 0.014 |
+
+
+## Addendum B — floor and spatial controls per task set (H3)
+
+**Capture floor, graphomotor slots**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| capture_artifact | 0.432 | [0.408, 0.455] | 0.504 | 0.503 | 0.437 |
+| acquisition_nuisance | 0.593 | [0.547, 0.637] | 0.596 | 0.632 | 0.534 |
+| lpq_static | 0.616 | [0.570, 0.662] | 0.618 | 0.686 | 0.566 |
+| lpq_selected | 0.599 | [0.554, 0.644] | 0.601 | 0.661 | 0.560 |
+| kinematic83 | 0.650 | [0.601, 0.698] | 0.649 | 0.703 | 0.586 |
+| resnet18_selected | 0.647 | [0.600, 0.691] | 0.646 | 0.710 | 0.580 |
+
+**Capture floor, writing slots**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| capture_artifact | 0.424 | [0.402, 0.446] | 0.494 | 0.495 | 0.462 |
+| acquisition_nuisance | 0.846 | [0.802, 0.887] | 0.837 | 0.873 | 0.812 |
+| lpq_static | 0.635 | [0.588, 0.681] | 0.637 | 0.711 | 0.606 |
+| lpq_selected | 0.623 | [0.580, 0.665] | 0.628 | 0.703 | 0.602 |
+| kinematic83 | 0.789 | [0.750, 0.826] | 0.783 | 0.870 | 0.715 |
+| resnet18_selected | 0.703 | [0.658, 0.747] | 0.700 | 0.778 | 0.653 |
+
+**Spatial controls, graphomotor slots**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| static:authentic | 0.634 | [0.588, 0.679] | 0.635 | 0.689 | 0.565 |
+| selected:authentic | 0.616 | [0.569, 0.662] | 0.619 | 0.676 | 0.563 |
+| selected:circular_shift | 0.624 | [0.579, 0.668] | 0.624 | 0.676 | 0.561 |
+| selected:joint_permutation | 0.602 | [0.558, 0.645] | 0.604 | 0.672 | 0.561 |
+
+**Spatial controls, writing slots**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| static:authentic | 0.639 | [0.593, 0.684] | 0.641 | 0.719 | 0.612 |
+| selected:authentic | 0.645 | [0.602, 0.686] | 0.649 | 0.715 | 0.610 |
+| selected:circular_shift | 0.648 | [0.604, 0.689] | 0.649 | 0.716 | 0.608 |
+| selected:joint_permutation | 0.657 | [0.613, 0.699] | 0.658 | 0.726 | 0.617 |
+
+
+---
+
+# UCI Character Trajectories - character identity, one writer, non-clinical
+
+- 853 recordings, 853 participants {'B': 456, 'A': 397}
+- encodings: static, S, P
+- repairs: 0 duplicate timestamps, 0 gap breaks
+
+## E1 — encodings (screening splits)
+
+**All variants**
+
+| geometry | encoding | participant macro F1 | 95% CI | recording macro F1 |
+|---|---|---|---|---|
+| V0 | static | 0.982 | [0.974, 0.989] | 0.981 |
+| V0 | S | 0.990 | [0.984, 0.996] | 0.989 |
+| V0 | P | 0.991 | [0.985, 0.996] | 0.991 |
+| V3 | static | 0.992 | [0.986, 0.997] | 0.991 |
+| V3 | S | 0.994 | [0.989, 0.997] | 0.993 |
+| V3 | P | 0.995 | [0.991, 0.998] | 0.995 |
+
+**Contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | S - static | 0.008 | 0.003 | 0.013 | 0.002 | 0.002 |
+| participant | P - static | 0.009 | 0.005 | 0.015 | 0.000 | 0.000 |
+| participant | S - static | 0.002 | -0.001 | 0.005 | 0.348 | 0.348 |
+| participant | P - static | 0.003 | 0.001 | 0.007 | 0.032 | 0.064 |
+| participant | V3 - V0 (static) | 0.010 | 0.003 | 0.017 | 0.007 | 0.022 |
+| participant | V3 - V0 (S) | 0.004 | -0.000 | 0.008 | 0.051 | 0.102 |
+| participant | V3 - V0 (P) | 0.004 | -0.000 | 0.008 | 0.065 | 0.102 |
+
+
+## E2 — training-only selection and spatial controls
+
+**Arms**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| static:authentic | 0.983 | [0.975, 0.990] | 0.983 | 0.983 | 0.982 |
+| selected:authentic | 0.989 | [0.982, 0.995] | 0.989 | 0.989 | 0.988 |
+| selected:circular_shift | 0.985 | [0.978, 0.992] | 0.985 | 0.985 | 0.984 |
+| selected:joint_permutation | 0.989 | [0.983, 0.995] | 0.989 | 0.989 | 0.988 |
+
+**Contrasts, participant endpoint**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | selected:authentic - static:authentic | 0.006 | 0.002 | 0.010 | 0.005 | 0.019 |
+| participant | selected:circular_shift - static:authentic | 0.002 | -0.000 | 0.004 | 0.120 | 0.240 |
+| participant | selected:joint_permutation - static:authentic | 0.006 | 0.002 | 0.010 | 0.001 | 0.007 |
+| participant | selected:authentic - selected:circular_shift | 0.004 | 0.000 | 0.008 | 0.047 | 0.141 |
+| participant | selected:authentic - selected:joint_permutation | -0.000 | -0.003 | 0.002 | 0.895 | 0.895 |
+
+
+## E3 — competitive pipelines (screening splits)
+
+**Arms**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.983 | [0.975, 0.990] | 0.983 | 0.983 | 0.982 |
+| lpq_selected | 0.989 | [0.982, 0.995] | 0.989 | 0.989 | 0.988 |
+| kinematic83 | 0.999 | [0.997, 1.000] | 0.999 | 0.999 | 0.999 |
+| resnet18_selected | 0.996 | [0.993, 0.999] | 0.997 | 0.997 | 0.996 |
+
+
+## E4 — confirmation (fresh splits, seed 20261219)
+
+**Arms**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.982 | [0.974, 0.989] | 0.982 | 0.982 | 0.980 |
+| lpq_selected | 0.989 | [0.983, 0.995] | 0.989 | 0.989 | 0.988 |
+| kinematic83 | 0.998 | [0.996, 1.000] | 0.998 | 0.998 | 0.998 |
+| resnet18_selected | 0.996 | [0.992, 0.999] | 0.996 | 0.996 | 0.996 |
+| lpq_selected_geo | 0.993 | [0.988, 0.997] | 0.993 | 0.993 | 0.992 |
+| resnet18_selected_geo | 0.997 | [0.994, 0.999] | 0.997 | 0.997 | 0.997 |
+
+
+## Addendum D — the capture-artefact floor (confirmation splits)
+
+**Capture arms beside the four pipelines**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| capture_artifact | 0.501 | [0.486, 0.516] | 0.513 | 0.513 | 0.480 |
+| acquisition_nuisance | 1.000 | [1.000, 1.000] | 1.000 | 1.000 | 1.000 |
+| lpq_static | 0.982 | [0.974, 0.989] | 0.982 | 0.982 | 0.980 |
+| lpq_selected | 0.989 | [0.983, 0.995] | 0.989 | 0.989 | 0.988 |
+| kinematic83 | 0.998 | [0.996, 1.000] | 0.998 | 0.998 | 0.998 |
+| resnet18_selected | 0.996 | [0.992, 0.999] | 0.996 | 0.996 | 0.996 |
+
+
+## Addendum A — the canonical 20-class character problem
+
+**Macro F1 over 20 classes, screening splits**
+
+| representation | macro F1 | SD over folds |
+|---|---|---|
+| pressure | 0.955 | 0.007 |
+| speed | 0.956 | 0.007 |
+| static | 0.944 | 0.009 |
+
+**Contrasts across the 25 outer folds, screening**
+
+| contrast | mean delta | min fold | max fold | Wilcoxon p |
+|---|---|---|---|---|
+| speed - static | 0.013 | -0.003 | 0.024 | 0.000 |
+| pressure - static | 0.011 | -0.000 | 0.028 | 0.000 |
+
+**Macro F1 over 20 classes, confirmation splits**
+
+| representation | macro F1 | SD over folds |
+|---|---|---|
+| pressure | 0.955 | 0.010 |
+| speed | 0.956 | 0.009 |
+| static | 0.944 | 0.012 |
+
+**Contrasts across the 25 outer folds, confirmation**
+
+| contrast | mean delta | min fold | max fold | Wilcoxon p |
+|---|---|---|---|---|
+| speed - static | 0.012 | -0.002 | 0.029 | 0.000 |
+| pressure - static | 0.011 | -0.001 | 0.021 | 0.000 |
+
+
+---
+
 # SVC2004 — pipeline verification
 
 | encoding | macro F1 (writer-independent) | accuracy | ROC AUC |
