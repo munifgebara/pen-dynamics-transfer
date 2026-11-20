@@ -137,7 +137,8 @@ def cohorts_table() -> str:
         "participants and the parenthesis gives the class split, except in the two non-clinical "
         "cohorts, where the unit is the recording: Character Trajectories has a single writer, "
         "and in SVC2004 each of the $40$ writers contributes both classes, so a writer is not "
-        "a class. "
+        "a class. The Character Trajectories row is the three character pairs declared in its "
+        "protocol; the 20-class problem of \\cref{sec:results} uses all $2{,}858$ recordings. "
         "$^{\\dagger}$ParkinsonHW is reported on the only sub-cohort its own acquisition "
         "artefact leaves usable (36 patients from the second release plus the 15 controls, out "
         "of 76 participants in the full release); \\cref{sec:floor} explains why.",
@@ -184,35 +185,50 @@ def headline_table() -> str:
 
 
 def controls_table() -> str:
+    """The controls run carries its own static baseline, so the table is self-contained.
+
+    Reporting the control scores next to a gain measured on the confirmation splits would mix two
+    runs: the control step is a screening-split run, and on ParkinsonHW it is the full release
+    rather than the clean sub-cohort of the headline table. Both baselines therefore come from
+    `static:authentic` inside the same step, and the caption says which cohort each row is.
+    """
+
     rows = []
     for name in ORDER:
         frame = summary(name, "e2_selection")
         if frame is None:
             continue
+        static = score(frame, "static:authentic")
         selected = score(frame, "selected:authentic")
         shift = score(frame, "selected:circular_shift")
         permutation = score(frame, "selected:joint_permutation")
         if selected is None:
             continue
+        # The dagger of the headline table marks the clean sub-cohort; this step is the full
+        # release, so the mark must not be carried over here.
+        title = DESCRIPTION[name][0].replace("$^{\\dagger}$", "$^{\\ddagger}$")
         rows.append(
             [
-                DESCRIPTION[name][0],
+                title,
+                fmt(static),
                 fmt(selected),
                 fmt(shift),
                 fmt(permutation),
-                signed(None if shift is None else shift - selected),
-                signed(None if permutation is None else permutation - selected),
+                signed(None if static is None or selected is None else selected - static),
             ]
         )
     return tabular(
-        ["cohort", "minimap", "shift", "permuted", "$\\delta$ shift", "$\\delta$ perm."],
+        ["cohort", "static", "minimap", "shift", "permuted", "$\\Delta$"],
         rows,
         "lrrrrr",
-        "Spatial controls on the LPQ selection arm, screening splits. Both destroy only the "
-        "correspondence between position along the stroke and signal value, leaving the ink, the "
-        "contact mask and every per-stroke marginal identical. A cost means the classifier reads "
-        "\\emph{where} the signal sits along the trace; no cost means it reads only how the "
-        "values are distributed.",
+        "Spatial controls on the LPQ selection arm. Both destroy only the correspondence between "
+        "position along the stroke and signal value, leaving the ink, the contact mask and every "
+        "per-stroke marginal identical. Every column comes from the same screening-split run, so "
+        "the control scores can be read directly against the \\emph{static} baseline beside them: "
+        "in the two cohorts with a gain, both controls return the minimap to that baseline. "
+        "$^{\\ddagger}$This step predates the sub-cohort restriction and runs on the full "
+        "ParkinsonHW release, so its scores are not comparable with \\cref{tab:headline}; the "
+        "comparison that matters here is within the row.",
         "tab:controls",
     )
 
