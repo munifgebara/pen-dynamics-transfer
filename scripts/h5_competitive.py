@@ -84,6 +84,17 @@ def arm_inputs(cohort: Cohort, arm: str) -> tuple[dict[str, np.ndarray], list]:
         return {
             name: load_features(cohort, f"V0_{name}_resnet18") for name in dynamic
         }, logistic_models()
+    if arm == "resnet18_static":
+        # Addendum C: the bare trace under this descriptor, which the baseline for a ResNet18
+        # control has to be. The `lpq_static` arm is a different descriptor and a different grid.
+        return {"static": load_features(cohort, "V0_static_resnet18")}, logistic_models()
+    if arm in ("resnet18_circular_shift", "resnet18_joint_permutation"):
+        # Addendum C: the same control rasters the LPQ controls were computed on, same seeds,
+        # described by the frozen backbone instead of LPQ.
+        control = arm.removeprefix("resnet18_")
+        return {
+            name: load_features(cohort, f"{control}_{name}_resnet18") for name in dynamic
+        }, logistic_models()
     if arm == "lpq_selected_geo":
         return {
             f"{geometry}_{name}": load_features(cohort, f"{geometry}_{name}_lpq_rgb")

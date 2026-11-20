@@ -167,8 +167,9 @@ accommodate them.
 One fact about *which arm* carries the failure is recorded because it is a measurement, not an
 interpretation: the whole margin on `writing` comes from the **frozen ResNet18** arm. The LPQ arm
 sits at or below the static trace in every DiaGraMo task set ($-0.021$ on `all14`, $-0.018$ on
-`graphomotor`, $+0.012$ on `writing`), so the descriptor the method was defined with shows no gain
-anywhere in this cohort.
+`graphomotor`, $+0.012$ on `writing` — **that last value is a transcription error for $-0.012$,
+corrected in Addendum C**), so the descriptor the method was defined with shows no gain anywhere in
+this cohort.
 
 ### What this addendum runs, and why it is not a new analysis option
 
@@ -203,3 +204,81 @@ in the paper's limitations rather than approximated.
 On `all14` the LPQ controls already behave as that reasoning predicts: authentic 0.645, circular
 shift 0.669, joint permutation 0.648. Destroying position costs nothing because there is nothing
 positional to destroy.
+
+## Addendum C — the ResNet18 spatial controls (20 November 2026)
+
+Written before the run. Nothing in this addendum had been computed when it was written.
+
+### Correction to Addendum B
+
+Addendum B records the LPQ margin on `writing` as `+0.012`. The run gives `lpq_static` 0.6347 and
+`lpq_selected` 0.6229, so the value is **-0.012**: the LPQ arm is below the static trace on
+`writing`, as it is on the other two task sets. The sign was a transcription error, it contradicted
+the sentence it appeared in, and the sentence's claim — the LPQ arm shows no gain anywhere in this
+cohort — is what the run supports. The same error reached `paper/main.tex` and is corrected there.
+
+### Status when this addendum was written
+
+Everything scheduled in Addendum B has run and been read, H3 included. H3 is null on both task
+sets and was declared in advance to be nearly powerless, for the reason Addendum B gives. The
+experiment that addendum named as missing — the spatial controls described by the frozen ResNet18
+— is what runs here. It is run now because it is the only direct test of the margin that made H1
+and H2 fail, and because the paper currently states its absence as a limitation.
+
+### What runs
+
+The two controls already defined in §6 (circular shift of the signal values along each stroke,
+joint permutation within each stroke), rendered by the same function, with the same control seeds,
+so the images are bit-identical to those the LPQ controls were computed on. They are described by
+the frozen ImageNet ResNet18 already used by the `resnet18_selected` arm — same checkpoint, same
+224-pixel preparation, same 512-D global-average-pooling output — and classified by the same
+L2-regularised logistic grid. The encoding is chosen inside each outer training set exactly as
+elsewhere.
+
+Four arms per task set: `resnet18_static` (the bare trace under this descriptor, which the pipeline
+did not previously have as an arm), `resnet18_selected` (authentic minimaps, reusing the existing
+`V0_*_resnet18` features), and the two controls. Task sets: `all14`, `graphomotor`, `writing`.
+
+**Splits.** Screening, because the LPQ controls are on screening splits and the comparison that
+matters is with them. This is therefore a screening-grade result. Declared now: if a control cost
+on `writing` falls outside the ±0.03 noise band on screening, the same run is repeated on the
+confirmation splits before any claim is made from it; if it does not, there is nothing to confirm
+and the confirmation run is not performed.
+
+**Primary endpoint.** Participant macro F1; contrast `resnet18_selected - resnet18_<control>` per
+task set; Holm correction within the family `e5-participant`; the same 10,000-resample
+label-stratified participant bootstrap used everywhere.
+
+### H4, registered with its direction
+
+If the ResNet18 margin on the `writing` slots is a localised dynamic effect — the thing this paper
+claims a minimap encodes that a summary vector does not — then destroying the correspondence
+between position along the stroke and signal value must cost it. **H4 predicts that on `writing`
+both controls cost more than +0.03 and fall back to the `resnet18_static` baseline.**
+
+### H5, the alternative, registered with equal standing
+
+Neither control changes the amount of ink, the number of strokes, the extent of the written page or
+the per-stroke colour histogram. If the `writing` margin is read off how much a child wrote — the
+reading the 0.846 nuisance ceiling on that half supports — then **H5 predicts both controls cost
+about zero on `writing`**, and the margin is not evidence about pen dynamics.
+
+The two predictions are distinguishable on this run, which is why it is worth doing. What each
+licenses:
+
+* **H4 holds.** The ResNet18 margin is positional. The within-cohort failure of H1 and H2 then
+  stands as a failure of the *task-set* account of when the encoding helps, not of the mechanism.
+* **H5 holds.** The margin is not positional, and the paper's localisation argument is confined to
+  the two cohorts where the LPQ controls already show the cost. The reversal that broke H1 and H2
+  then has no dynamic content to explain.
+* **Controls score above authentic by more than the noise band.** Read as noise plus the absence of
+  positional content, not as evidence that destroying position helps. Any other reading would need
+  a mechanism, and we do not have one to offer.
+
+### Declared limitation, before the numbers
+
+The margin under test is +0.069 with a 95% interval of +0.020 to +0.119. A control cost of 0.03 is
+near the edge of what this cohort can resolve, so a null on `writing` will be reported as weak
+evidence for H5 rather than as a demonstration, and the interval will be given with it. The
+`graphomotor` slots are run for contrast and are expected to show little either way, since the
+ResNet18 margin there is +0.030 to begin with.
