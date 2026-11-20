@@ -287,7 +287,8 @@ def signature_table() -> str:
         "endpoint and no acquisition floor: a forger and a genuine signer are not two groups of "
         "people. It is the cleanest case of a label the shape cannot carry, since the forgery "
         "copies the shape on purpose, and the static trace sits at chance while every encoding "
-        "that carries a signal does not.",
+        "that carries a signal scores above it. A single split carries no interval, so the "
+        "smallest of those margins should not be read as established.",
         "tab:signature",
     )
 
