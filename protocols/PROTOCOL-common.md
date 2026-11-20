@@ -191,3 +191,75 @@ stands as reported. A cohort where that arm approaches the real arms has its hea
 restated as *not separable from acquisition*, whatever its interval. This applies to every
 cohort in the study, including the ones where the method already looks good — the check exists
 to be able to lose, not to decorate a result that was going to be reported anyway.
+
+# Addendum E — the null-channel probe (fixed 2026-11-20, before N1 was run)
+
+Written before the run. None of it had been computed when it was written.
+
+## Why the controls already in the protocol cannot answer this
+
+The spatial controls of §8 shift and permute the **real** signal values along each stroke. They
+preserve every per-stroke marginal and destroy only position, which is what makes them a test of
+*where* the signal sits. By construction they cannot detect a gain that comes from the **act of
+adding a channel that varies along the trace** at all: they still paint the real values, so a
+descriptor that merely responds to colour variation rather than to its content scores the same on
+the authentic and the controlled images. Nothing in the protocol, and nothing we have found in this
+literature for Gramian angular fields, recurrence plots or trajectory rasterisation, tests that.
+
+## The probe (N1)
+
+Replace the dynamic signal with a channel that carries no information about the writer and change
+nothing else: the same geometry, the same contact rule, the same within-recording 5th/95th
+percentile normalisation, the same `[30, 220]` channel range, the same descriptor, the same folds,
+the same selection procedure, the same statistics. Three null channels, bracketing smoothness:
+
+* `index` — acquisition order, normalised to a ramp from 0 to 1 over the recording. No kinematics,
+  no pressure, no tilt. It is the **weakest** of the three nulls: it still encodes how the trace was
+  parameterised in time, so a gain here is not quite nothing.
+* `noise_ar1` — a seeded AR(1) sequence whose lag-1 autocorrelation is estimated from that
+  recording's own real signal, so it is matched in smoothness to what the method normally paints.
+  It inherits exactly **one scalar** from the recording, its autocorrelation, and nothing else. The
+  seed is a hash of the recording's relative path, so it is label-free and reproducible.
+* `noise_white` — the same, with autocorrelation zero. No information and maximal spatial
+  frequency.
+
+Nulls are written into the signal column the renderer passes through untransformed, so the
+synthetic channel takes the identical normalisation and rasterisation path a real one takes. The
+frozen renderer is not modified.
+
+## H6, registered with its direction
+
+If the gain is information carried by the dynamic channel, **every null channel scores at the
+static baseline of its own descriptor, within the declared ±0.03 band.** On the cohort this runs on
+first that means `lpq_null_* - lpq_static` and `resnet18_null_* - resnet18_static` are each at most
++0.03.
+
+## H7, the alternative, with equal standing
+
+If the gain comes from adding a varying channel — more texture for a local descriptor, more colour
+variance for a pretrained backbone — then **a null channel recovers at least half of the
+within-descriptor gain.** On Zhu that gain is +0.109 under LPQ, so H7 predicts a null channel at
++0.055 or more over `lpq_static`.
+
+The two predictions are disjoint and the band between them (+0.03 to +0.055) is declared ambiguous
+in advance: a result there is reported as neither.
+
+## What each outcome licenses, written before the numbers
+
+* **H6 holds.** A control the method had not faced, passed. It does not create a new claim; it
+  removes an alternative explanation for an existing one, and it is reported as a control.
+* **H7 holds.** The reported gain on this cohort is not evidence that pen dynamics were encoded,
+  and the finding applies to every method in this family that adds a channel. This would be the
+  more important result and the less comfortable one. It is reported either way.
+* **Between the two.** Reported as inconclusive, with the interval.
+
+## Cohort order and stop rule
+
+**Zhu first**, because it carries the largest reported gain in the study and has a single dynamic
+signal, so the real minimap arm and each null arm have one candidate each and the comparison needs
+no selection. Both split families are run. The probe extends to the clean ParkinsonHW sub-cohort
+only if the Zhu result falls outside the ±0.03 band in either direction; a null result on 58
+participants is reported as one cohort's control and nothing more.
+
+**Declared limitation.** 58 participants, 116 recordings. Whatever this shows, it shows on one
+small cohort, and H7 holding here would require the other cohorts before any general claim.
