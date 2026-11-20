@@ -82,6 +82,10 @@ def arm_inputs(arm: str, rows: np.ndarray) -> tuple[dict[str, np.ndarray], list]
             {name: load_features(COHORT, f"V0_{name}_resnet18")[rows] for name in dynamic},
             logistic_models(),
         )
+    if arm == "resnet18_static":
+        # Addendum F: the bare trace under the backbone, which is the baseline the backbone's
+        # own minimap arm has to beat. `lpq_static` is a different descriptor and a different grid.
+        return {"static": load_features(COHORT, "V0_static_resnet18")[rows]}, logistic_models()
     if arm == "capture_artifact":
         # Addendum C1: sampling period and clock origin only - neither can be a symptom.
         return {

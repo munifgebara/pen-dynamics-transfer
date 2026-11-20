@@ -30,6 +30,7 @@ from the DiaGraMo study.
 | `x5_diagramo_floor_controls.py` | addendum B: capture floor and spatial controls per DiaGraMo task set | `d1_floor_*/`, `e2_*/` |
 | `x7_diagramo_resnet_controls.py` | addendum C: the spatial controls described by the frozen ResNet18 | `e5_resnet_controls_*/` |
 | `x8_null_channel_probe.py` | addendum E: channels that carry nothing, through the same renderer | `n1_null_*/` |
+| `x9_within_descriptor.py` | addendum F: the bare trace under each descriptor, every cohort, confirmation splits | `f1_within_descriptor*/` |
 | `x6_paper_figure.py` | composes the paper's example figure from already-rendered images | `paper/figures/` |
 
 A full run from a clean checkout:
@@ -72,6 +73,10 @@ A full run from a clean checkout:
 
 ```powershell
 .venv\Scripts\python scripts\x8_null_channel_probe.py zhu
+```
+
+```powershell
+.venv\Scripts\python scripts\x9_within_descriptor.py
 ```
 
 ```powershell

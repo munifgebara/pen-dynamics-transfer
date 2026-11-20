@@ -128,6 +128,28 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | resnet18_selected | 0.630 | [0.543, 0.714] | 0.633 | 0.700 | 0.589 |
 
 
+## Addendum F — each descriptor against its own bare trace (confirmation splits)
+
+**Full cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.634 | [0.543, 0.721] | 0.635 | 0.677 | 0.575 |
+| lpq_selected | 0.636 | [0.545, 0.721] | 0.638 | 0.682 | 0.579 |
+| resnet18_static | 0.619 | [0.521, 0.713] | 0.622 | 0.677 | 0.585 |
+| resnet18_selected | 0.630 | [0.543, 0.714] | 0.633 | 0.700 | 0.589 |
+
+- reported margin +0.002 (lpq_selected) = within-descriptor +0.002 beside a descriptor change of -0.015 on the identical bare trace
+
+**Full cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.002 | -0.048 | 0.045 | 0.985 | 1.000 |
+| participant | lpq_static - resnet18_static | 0.015 | -0.061 | 0.091 | 0.698 | 1.000 |
+| participant | resnet18_static - resnet18_selected | -0.011 | -0.078 | 0.053 | 0.757 | 1.000 |
+
+
 ## Regression control — the paper's T2-T4 subset
 
 **Screening splits**
@@ -253,6 +275,47 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | lpq_selected | 0.751 | [0.641, 0.842] | 0.714 | 0.837 | 0.754 |
 | kinematic83 | 0.837 | [0.733, 0.919] | 0.807 | 0.918 | 0.857 |
 | resnet18_selected | 0.931 | [0.863, 0.983] | 0.918 | 0.944 | 0.850 |
+
+
+## Addendum F — each descriptor against its own bare trace (confirmation splits)
+
+**Full cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.598 | [0.500, 0.687] | 0.590 | 0.810 | 0.687 |
+| lpq_selected | 0.751 | [0.641, 0.842] | 0.714 | 0.837 | 0.754 |
+| resnet18_static | 0.907 | [0.833, 0.964] | 0.885 | 0.948 | 0.855 |
+| resnet18_selected | 0.931 | [0.863, 0.983] | 0.918 | 0.944 | 0.850 |
+
+- reported margin +0.334 (resnet18_selected) = within-descriptor +0.024 beside a descriptor change of +0.309 on the identical bare trace
+
+**Full cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.154 | -0.242 | -0.063 | 0.010 | 0.020 |
+| participant | lpq_static - resnet18_static | -0.310 | -0.400 | -0.226 | 0.000 | 0.001 |
+| participant | resnet18_static - resnet18_selected | -0.024 | -0.082 | 0.030 | 0.441 | 0.441 |
+
+**Clean sub-cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.757 | [0.648, 0.849] | 0.746 | 0.861 | 0.738 |
+| lpq_selected | 0.843 | [0.734, 0.927] | 0.816 | 0.868 | 0.817 |
+| resnet18_static | 0.911 | [0.822, 0.976] | 0.896 | 0.953 | 0.856 |
+| resnet18_selected | 0.925 | [0.850, 0.986] | 0.924 | 0.945 | 0.855 |
+
+- reported margin +0.168 (resnet18_selected) = within-descriptor +0.014 beside a descriptor change of +0.154 on the identical bare trace
+
+**Clean sub-cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.086 | -0.176 | 0.002 | 0.065 | 0.259 |
+| participant | lpq_static - resnet18_static | -0.154 | -0.254 | -0.058 | 0.005 | 0.026 |
+| participant | resnet18_static - resnet18_selected | -0.014 | -0.066 | 0.033 | 0.620 | 0.620 |
 
 
 ## Addendum A — acquisition-source control
@@ -405,6 +468,28 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | lpq_selected | 0.736 | [0.634, 0.829] | 0.741 | 0.819 | 0.751 |
 | kinematic83 | 0.843 | [0.772, 0.910] | 0.849 | 0.918 | 0.822 |
 | resnet18_selected | 0.879 | [0.803, 0.945] | 0.883 | 0.957 | 0.867 |
+
+
+## Addendum F — each descriptor against its own bare trace (confirmation splits)
+
+**Full cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.627 | [0.519, 0.725] | 0.635 | 0.713 | 0.661 |
+| lpq_selected | 0.736 | [0.634, 0.829] | 0.741 | 0.819 | 0.751 |
+| resnet18_static | 0.893 | [0.825, 0.952] | 0.896 | 0.971 | 0.891 |
+| resnet18_selected | 0.879 | [0.803, 0.945] | 0.883 | 0.957 | 0.867 |
+
+- reported margin +0.252 (resnet18_selected) = within-descriptor -0.014 beside a descriptor change of +0.265 on the identical bare trace
+
+**Full cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.109 | -0.189 | -0.036 | 0.006 | 0.018 |
+| participant | lpq_static - resnet18_static | -0.265 | -0.380 | -0.159 | 0.000 | 0.001 |
+| participant | resnet18_static - resnet18_selected | 0.014 | -0.039 | 0.062 | 0.636 | 0.636 |
 
 
 ## Addendum E — the null-channel probe (H6, H7)
@@ -608,6 +693,28 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | resnet18_selected | 0.762 | [0.700, 0.818] | 0.762 | 0.762 | 0.762 |
 
 
+## Addendum F — each descriptor against its own bare trace (confirmation splits)
+
+**Full cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.767 | [0.699, 0.831] | 0.766 | 0.766 | 0.767 |
+| lpq_selected | 0.777 | [0.712, 0.837] | 0.776 | 0.776 | 0.777 |
+| resnet18_static | 0.825 | [0.765, 0.878] | 0.824 | 0.824 | 0.825 |
+| resnet18_selected | 0.762 | [0.700, 0.818] | 0.762 | 0.762 | 0.762 |
+
+- reported margin +0.010 (lpq_selected) = within-descriptor +0.010 beside a descriptor change of +0.058 on the identical bare trace
+
+**Full cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.010 | -0.047 | 0.026 | 0.581 | 1.000 |
+| participant | lpq_static - resnet18_static | -0.058 | -0.123 | 0.006 | 0.082 | 0.411 |
+| participant | resnet18_static - resnet18_selected | 0.063 | 0.018 | 0.108 | 0.007 | 0.041 |
+
+
 ---
 
 # DiaGraMo - handwriting difficulties in children, full channel set
@@ -732,6 +839,28 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | lpq_selected | 0.637 | [0.591, 0.682] | 0.638 | 0.719 | 0.570 |
 | kinematic83 | 0.716 | [0.671, 0.760] | 0.713 | 0.808 | 0.623 |
 | resnet18_selected | 0.708 | [0.662, 0.752] | 0.707 | 0.784 | 0.604 |
+
+
+## Addendum F — each descriptor against its own bare trace (confirmation splits)
+
+**Full cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.658 | [0.613, 0.703] | 0.657 | 0.744 | 0.578 |
+| lpq_selected | 0.637 | [0.591, 0.682] | 0.638 | 0.719 | 0.570 |
+| resnet18_static | 0.720 | [0.673, 0.763] | 0.719 | 0.783 | 0.602 |
+| resnet18_selected | 0.708 | [0.662, 0.752] | 0.707 | 0.784 | 0.604 |
+
+- reported margin +0.050 (resnet18_selected) = within-descriptor -0.011 beside a descriptor change of +0.061 on the identical bare trace
+
+**Full cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | 0.021 | -0.005 | 0.048 | 0.124 | 0.248 |
+| participant | lpq_static - resnet18_static | -0.061 | -0.103 | -0.019 | 0.007 | 0.027 |
+| participant | resnet18_static - resnet18_selected | 0.011 | -0.013 | 0.036 | 0.369 | 0.369 |
 
 
 ## Task sets — the registered graphomotor/writing contrast (H1, H2)
@@ -1039,6 +1168,28 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 | lpq_selected | 0.989 | [0.983, 0.995] | 0.989 | 0.989 | 0.988 |
 | kinematic83 | 0.998 | [0.996, 1.000] | 0.998 | 0.998 | 0.998 |
 | resnet18_selected | 0.996 | [0.992, 0.999] | 0.996 | 0.996 | 0.996 |
+
+
+## Addendum F — each descriptor against its own bare trace (confirmation splits)
+
+**Full cohort**
+
+| arm | participant macro F1 | 95% CI | bal. acc. | ROC AUC | recording macro F1 |
+|---|---|---|---|---|---|
+| lpq_static | 0.982 | [0.974, 0.989] | 0.982 | 0.982 | 0.980 |
+| lpq_selected | 0.989 | [0.983, 0.995] | 0.989 | 0.989 | 0.988 |
+| resnet18_static | 0.995 | [0.990, 0.999] | 0.995 | 0.995 | 0.995 |
+| resnet18_selected | 0.996 | [0.992, 0.999] | 0.996 | 0.996 | 0.996 |
+
+- reported margin +0.015 (resnet18_selected) = within-descriptor +0.001 beside a descriptor change of +0.013 on the identical bare trace
+
+**Full cohort — the three contrasts that decompose the margin**
+
+| endpoint | contrast | delta | CI low | CI high | p | p Holm |
+|---|---|---|---|---|---|---|
+| participant | lpq_static - lpq_selected | -0.008 | -0.012 | -0.004 | 0.000 | 0.001 |
+| participant | lpq_static - resnet18_static | -0.013 | -0.021 | -0.006 | 0.000 | 0.002 |
+| participant | resnet18_static - resnet18_selected | -0.001 | -0.003 | 0.000 | 0.276 | 0.276 |
 
 
 ## Addendum A — the canonical 20-class character problem

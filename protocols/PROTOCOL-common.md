@@ -405,3 +405,57 @@ once, on the splits already declared, and reported whichever way it comes out.
 descriptor is a frozen ImageNet backbone with a linear head. A within-descriptor margin of zero
 says the encoding adds nothing *that this descriptor reads*; it does not establish that the channel
 carries nothing, and addendum E's LPQ result on Zhu shows the two questions can answer differently.
+
+## Addendum F — what F1 found, in every cohort (20 November 2026, after the run)
+
+Participant macro F1, confirmation splits. ParkinsonHW is the clean sub-cohort; its full release,
+run beside it, is given below the table.
+
+| cohort | LPQ static | LPQ minimap | Δ LPQ | R18 static | R18 minimap | Δ R18 | descriptor |
+|---|---|---|---|---|---|---|---|
+| ParkinsonHW, clean | 0.7568 | 0.8432 | **+0.086** | 0.9109 | 0.9249 | +0.014 | +0.154 |
+| Zhu | 0.6272 | 0.7362 | **+0.109** | 0.8926 | 0.8787 | −0.014 | +0.265 |
+| DiaGraMo | 0.6584 | 0.6373 | −0.021 | 0.7196 | 0.7084 | −0.011 | +0.061 |
+| Drotár–Dobeš | 0.7668 | 0.7771 | +0.010 | 0.8248 | 0.7619 | −0.063 | +0.058 |
+| PaHaW | 0.6345 | 0.6362 | +0.002 | 0.6194 | 0.6300 | +0.011 | −0.015 |
+| Character Trajectories | 0.9816 | 0.9892 | +0.008 | 0.9951 | 0.9962 | +0.001 | +0.013 |
+
+ParkinsonHW, full release: 0.5978 / 0.7514 (+0.154) under LPQ, 0.9073 / 0.9313 (+0.024) under the
+backbone, descriptor +0.310.
+
+**H8 is refused on all three decisive cohorts; H9 holds on all three.** The registered thresholds
+were at least +0.084 on the clean ParkinsonHW sub-cohort, +0.126 on Zhu and +0.025 on DiaGraMo. The
+measured within-backbone margins are +0.014, −0.014 and −0.011 — all inside the ±0.03 band H9
+named, none within reach of H8. The largest within-backbone margin anywhere in the study, including
+the two non-decisive cohorts and the full ParkinsonHW release, is +0.024.
+
+**The rule survives, under one descriptor and with smaller numbers.** Under LPQ the ordering that
+the cross-cohort rule is built on is unchanged: +0.086 and +0.109 on the two cohorts whose task
+fixes the figure, +0.002, +0.008 and +0.010 on the three whose shape carries the label. The
+headline Δ of +0.168 and +0.252 is therefore roughly twice the encoding effect; the remainder,
++0.154 and +0.265, is the same bare trace read by a different descriptor. This is what the addendum
+said in advance it would license: Δ stays in the table because the earlier experiments compared it,
+the within-descriptor margin is printed beside it, and the abstract now states the second.
+
+**DiaGraMo loses its intermediate position.** Its Δ of +0.050 put it between the two groups, which
+is where the cohort that mixes both regimes should sit. Its within-descriptor margin is −0.021,
+which puts it with the nulls. The intermediate position was an artefact of the baseline, and the
+one cohort built to interpolate between the regimes does not.
+
+### Two unregistered observations, flagged as such
+
+* **The descriptor advantage is not a constant.** If the backbone simply read bare traces better
+  than LPQ, the last column would be flat. It is +0.265 and +0.154 on the two cohorts carrying the
+  headline gains, +0.061, +0.058 and +0.013 on three others, and **−0.015 on PaHaW**, the cohort
+  the method was first reported on. The backbone's advantage is largest exactly where Δ is largest.
+  What those two cohorts have that the others do not is a static trace that suits ImageNet
+  features, and that, rather than the painted channel, is most of what Δ measures.
+* **Drotár–Dobeš.** The backbone's bare trace reaches 0.8248, above every arm reported for that
+  cohort (minimap 0.777, kinematic 0.783, LPQ static 0.767), and painting a channel on it costs
+  −0.063 — the largest negative margin in the study. Nothing follows from it: that cohort's capture
+  floor is 0.929, above all of it. Recorded here, not in the paper.
+
+### What was not done
+
+The stop rule holds. No new encoding, geometry, backbone or rendering was tried to recover the
+number, and none will be under this addendum. The result is reported as measured.

@@ -140,6 +140,40 @@ def main() -> None:
             ARM_COLUMNS,
         )
 
+        section("Addendum F — each descriptor against its own bare trace (confirmation splits)")
+        steps = [("f1_within_descriptor", "Full cohort")]
+        if name == "parkinsonhw":
+            steps.append(("f1_within_descriptor_clean", "Clean sub-cohort"))
+        for step, title in steps:
+            frame = emit(cohort.out_dir(step) / "summary.csv", title, ARM_COLUMNS)
+            path = cohort.out_dir(step) / "decomposition.json"
+            if frame is not None and path.exists():
+                values = load_json(path)
+                print(
+                    f"- reported margin {values['delta_reported']:+.3f} "
+                    f"({values['best_minimap_arm']}) = within-descriptor "
+                    f"{values['within_resnet18' if values['best_minimap_arm'].startswith('resnet18') else 'within_lpq']:+.3f} "
+                    f"beside a descriptor change of {values['descriptor_on_static']:+.3f} "
+                    "on the identical bare trace\n"
+                )
+            path = cohort.out_dir(step) / "contrasts.csv"
+            if path.exists():
+                contrasts = pd.read_csv(path)
+                contrasts = contrasts[
+                    (contrasts.endpoint == "participant")
+                    & contrasts.contrast.isin(
+                        [
+                            "lpq_static - lpq_selected",
+                            "resnet18_static - resnet18_selected",
+                            "lpq_static - resnet18_static",
+                        ]
+                    )
+                ]
+                if len(contrasts):
+                    print(f"**{title} — the three contrasts that decompose the margin**\n")
+                    print(table(contrasts, CONTRAST_COLUMNS))
+                    print()
+
         if name == "pahaw":
             section("Regression control — the paper's T2-T4 subset")
             emit(cohort.out_dir("v2_control_t234") / "summary.csv", "Screening splits", ARM_COLUMNS)

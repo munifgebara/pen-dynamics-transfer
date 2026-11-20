@@ -56,16 +56,41 @@ COHORT_ORDER = ORDER + ("svc2004",)
 SOURCE = {name: ("e4_confirmation", "d1_capture_floor") for name in DESCRIPTION}
 SOURCE["parkinsonhw"] = ("c2_clean_confirmation", "c2_clean_confirmation")
 
+#: Addendum F: the same confirmation splits, with each descriptor's own bare-trace baseline
+#: beside its own minimap arm. ParkinsonHW again reports from the clean sub-cohort.
+WITHIN = {name: "f1_within_descriptor" for name in DESCRIPTION}
+WITHIN["parkinsonhw"] = "f1_within_descriptor_clean"
 
-def tabular(header: list[str], rows: list[list[str]], spec: str, caption: str, label: str) -> str:
+
+def tabular(
+    header: list[str],
+    rows: list[list[str]],
+    spec: str,
+    caption: str,
+    label: str,
+    groups: str = "",
+    width: str = "wide",
+) -> str:
+    """One table.
+
+    ``groups`` is an optional spanning row printed above the column names. ``width`` is how the
+    table is fitted, because a one-column ICML float silently overprints the text beside it
+    rather than shrinking: ``wide`` spans both columns (``table*``), ``tight`` stays in one
+    column with the inter-column padding cut, and ``plain`` is a one-column table that already
+    fits. Every table here was checked against the log: none may leave an overfull box.
+    """
+
+    env = "table*" if width == "wide" else "table"
+    size = "\\footnotesize" if width == "tight" else "\\small"
+    pad = "\\setlength{\\tabcolsep}{2.5pt}\n" if width == "tight" else ""
     body = " \\\\\n".join(" & ".join(row) for row in rows)
     return (
-        "\\begin{table}[t]\n\\caption{" + caption + "}\n\\label{" + label + "}\n"
-        "\\vskip 0.1in\n\\begin{center}\n\\begin{small}\n"
-        "\\begin{tabular}{" + spec + "}\n\\toprule\n"
+        "\\begin{" + env + "}[t]\n\\caption{" + caption + "}\n\\label{" + label + "}\n"
+        "\\vskip 0.1in\n\\begin{center}\n" + pad + "\\begin{" + size.lstrip("\\") + "}\n"
+        "\\begin{tabular}{" + spec + "}\n\\toprule\n" + groups
         + " & ".join(header) + " \\\\\n\\midrule\n" + body + " \\\\\n"
-        "\\bottomrule\n\\end{tabular}\n\\end{small}\n\\end{center}\n"
-        "\\vskip -0.1in\n\\end{table}\n"
+        "\\bottomrule\n\\end{tabular}\n\\end{" + size.lstrip("\\") + "}\n\\end{center}\n"
+        "\\vskip -0.1in\n\\end{" + env + "}\n"
     )
 
 
@@ -107,6 +132,38 @@ def best_minimap(frame: pd.DataFrame | None) -> float | None:
     )
 
 
+def best_minimap_arm(frame: pd.DataFrame | None) -> str | None:
+    """Which of the two minimap arms the headline row reports, by name."""
+
+    pairs = [(name, score(frame, name)) for name in ("lpq_selected", "resnet18_selected")]
+    usable = [(name, value) for name, value in pairs if value is not None]
+    return max(usable, key=lambda pair: pair[1])[0] if usable else None
+
+
+def within_margin(cohort_name: str, arm: str | None = None) -> tuple[float | None, str | None]:
+    """The reported margin measured against the bare trace under the *same* descriptor.
+
+    Addendum F. The headline $\\Delta$ takes the best minimap arm over the LPQ static trace, so
+    whenever the best arm is the backbone's it adds a change of descriptor to a change of
+    channel. This returns the margin of that same best arm over its own descriptor's static
+    baseline, and which descriptor that was, so the table can print both. ``arm`` names the arm
+    the headline row reports, so the two columns cannot end up describing different arms; with
+    none given, the better of the two minimap arms in this run is used.
+    """
+
+    frame = summary(cohort_name, WITHIN[cohort_name])
+    if frame is None:
+        return None, None
+    arm = arm or best_minimap_arm(frame)
+    if arm is None:
+        return None, None
+    descriptor = "resnet18" if arm.startswith("resnet18") else "lpq"
+    bare, minimap = score(frame, f"{descriptor}_static"), score(frame, arm)
+    if bare is None or minimap is None:
+        return None, None
+    return minimap - bare, descriptor
+
+
 def counts_of(cohort_name: str) -> tuple[str, str]:
     """Units and recordings, preferring the run that produced the reported numbers."""
 
@@ -134,14 +191,13 @@ def cohorts_table() -> str:
         "llllrr",
         "The cohorts analysed. \\emph{Shape} is whether the produced figure carries the label, "
         "which \\cref{sec:when} argues is what decides the outcome. \\emph{Units} are "
-        "participants and the parenthesis gives the class split, except in the two non-clinical "
-        "cohorts, where the unit is the recording: Character Trajectories has a single writer, "
-        "and in SVC2004 each of the $40$ writers contributes both classes, so a writer is not "
-        "a class. The Character Trajectories row is the three character pairs declared in its "
-        "protocol; the 20-class problem of \\cref{sec:results} uses all $2{,}858$ recordings. "
-        "$^{\\dagger}$ParkinsonHW is reported on the only sub-cohort its own acquisition "
-        "artefact leaves usable (36 patients from the second release plus the 15 controls, out "
-        "of 76 participants in the full release); \\cref{sec:floor} explains why.",
+        "participants, the parenthesis giving the class split, except in the two non-clinical "
+        "cohorts, where the unit is the recording: one writer in Character Trajectories, and "
+        "both classes per writer in SVC2004. The Character Trajectories row is the three "
+        "character pairs its protocol declares; the 20-class problem of \\cref{sec:results} "
+        "uses all $2{,}858$ recordings. $^{\\dagger}$ParkinsonHW is reported on the only "
+        "sub-cohort its acquisition artefact leaves usable --- 36 patients from the second "
+        "release plus the 15 controls, of 76 --- and \\cref{sec:floor} explains why.",
         "tab:cohorts",
     )
 
@@ -159,28 +215,78 @@ def headline_table() -> str:
         floor = score(summary(name, floor_step), "capture_artifact")
         gain = None if best is None or static is None else best - static
         margin = None if best is None or floor is None else best - floor
+        within, _ = within_margin(name, best_minimap_arm(confirmation))
         rows.append(
             [
                 DESCRIPTION[name][0],
                 fmt(static),
                 fmt(best),
                 signed(gain),
+                signed(within),
                 fmt(kinematic),
                 fmt(floor),
                 signed(margin),
             ]
         )
     return tabular(
-        ["cohort", "static", "minimap", "$\\Delta$", "kinem.", "floor", "$\\Delta_\\phi$"],
+        ["cohort", "static", "minimap", "$\\Delta$", "$\\Delta_w$", "kinem.", "floor",
+         "$\\Delta_\\phi$"],
         rows,
-        "lrrrrrr",
+        "lrrrrrrr",
         "Macro F1 at the unit level on the confirmation splits, which no model or encoding choice "
-        "ever saw. $\\Delta$ is the gain of the best minimap arm over the static trace; "
-        "\\emph{kinem.} is the 83 kinematic and pressure attributes computed from the same "
+        "ever saw. $\\Delta$ is the best minimap arm over the LPQ static trace --- the comparison "
+        "every experiment here was built on --- and where the best arm is the ResNet18 one it "
+        "also changes descriptor. $\\Delta_w$ is that same arm against the bare trace under its "
+        "\\emph{own} descriptor (\\cref{tab:within}), the part of $\\Delta$ attributable to the "
+        "encoding. \\emph{kinem.} is the 83 kinematic and pressure attributes from the same "
         "signals; \\emph{floor} is the two-number acquisition classifier of \\cref{sec:floor}, "
-        "which contains no handwriting at all. $\\Delta_\\phi$, the margin over that floor, is "
-        "the quantity that carries evidence: the score alone does not.",
+        "which contains no handwriting. $\\Delta_\\phi$, the margin over that floor, is the "
+        "quantity that carries evidence: the score alone does not.",
         "tab:headline",
+    )
+
+
+def within_table() -> str:
+    """Addendum F: both descriptors, each with its own bare-trace baseline."""
+
+    rows = []
+    for name in ORDER:
+        frame = summary(name, WITHIN[name])
+        if frame is None:
+            continue
+        lpq_bare, lpq_map = score(frame, "lpq_static"), score(frame, "lpq_selected")
+        res_bare, res_map = score(frame, "resnet18_static"), score(frame, "resnet18_selected")
+        delta = None if None in (lpq_bare, res_bare) else res_bare - lpq_bare
+        rows.append(
+            [
+                DESCRIPTION[name][0],
+                fmt(lpq_bare),
+                fmt(lpq_map),
+                signed(None if None in (lpq_bare, lpq_map) else lpq_map - lpq_bare),
+                fmt(res_bare),
+                fmt(res_map),
+                signed(None if None in (res_bare, res_map) else res_map - res_bare),
+                signed(delta),
+            ]
+        )
+    return tabular(
+        ["cohort", "static", "minimap", "$\\Delta$", "static", "minimap", "$\\Delta$",
+         "descr."],
+        rows,
+        "lrrrrrrr",
+        "Each descriptor against its own bare trace, on the confirmation splits: the first three "
+        "columns LPQ, the next three the frozen ResNet18, each $\\Delta$ a minimap arm minus the "
+        "static trace \\emph{under the same descriptor and model grid}. \\emph{descr.}\\ is the "
+        "remaining ingredient of the headline margin --- the identical bare trace, read by the "
+        "backbone instead of by LPQ. Only the backbone's static arm is new; the other three "
+        "reproduce \\cref{tab:headline} exactly, on the same splits. Hypotheses, thresholds and "
+        "the cohorts that can decompose into anything were registered before the run "
+        "(addendum~F).",
+        "tab:within",
+        groups=(
+            " & \\multicolumn{3}{c}{LPQ} & \\multicolumn{3}{c}{frozen ResNet18} & \\\\\n"
+            "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}\n"
+        ),
     )
 
 
@@ -223,13 +329,14 @@ def controls_table() -> str:
         "lrrrrr",
         "Spatial controls on the LPQ selection arm. Both destroy only the correspondence between "
         "position along the stroke and signal value, leaving the ink, the contact mask and every "
-        "per-stroke marginal identical. Every column comes from the same screening-split run, so "
-        "the control scores can be read directly against the \\emph{static} baseline beside them: "
-        "in the two cohorts with a gain, both controls return the minimap to that baseline. "
-        "$^{\\ddagger}$This step predates the sub-cohort restriction and runs on the full "
-        "ParkinsonHW release, so its scores are not comparable with \\cref{tab:headline}; the "
-        "comparison that matters here is within the row.",
+        "per-stroke marginal identical. Every column is from the same screening-split run, so "
+        "each control reads directly against the \\emph{static} baseline beside it: in the two "
+        "cohorts with a gain, both return the minimap to that baseline. $^{\\ddagger}$This step "
+        "predates the sub-cohort restriction and runs on the full ParkinsonHW release, so its "
+        "scores are not comparable with \\cref{tab:headline}; the comparison that matters is "
+        "within the row.",
         "tab:controls",
+        width="tight",
     )
 
 
@@ -266,6 +373,7 @@ def diagramo_table() -> str:
         "acquisition descriptors, no handwriting in them --- shows why that outcome cannot be "
         "read as evidence about pen dynamics.",
         "tab:diagramo",
+        width="wide",
     )
 
 
@@ -290,6 +398,7 @@ def signature_table() -> str:
         "that carries a signal scores above it. A single split carries no interval, so the "
         "smallest of those margins should not be read as established.",
         "tab:signature",
+        width="plain",
     )
 
 
@@ -298,6 +407,7 @@ def main() -> None:
     for name, builder in (
         ("cohorts", cohorts_table),
         ("headline", headline_table),
+        ("within", within_table),
         ("controls", controls_table),
         ("diagramo", diagramo_table),
         ("signature", signature_table),

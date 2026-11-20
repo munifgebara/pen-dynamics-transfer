@@ -21,17 +21,22 @@ was chosen **inside each outer training set**, never on test scores. The last co
 addendum D control: what a classifier reaches from **two numbers that contain no handwriting
 at all** — the device sampling period and the session clock origin.
 
-| Cohort | n | Task | Static trace | **Best minimap** | Kinematic | **Capture floor** | Verdict |
-|---|---|---|---|---|---|---|---|
-| PaHaW (reference) | 75 | writing + spiral | 0.635 | 0.636 | 0.650 | **0.642** | nothing above the floor |
-| ParkinsonHW, full cohort | 76 | spiral tracing | 0.598 | 0.931 | 0.837 | 0.645 | gain, cohort confounded |
-| **ParkinsonHW, clean sub-cohort** | 51 | spiral tracing | 0.757 | **0.925** | 0.854 | 0.666 | **transfers** |
-| **Zhu et al. 2025** | 58 | finger spiral + wave | 0.627 | **0.879** | 0.843 | **0.473** | **transfers** |
-| Drotár–Dobeš | 120 | children's handwriting | 0.767 | 0.777 | 0.783 | **0.929** | does not transfer; cohort confounded |
-| DiaGraMo | 273 | 14 tasks, both kinds | 0.658 | 0.708 | 0.716 | 0.453 | gain over the narrow floor, but see finding 5 |
-| Character Trajectories | 853 rec. | 20 characters, one writer | 0.982 | 0.996 | 0.998 | 0.501 | null, as registered |
+| Cohort | n | Task | Static trace | **Best minimap** | Δ | **Δ within descriptor** | Kinematic | **Capture floor** | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| PaHaW (reference) | 75 | writing + spiral | 0.635 | 0.636 | +0.002 | +0.002 | 0.650 | **0.642** | nothing above the floor |
+| ParkinsonHW, full cohort | 76 | spiral tracing | 0.598 | 0.931 | +0.334 | +0.024 | 0.837 | 0.645 | gain, cohort confounded |
+| **ParkinsonHW, clean sub-cohort** | 51 | spiral tracing | 0.757 | **0.925** | +0.168 | +0.014 | 0.854 | 0.666 | **transfers; +0.086 of it is the encoding** |
+| **Zhu et al. 2025** | 58 | finger spiral + wave | 0.627 | **0.879** | +0.252 | −0.014 | 0.843 | **0.473** | **transfers; +0.109 of it is the encoding** |
+| Drotár–Dobeš | 120 | children's handwriting | 0.767 | 0.777 | +0.010 | +0.010 | 0.783 | **0.929** | does not transfer; cohort confounded |
+| DiaGraMo | 273 | 14 tasks, both kinds | 0.658 | 0.708 | +0.050 | −0.011 | 0.716 | 0.453 | no gain within a descriptor; see findings 5 and 8 |
+| Character Trajectories | 853 rec. | 20 characters, one writer | 0.982 | 0.996 | +0.015 | +0.001 | 0.998 | 0.501 | null, as registered |
 
-Seven findings.
+"Δ within descriptor" is the same best minimap arm against the bare trace under **its own**
+descriptor (§3.8, addendum F). Where the best arm is the ResNet18 one — four of these rows — the
+Δ beside it also changes descriptor, and the within-descriptor column is the part that is about
+the encoding. Under LPQ alone the two transfers are +0.086 and +0.109.
+
+Eight findings.
 
 1. **The method transfers to Parkinson's disease on constrained drawing tasks, and clearly.**
    On Zhu et al. the minimap arm beats the static trace by **0.252** macro F1 (95 % CI
@@ -66,14 +71,16 @@ Seven findings.
    noise band. §3.6 reports it, and reports the two measurements that limit how much the
    failure can be read as evidence about dynamics at all.
 
-6. **The reported margin is partly a change of descriptor, not of encoding.** Added after the
-   ResNet18 controls were run (addendum C). Δ is the best minimap arm over `lpq_static`, and on
-   four of six cohorts the best minimap arm is the ResNet18 one, so Δ spans two descriptors. On
-   DiaGraMo, the only cohort where a backbone static baseline now exists, **the encoding adds
-   nothing against it in any task set** — which is why the controls had no margin to remove, and
-   what H1 and H2 were really measuring. Within LPQ the gains on ParkinsonHW and Zhu are +0.086
-   and +0.109, real and positional; whether they survive the same baseline is **unmeasured**.
-   This is the first thing to run, and it can change the paper's headline number. §8 item 7.
+6. **The reported margin is mostly a change of descriptor, not of encoding — now measured in
+   every cohort.** Δ is the best minimap arm over `lpq_static`, and on four of six cohorts the
+   best minimap arm is the ResNet18 one, so Δ spans two descriptors. Addendum C raised it on
+   DiaGraMo; addendum F settled it everywhere. Against the bare trace **under the same
+   descriptor**, the backbone gains at most **+0.024** on any cohort in the study, and +0.014,
+   −0.014 and −0.011 on the three that carry a margin worth decomposing. The registered
+   alternative H8 — that at least half of Δ survives — is refused on all three. The headline
+   +0.168 and +0.252 are **+0.086 and +0.109 of encoding** plus **+0.154 and +0.265 of
+   descriptor**, the latter being the identical bare trace read by ImageNet features instead of
+   by LPQ. §3.8.
 
 7. **A null channel is as good as a real one, for the backbone — and nowhere near it, for LPQ.**
    Added after addendum E. Painting a channel that carries nothing about the writer (acquisition
@@ -81,6 +88,14 @@ Seven findings.
    the real speed channel gains +0.109: the gain is the channel's **content**, which the spatial
    controls could not have shown, since they keep the real values. Under the frozen backbone every
    arm — bare trace, real minimap, white-noise minimap — lands at 0.88–0.91 on Zhu. §3.1.
+
+8. **The rule survives the correction; DiaGraMo's middle position does not.** Under LPQ alone the
+   ordering the whole study rests on is unchanged: +0.086 and +0.109 where the task fixes the
+   figure, +0.002, +0.008 and +0.010 where the shape carries the label. But DiaGraMo, whose
+   Δ = +0.050 placed it neatly between the two groups, has a within-descriptor margin of −0.021
+   and belongs with the nulls. The cohort built to interpolate between the two regimes does not.
+   And the descriptor advantage is **not** a constant: +0.265 and +0.154 where Δ is large,
+   +0.061/+0.058/+0.013 elsewhere, and **−0.015 on PaHaW**. §3.8.
 
 ---
 
@@ -470,6 +485,71 @@ legitimately, because duration and sample count encode which character was writt
 clearest available argument for keeping the floor narrow enough that no behaviour of the writer
 can move it, and for reporting the wider arm as an upper bound rather than as a floor.
 
+### 3.8 Addendum F — what Δ actually measures, in every cohort
+
+Registered before the run (commit `343b232`), with H8 and H9 disjoint, the thresholds written
+down, and the three cohorts that can decompose into anything named in advance. Nothing was
+rendered and no feature was recomputed: `V0_static_resnet18` already existed for every cohort,
+and the arm runs on the confirmation splits the headline table already uses. The three shared
+arms reproduce `e4_confirmation` exactly, which is the run's own consistency check.
+
+Participant macro F1, confirmation splits:
+
+| cohort | LPQ static | LPQ minimap | **Δ LPQ** | R18 static | R18 minimap | **Δ R18** | descriptor |
+|---|---|---|---|---|---|---|---|
+| ParkinsonHW, clean sub-cohort | 0.7568 | 0.8432 | **+0.086** | 0.9109 | 0.9249 | +0.014 | +0.154 |
+| Zhu et al. 2025 | 0.6272 | 0.7362 | **+0.109** | 0.8926 | 0.8787 | −0.014 | +0.265 |
+| DiaGraMo, 14 slots | 0.6584 | 0.6373 | −0.021 | 0.7196 | 0.7084 | −0.011 | +0.061 |
+| Drotár–Dobeš | 0.7668 | 0.7771 | +0.010 | 0.8248 | 0.7619 | −0.063 | +0.058 |
+| PaHaW | 0.6345 | 0.6362 | +0.002 | 0.6194 | 0.6300 | +0.011 | −0.015 |
+| Character Trajectories | 0.9816 | 0.9892 | +0.008 | 0.9951 | 0.9962 | +0.001 | +0.013 |
+| ParkinsonHW, full release | 0.5978 | 0.7514 | +0.154 | 0.9073 | 0.9313 | +0.024 | +0.310 |
+
+**H8 refused on all three decisive cohorts, H9 holds on all three.** H8 needed at least +0.084
+on the clean ParkinsonHW sub-cohort, +0.126 on Zhu and +0.025 on DiaGraMo. The measurements are
++0.014, −0.014 and −0.011. The largest within-backbone margin anywhere, including the two
+non-decisive cohorts and the full ParkinsonHW release, is +0.024.
+
+**What this does to the headline.** Δ as the study defines it — best minimap arm over
+`lpq_static` — is two quantities added together wherever the best arm is the backbone's, which
+is four of six cohorts. On the two transfers it is roughly half encoding and half descriptor:
+
+- ParkinsonHW clean: +0.168 = **+0.086 encoding** (LPQ) + +0.154 descriptor, overlapping because
+  the backbone's own minimap adds +0.014 on top;
+- Zhu: +0.252 = **+0.109 encoding** (LPQ) + +0.265 descriptor, the backbone's minimap costing
+  −0.014.
+
+**The rule itself survives.** Read under LPQ alone, the ordering is unchanged: +0.086 and +0.109
+where the task fixes the figure, +0.002, +0.008 and +0.010 where the shape carries the label.
+What changes is the magnitude, and one cohort's position.
+
+**Only one of the two encoding margins separates from zero**, and this has to be said plainly.
+Zhu's +0.109 has CI [+0.036, +0.189], *p* = 0.006, Holm *p* = 0.018. ParkinsonHW's +0.086 has CI
+[−0.002, +0.176], *p* = 0.065, Holm *p* = 0.26 — 51 participants, and the interval touches zero.
+The descriptor contrasts, by comparison, are both clear: +0.154 (Holm *p* = 0.026) and +0.265
+(Holm *p* = 0.0006). So the best-evidenced single quantity in this study is not the encoding
+effect; it is the descriptor effect that the headline Δ had been crediting to the encoding.
+
+**DiaGraMo loses its middle position.** Its Δ of +0.050 sat between the two groups, exactly where
+the cohort that mixes both regimes should sit, and it was reported as consistent with the
+ordering. Its within-descriptor margin is −0.021, which puts it with the nulls. The intermediate
+position was an artefact of the baseline.
+
+#### Two unregistered readings, flagged as such
+
+**The descriptor advantage is not a constant.** If a pretrained backbone simply read bare traces
+better than LPQ, the last column would be flat. It is +0.265 and +0.154 on the two cohorts with
+the headline gains, +0.061/+0.058/+0.013 on three others, and **−0.015 on PaHaW** — the cohort
+the method was first reported on. The backbone's advantage is largest exactly where Δ is largest.
+The uncomfortable reading: what those two cohorts have that the others do not is a bare trace
+that suits ImageNet features, and that, rather than the painted channel, is most of what Δ
+measured.
+
+**Drotár–Dobeš.** The backbone's bare trace reaches **0.8248** — above every arm reported for
+that cohort (minimap 0.777, kinematic 0.783, LPQ static 0.767) — and painting a channel on it
+costs **−0.063**, the largest negative margin in the study. Nothing follows: that cohort's
+capture floor is 0.929, above all of it. Kept here, left out of the paper.
+
 ---
 
 ## 4. The capture floor, and what it does to this literature
@@ -548,13 +628,19 @@ datasets whose instrument, population and task change together. DiaGraMo holds a
 fixed and the registered prediction came out backwards (§3.6). The honest status of the rule is
 therefore: a clean cross-cohort pattern with a mechanism control behind it, and a failed
 within-cohort confirmation whose failure is itself partly explained by that cohort's nuisance
-level. The next experiment is not another cohort — it is the ResNet18 spatial control on
-DiaGraMo, which would say whether the margin that broke H1 is positional at all.
+level. The ResNet18 spatial control has since been run (§3.6, addendum C) and found no margin
+on that cohort for a control to remove, which is the answer to the question but not the one the
+item expected.
 
-**LPQ is the weak link, not the encoding.** In both cohorts where the method transfers, the
-jump comes from replacing LPQ with a frozen ImageNet backbone on the same images: Zhu
-0.736 → 0.879, ParkinsonHW 0.843 → 0.925. The 64 × 64 downsampling that reviewer 1 questioned
-is discarding most of what the minimap puts in.
+**The backbone is better at the bare trace, not at the minimap.** This paragraph said the
+opposite until addendum F measured it, and the correction matters. The jump on both transfers
+— Zhu 0.736 → 0.879, ParkinsonHW 0.843 → 0.925 — looked like the backbone extracting more from
+the minimap than LPQ could. It is not: the backbone reaches **0.893 and 0.911 on the bare
+static trace**, before anything is painted on it, and its own minimap arm then adds −0.014 and
++0.014. LPQ is still the weak link, but what it is weak at is reading a trace, not reading a
+painted channel — on a painted channel it is the only descriptor here that gains anything at
+all (+0.086, +0.109). Whether that is LPQ's strength or its weakness is the open question of
+§8 item 8.
 
 **Reviewer 1's question about absolute size has a cohort-dependent answer.** Fixed physical
 scale helped on DiaGraMo, is neutral-to-positive on ParkinsonHW and PaHaW, and hurts on
@@ -636,13 +722,16 @@ the regression control.
    real. Either it becomes a second reported quantity beside the narrow floor, or the protocol
    has to say why duration and sample count are part of the phenomenon in a clinical cohort and
    not a nuisance. It cannot stay unresolved in a paper that argues for floors.
-7. **Run `resnet18_static` on the other five cohorts, and decide what Δ means.** This is now the
-   top item, ahead of everything above. The headline Δ is the best minimap arm over `lpq_static`,
-   and on four of six cohorts the best minimap arm is the ResNet18 one, so Δ mixes a change of
-   encoding with a change of descriptor. On DiaGraMo, where the within-descriptor baseline now
-   exists, the margin does not survive it. The arm needs no rendering — `V0_static_resnet18`
-   already exists for every cohort — so this is one `competitive_run` per cohort on both split
-   families. It has to be registered as an addendum first, with the direction declared, because
-   the answer changes the paper's central number: if the gains on ParkinsonHW and Zhu do not
-   survive it either, the honest headline is +0.086 and +0.109 under one descriptor, not +0.168
-   and +0.252 across two.
+7. ~~Run `resnet18_static` on the other five cohorts, and decide what Δ means.~~ **Done**
+   (§3.8, addendum F). The answer was the one the item named as the bad case: the gains do not
+   survive the within-descriptor baseline on any cohort, so the honest headline is **+0.086 and
+   +0.109 under one descriptor**, not +0.168 and +0.252 across two. The paper now prints both
+   columns and states the second in the abstract.
+8. **Find out whether LPQ is unusually good at reading a painted channel or unusually bad at
+   reading a bare trace.** This is what two descriptors cannot separate, and it decides how far
+   the rule generalises. A third descriptor on the existing rasters would settle it — no new
+   rendering, no new cohort. It needs its own addendum, because the outcome changes whether the
+   paper's claim is about the encoding or about LPQ.
+9. **Re-examine PaHaW under the backbone.** It is the only cohort where the backbone's bare trace
+   is *worse* than LPQ's (−0.015), and it is the cohort the method was first reported on. Whether
+   that is a property of its tasks, its canvas fit or its sample size is unknown.
