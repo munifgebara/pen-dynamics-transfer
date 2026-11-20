@@ -316,3 +316,92 @@ survives the other cohorts, then "the label is not in the shape" is a property o
 **descriptor**, not of the task, and the rule has to be stated relative to one. That is an
 interpretation of one cohort of 58 participants, it was not registered, and it is recorded here as
 a hypothesis for a later study rather than as a finding.
+
+# Addendum F — the within-descriptor baseline in every cohort (fixed 2026-11-20, before F1 was run)
+
+Written before the run. None of it had been computed when it was written. What is already
+computed, and what this addendum takes as its starting point, is listed below so that the
+declaration cannot be read as having been fitted to the answer.
+
+## What forced this
+
+The study's headline quantity is Δ: the best minimap arm minus `lpq_static`, the bare trace under
+LPQ. On the cohorts where the best minimap arm is `resnet18_selected`, that difference spans two
+things at once — the channel painted on the trace **and** the descriptor that reads the image.
+Addendum C measured the first of those on DiaGraMo (screening splits) and addendum E on Zhu
+(confirmation splits), by adding the arm the pipeline had been missing: `resnet18_static`, the bare
+trace under the same descriptor and the same model grid as the backbone's minimap arm. On both
+cohorts the within-descriptor margin vanished. The remaining cohorts have never been measured this
+way, and one of them, the clean ParkinsonHW sub-cohort, carries the second largest Δ in the study.
+
+## What is already known at the time of writing
+
+Confirmation splits, participant macro F1, from runs already in `runs/`:
+
+| cohort | `lpq_static` | best minimap arm | Δ as the paper defines it | `resnet18_static` |
+|---|---|---|---|---|
+| PaHaW | 0.6345 | 0.6362 (LPQ) | +0.002 | not computed |
+| ParkinsonHW, clean sub-cohort | 0.7568 | 0.9249 (ResNet18) | +0.168 | **not computed** |
+| ParkinsonHW, full release | 0.5978 | 0.9313 (ResNet18) | +0.334 | not computed |
+| Zhu | 0.6272 | 0.8787 (ResNet18) | +0.252 | 0.8926 (addendum E) |
+| Drotar–Dobeš | 0.7668 | 0.7771 (LPQ) | +0.010 | not computed |
+| DiaGraMo, 14 slots | 0.6584 | 0.7084 (ResNet18) | +0.050 | screening only (addendum C) |
+| Character Trajectories | 0.9816 | 0.9892 (LPQ) | +0.008 | not computed |
+
+## The run (F1)
+
+Four arms, on the **confirmation** splits already built for each cohort (master seed 20261219) —
+the same splits the headline table reports, so no new partition enters the study:
+
+`lpq_static`, `lpq_selected`, `resnet18_static`, `resnet18_selected`.
+
+Nothing is rendered and no feature is recomputed: `V0_static_resnet18` exists for every cohort and
+was built by `h4_baseline_features.py` in the same pass as the minimap embeddings. The clean
+ParkinsonHW sub-cohort is run through its own evaluator (`a1_parkinsonhw_source.evaluate`) on the
+same confirmation design, as addendum C2 did, with `resnet18_static` added to its arm list.
+
+**Decisive cohorts, named in advance.** Only the three whose Δ exceeds the declared ±0.03 split
+noise can decompose into anything: the clean ParkinsonHW sub-cohort (+0.168), Zhu (+0.252) and
+DiaGraMo (+0.050). PaHaW, Drotar–Dobeš and Character Trajectories are run for completeness and are
+declared non-decisive here, before the numbers: whatever `resnet18_static` does on them, their Δ is
+inside split noise and there is nothing to attribute.
+
+## H8, registered with its direction
+
+If Δ measures the encoding, then on each decisive cohort the **within-descriptor margin retains at
+least half of Δ**: `resnet18_selected − resnet18_static` is at least +0.084 on the clean
+ParkinsonHW sub-cohort, at least +0.126 on Zhu and at least +0.025 on DiaGraMo.
+
+## H9, the alternative, with equal standing
+
+If Δ is mostly a change of descriptor, then on each decisive cohort the within-descriptor margin is
+**inside ±0.03 of zero**, and Δ is instead carried by `resnet18_static − lpq_static`, the same bare
+trace read by the two descriptors.
+
+The two are disjoint; the band between them (above +0.03 and below half of Δ) is declared ambiguous
+in advance and a result there is reported as neither.
+
+## What each outcome licenses, written before the numbers
+
+* **H8 holds on a cohort.** Δ stands as the paper defines it for that cohort, and the backbone
+  comparison is reported as a control that the method passed.
+* **H9 holds on a cohort.** Δ as defined is not a measurement of the encoding on that cohort. The
+  headline table keeps the defined quantity, because that is what the earlier experiments compared,
+  and **adds the within-descriptor margin beside it**; the abstract states the within-descriptor
+  range, not the across-descriptor one, for those cohorts; and the discussion attributes the
+  remainder to the descriptor, naming `resnet18_static − lpq_static` as the measurement.
+* **Mixed across cohorts.** Each cohort is reported by its own outcome. No cohort's result is
+  generalised to another.
+* **Between the bands.** Reported as inconclusive for that cohort, with the interval.
+
+## Stop rule, written before the results
+
+This is the last experiment on this question. If H9 holds, nothing further is run to rescue the
+number: no new encoding, no new geometry, no new backbone, no re-rendering. The paper reports the
+decomposition and says which quantity is which. If H8 holds, the same — the measurement is made
+once, on the splits already declared, and reported whichever way it comes out.
+
+**Declared limitation.** `resnet18_static` is one descriptor's bare-trace baseline, and the
+descriptor is a frozen ImageNet backbone with a linear head. A within-descriptor margin of zero
+says the encoding adds nothing *that this descriptor reads*; it does not establish that the channel
+carries nothing, and addendum E's LPQ result on Zhu shows the two questions can answer differently.
