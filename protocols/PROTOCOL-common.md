@@ -459,3 +459,98 @@ one cohort built to interpolate between the regimes does not.
 
 The stop rule holds. No new encoding, geometry, backbone or rendering was tried to recover the
 number, and none will be under this addendum. The result is reported as measured.
+
+---
+
+# Addendum G — measuring the split noise instead of asserting it (fixed 2026-11-21, before G1 was run)
+
+Written before the run. None of it had been computed when it was written.
+
+## What forced this
+
+§9 of this protocol, rule 3 of the project rules and the paper all read results through one constant:
+**a difference below 0.03 macro F1 is no detectable difference.** Everything hangs off it. The
+headline Δ of three cohorts is declared null because it sits inside that band; the one
+Holm-surviving geometry contrast is dismissed because it sits inside it; the whole "when does this
+work" section is a sorting of cohorts into inside and outside.
+
+That constant was inherited from the VISAPP work and has never been measured in this study. Two
+master seeds exist — screening 20261119 and confirmation 20261219 — which give one difference per
+cohort. One difference is not a spread. Every "within the band" sentence in the paper therefore
+rests on a number nobody here has estimated, and it could be too wide (claims thrown away that the
+data supports) or too narrow (nulls reported as gains).
+
+A third seed would not fix it either: it would give two differences. What is needed is a
+distribution.
+
+## What G1 runs
+
+The four competitive arms of Experiment 3 — `lpq_static`, `lpq_selected`, `kinematic83`,
+`resnet18_selected` — on each cohort, under **twenty fresh master seeds**, reusing the feature
+archives already in `runs/*/features/`.
+
+**Nothing is rendered and no feature is recomputed.** No arm is added, no encoding, geometry,
+descriptor or model grid changes, and the selection rule inside each outer training set is
+untouched. The only thing that varies is the participant-stratified assignment of subjects to
+folds. The study writes only new paths: `runs/<cohort>/splits/g1_<seed>.json` and
+`runs/<cohort>/g1_split_noise/`.
+
+**The seeds, fixed here before the run:** 20270101, 20270102, 20270103, 20270104, 20270105,
+20270106, 20270107, 20270108, 20270109, 20270110, 20270111, 20270112, 20270113, 20270114,
+20270115, 20270116, 20270117, 20270118, 20270119, 20270120. Twenty consecutive integers, so that
+the list cannot be curated after the fact.
+
+**The cohorts:** Zhu, Drotár–Dobeš, PaHaW, DiaGraMo, Character Trajectories and the full
+ParkinsonHW release, plus the **clean ParkinsonHW sub-cohort**, which is the one the paper
+reports for that base. Seven runs of twenty seeds.
+
+## What is measured
+
+Per cohort and per seed, the participant macro F1 of each arm, and from those:
+
+1. **Δ under a fixed arm.** The minimap arm is **not** re-chosen per seed — that would be
+   selection on the split and would inflate every Δ. The arm identity is fixed per cohort now,
+   from the already-reported confirmation result, and Δ is `that arm − lpq_static` under every
+   seed. The arms so fixed, with the Δ each one already reports: `lpq_selected` for PaHaW
+   (+0.002) and Drotár–Dobeš (+0.010), `resnet18_selected` for Character Trajectories (+0.015),
+   DiaGraMo (+0.050), the clean ParkinsonHW sub-cohort (+0.168), the full ParkinsonHW release
+   (+0.334) and Zhu (+0.252).
+
+   Four of those seven sit inside the ±0.03 band and are reported as nulls, and DiaGraMo sits
+   just outside it. Those five are what this measurement can actually overturn, in either
+   direction, which is the point of running it.
+2. **The spread of Δ**: standard deviation, and the 5th and 95th percentiles over the twenty
+   seeds.
+3. **The spread of each arm's own score**, to separate "the arms move together" from "the
+   difference moves".
+4. A re-picked-per-seed Δ as well, reported **beside** the fixed-arm one and labelled as the
+   biased comparator it is, because the gap between the two is the size of the selection effect
+   the protocol spends its structure avoiding.
+
+## How it is read, written before it was run
+
+1. **The reported numbers are not replaced.** Not by the seed median, not by anything. The
+   twenty seeds estimate a spread; they do not re-estimate a result. Any other rule would be
+   seed-shopping with extra steps.
+2. **If the measured spread is wider than ±0.03 in a cohort**, the reading rule for that cohort
+   is restated at the measured width and every claim that leaned on the narrower band is re-read
+   against it. This direction can only retract claims, never create them.
+3. **If the measured spread is narrower than ±0.03**, the band stays at 0.03 in the paper. A
+   wider band is the conservative choice and the study does not get to tighten its own reading
+   rule after seeing which way that would help. The measurement is reported; the rule does not
+   move in the favourable direction.
+4. **If a reported Δ falls outside the 5th–95th percentile of its own seed distribution**, that
+   is reported as the reported split having been unusual for that cohort, with both numbers
+   printed. The reported number stays and the distribution goes beside it.
+5. **No seed is dropped and none is added**, whatever any of them returns, including a seed that
+   fails to converge or produces a degenerate fold — such a case is reported as itself.
+6. **If nothing contradicts anything**, that is the result: the band stands as measured rather
+   than asserted, which is a smaller claim than it sounds and is worth stating only because it
+   was not true before.
+
+## What is not done under this addendum
+
+No new encoding, geometry, backbone, descriptor or rendering. No cohort is added, none is split
+differently, no recording is dropped. The twenty seeds are a measurement of the evaluation, not a
+search over it, and the stop rule of Addendum F continues to hold: nothing here may be used to
+recover a number that came out unfavourable.
