@@ -548,6 +548,40 @@ Per cohort and per seed, the participant macro F1 of each arm, and from those:
    than asserted, which is a smaller claim than it sounds and is worth stating only because it
    was not true before.
 
+## The control on G1 itself (run 2026-11-21, with Zhu and PaHaW complete and the rest in flight)
+
+G1 builds its own split files, which the other steps do not: they read the two that `h1` wrote.
+A measurement whose splits are built by a second code path measures that path as much as it
+measures the evaluation, so the path was validated before any result was read.
+
+**The control.** Feed G1's builder the confirmation master seed, 20261219, and it must reproduce
+`runs/<cohort>/splits/confirmation.json`, the file every reported confirmation number was computed
+from. Not approximately -- exactly, since both call the same `build_splits`.
+
+**Result: identical in all six cohorts, outer partitions and inner folds alike.** So a gap between
+a reported margin and its seed distribution is a property of the split that was drawn, not of how
+G1 draws splits.
+
+One bug was found and fixed before the study ran, and it is recorded because it was silent rather
+than loud: G1 first read the metadata with a bare `read_csv`, which infers `int64` for PaHaW's
+zero-padded `subject_id` and turns `00001` into `1`. The split file then named participants the
+evaluator could not find, which empties every training fold without any wrong number appearing --
+it only surfaced as a division by zero further down. G1 now reads through `load_metadata`, as the
+evaluator does, and asserts that the two sides agree on who the participants are before spending
+twenty minutes on a cohort.
+
+**Where the result is reported.** In the paper, not only here. The author was asked before the
+numbers were in, which is the only time that question can be answered without the answer depending
+on what the numbers turned out to be.
+
+**One caveat on reading rule 4, stated before the full result.** Rule 4 fires when a reported
+margin falls outside the 5th-95th percentile of its own seed distribution. Where that distribution
+is very tight -- Character Trajectories has 853 units and its spread across seeds is a few
+thousandths -- almost any difference falls outside it, and "outside" then says nothing about
+whether the difference matters. The rule is not changed: it still fires, and the fact is still
+reported. The absolute gap is reported beside it, so that a gap of $0.001$ is not read as a gap of
+$0.03$.
+
 ## What is not done under this addendum
 
 No new encoding, geometry, backbone, descriptor or rendering. No cohort is added, none is split
