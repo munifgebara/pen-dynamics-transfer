@@ -588,3 +588,116 @@ No new encoding, geometry, backbone, descriptor or rendering. No cohort is added
 differently, no recording is dropped. The twenty seeds are a measurement of the evaluation, not a
 search over it, and the stop rule of Addendum F continues to hold: nothing here may be used to
 recover a number that came out unfavourable.
+
+## Addendum G — what G1 found, in every cohort (21 November 2026, after the run)
+
+The design ran as registered: seven cohort variants times twenty seeds = **140 runs, 20 of 20 in
+every variant, zero failures**, so reading rule 5 has nothing to record. Nothing was rendered;
+only the fold assignment varied. The table below is `runs/addendum_g_table.csv`, written by
+`scripts/g2_split_noise_report.py`.
+
+| cohort (units) | arm | reported Δ | seed mean | sd | p05 | p95 | half-width | reported inside p05–p95 |
+|---|---|---|---|---|---|---|---|---|
+| Character Trajectories (853) | `resnet18_selected` | +0.0146 | +0.0124 | 0.0014 | +0.0099 | +0.0141 | **0.0021** | no (above, by 0.0005) |
+| DiaGraMo (273) | `resnet18_selected` | +0.0499 | +0.0370 | 0.0146 | +0.0182 | +0.0574 | 0.0196 | yes |
+| Drotár–Dobeš (120) | `lpq_selected` | +0.0103 | +0.0318 | 0.0121 | +0.0159 | +0.0494 | 0.0167 | **no (below, by 0.0056)** |
+| PaHaW (75) | `lpq_selected` | +0.0018 | −0.0057 | 0.0228 | −0.0374 | +0.0220 | 0.0297 | yes |
+| Zhu (58) | `resnet18_selected` | +0.2515 | +0.2302 | 0.0219 | +0.1920 | +0.2537 | **0.0308** | yes |
+| ParkinsonHW, full (76) | `resnet18_selected` | +0.3335 | +0.2839 | 0.0363 | +0.2449 | +0.3495 | **0.0523** | yes |
+| ParkinsonHW, clean (51) | `resnet18_selected` | +0.1681 | +0.1452 | 0.0348 | +0.0925 | +0.2036 | **0.0556** | yes |
+
+### The rules applied, in their own order
+
+**Rule 1** — no reported number is replaced anywhere, in the paper or here. Every figure in the
+"reported Δ" column above is still the figure the paper gives.
+
+**Rule 2** (measured spread wider than ±0.03 → restate the rule at the measured width, re-read
+what leaned on it) **fires in three variants**: Zhu at 0.0308, the full ParkinsonHW release at
+0.0523 and the clean sub-cohort at 0.0556. Re-reading their claims at those widths **retracts
+nothing**: the margins are +0.2515, +0.3335 and +0.1681, which are 8.2, 6.4 and 3.0 times the
+half-width they must clear. The band was too narrow exactly where the effects are far too large
+for that to matter.
+
+**Rule 3** (measured spread narrower → the band does not move) applies to the other four:
+Character Trajectories 0.0021, Drotár–Dobeš 0.0167, DiaGraMo 0.0196, PaHaW 0.0297. The paper
+keeps reading those against ±0.03, which is the conservative direction and the one the rule was
+written to force.
+
+**Rule 4** (reported Δ outside its own 5th–95th percentile → report the split as unusual, print
+both) **fires twice**, and the two cases are not alike.
+
+- **Character Trajectories, by 0.0005.** Reported +0.0146 against a distribution of
+  [+0.0097, +0.0144] whose sd is 0.0014. This is precisely the case the caveat above anticipated
+  before the numbers were in: 853 units make the distribution so tight that almost any difference
+  falls outside it. The rule fires, the fact is recorded, and the absolute gap is recorded beside
+  it so that 0.0005 is not read as 0.03.
+- **Drotár–Dobeš, by 0.0056, and this one has substance.** Reported +0.0103 against
+  [+0.0107, +0.0519]: the drawn confirmation split produced **the lowest margin of all
+  twenty-one draws**, and the seed distribution centres at +0.0318 — at the edge of the band the
+  paper reads this cohort's null against. Both halves of the difference moved the same way: the
+  drawn split put `lpq_static` 0.0080 *above* its seed mean (0.7668 against 0.7588) and
+  `lpq_selected` 0.0135 *below* its own (0.7771 against 0.7906), a split that happened to flatter
+  the bare trace and penalise the minimap arm at once.
+
+**Rule 5** — zero failed seeds, nothing to carry.
+
+**Rule 6** (if nothing contradicts anything, that is the result) — **not reached.** Rule 4 fired
+with substance on Drotár–Dobeš, and that is a retraction-direction finding.
+
+### What the Drotár–Dobeš shift does and does not change
+
+It does **not** move that cohort out of the null group, and the measurement says so rather
+sharply. Taking every draw of both groups as its own number, the sixty null draws (Drotár–Dobeš,
+PaHaW, Character Trajectories) top out at **+0.0519** and the forty gain draws (Zhu, clean
+ParkinsonHW) bottom out at **+0.0681**: a hundred independent redraws, and the two groups
+**never overlap**, with +0.0162 of clearance between their extremes. The rule the study is about
+is the most reproducible thing in this table.
+
+What it does change is narrower and must be said anyway: *that cohort's* margin being "inside the
+±0.03 band" is a property of the split that was drawn. On fresh splits it centres at +0.032, so
+Drotár–Dobeš is the band's edge rather than its middle, and the paper's bound on the nulls —
+"at most +0.010" — is a bound on the drawn splits, not on the cohort.
+
+### DiaGraMo, which the measurement happens to support
+
+Reported +0.0499, seed mean +0.0370, range +0.0079 to +0.0596, with **7 of 20 draws inside the
+±0.03 band**. The paper already reads DiaGraMo with the nulls rather than between the groups, on
+the strength of its −0.021 within-descriptor margin under LPQ; the seed distribution is consistent
+with that reading, since a third of fresh splits put its headline margin inside the null band
+outright. This was registered as one of the five findings the measurement could overturn in either
+direction; it moved in the direction the paper already argued, which is worth no more weight than
+that.
+
+### The fixed arm, and what re-picking it would have bought
+
+The comparator of item 4 of "What is measured", labelled as the biased quantity it is. Re-picking
+the better of the two selected arms per seed, instead of fixing it to the one already reported,
+inflates the mean Δ by **+0.0279 on PaHaW**, by +0.0006 on Drotár–Dobeš and by **0.0000
+everywhere else** — in those five the fixed arm wins at every one of the twenty seeds, so there is
+nothing for a re-pick to take.
+
+PaHaW is the exception, and the reason is worth recording: there the ResNet18 arm outscores the LPQ
+arm at **17 of 20 fresh seeds**, by +0.025 on average, while the drawn confirmation split is one of
+the three where LPQ wins. So PaHaW's reported "best minimap arm" is an identity the split decided.
+It changes no conclusion — the margin is a null inside the measured band under either arm (+0.002
+reported under LPQ, −0.004 under the backbone, seed means −0.006 and about +0.019) — but it is the
+one cohort here where a reported arm label should not be read as a property of the cohort. It is
+also the direct measurement of what the protocol's selection discipline is for: nearly the whole
+±0.03 band, available for free to anyone who picks the arm on the split they score it on.
+
+### One unregistered observation, flagged as such
+
+The measured half-width tracks the size of the **smaller class**, not of the cohort: 397 → 0.0021,
+117 → 0.0196, 57 → 0.0167, 37 → 0.0297, 28 → 0.0308, 15 → 0.0556, monotone but for the 117/57
+inversion. It is the expected direction and it was not registered, so it is recorded as an
+observation and nothing is built on it. It does suggest that a single blanket band across cohorts
+of 51 and 853 units was always the wrong shape of assumption, which is a criticism of the
+inherited ±0.03 rather than of any number here.
+
+### Where this is reported in the paper
+
+The abstract's bound on the nulls, the paragraph that reads the three nulls against the band
+("Where the shape carries the label, the encoding does nothing"), the rule paragraph's statement
+that the ordering is robust, the DiaGraMo clause, and a Limitations paragraph carrying the
+per-cohort widths and the no-tightening rule. The decision to report it in the paper rather than
+only here was taken before the numbers were in, and is recorded above.

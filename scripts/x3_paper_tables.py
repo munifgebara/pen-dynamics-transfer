@@ -402,6 +402,69 @@ def signature_table() -> str:
     )
 
 
+#: Addendum G: the split-to-split spread of each cohort's reported margin, over twenty fresh
+#: master seeds with the arm held fixed. ParkinsonHW is read on the clean sub-cohort here too,
+#: so its row comes from the `-clean` variant of the study and the full release goes in the
+#: caption as the number it is -- measured, and not an endpoint this paper reports.
+SPLIT_NOISE = {name: name for name in DESCRIPTION}
+SPLIT_NOISE["parkinsonhw"] = "parkinsonhw-clean"
+
+#: Which descriptor each fixed arm belongs to. The arm identity itself is in the addendum; what
+#: a reader of this table needs is which of the two descriptors carries it.
+DESCRIPTOR_OF = {"lpq_selected": "LPQ", "resnet18_selected": "ResNet18"}
+
+
+def splitnoise_table() -> str:
+    path = ROOT / "runs" / "addendum_g_table.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path).set_index("cohort")
+    rows, full = [], None
+    for name in ORDER:
+        key = SPLIT_NOISE[name]
+        if key not in frame.index:
+            continue
+        row = frame.loc[key]
+        rows.append([
+            DESCRIPTION[name][0],
+            DESCRIPTOR_OF.get(str(row["arm"]), str(row["arm"])),
+            signed(float(row["reported_delta"])),
+            signed(float(row["seed_mean"])),
+            f"{float(row['seed_sd']):.3f}",
+            f"[{signed(float(row['p05']))}, {signed(float(row['p95']))}]",
+            f"{float(row['half_width']):.3f}",
+        ])
+    if not rows:
+        return ""
+    if "parkinsonhw" in frame.index:
+        full = float(frame.loc["parkinsonhw", "half_width"])
+    extra = (
+        f" $^{{\\dagger}}$As in \\cref{{tab:headline}}, \\textsc{{ParkinsonHW}} is read on its "
+        f"clean sub-cohort; the full release, which \\cref{{sec:floor}} excludes, measures "
+        f"{full:.3f}." if full is not None else ""
+    )
+    return tabular(
+        ["cohort", "descriptor", "reported $\\Delta$", "seed mean", "sd", "5th--95th",
+         "half-width"],
+        rows,
+        "llrrrcr",
+        "Split noise, measured rather than assumed (Addendum G). The confirmation design re-run "
+        "on twenty fresh master seeds per cohort, features reused so that only the fold "
+        "assignment varies, and the minimap arm held at the one that cohort's confirmation "
+        "reported so that no seed can re-select it. \\emph{Half-width} is half the 5th--95th "
+        "interval, which is the quantity the $\\pm 0.03$ band of \\cref{sec:protocol} asserts "
+        "without measuring: it is too narrow on \\textsc{Zhu} and \\textsc{ParkinsonHW} and "
+        "conservative elsewhere, and it tracks the size of the smaller class rather than the "
+        "cohort." + extra + " Two reported margins fall outside their own interval: "
+        "\\textsc{Character Trajectories} above it by $0.001$, which 853 units make almost "
+        "unavoidable, and \\textsc{Drot\\'ar--Dobe\\v{s}} below it by $0.006$, the one case with "
+        "substance. The reported numbers are not replaced by any column here; the rule for "
+        "reading them was fixed before the seeds ran.",
+        "tab:splitnoise",
+        width="wide",
+    )
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     for name, builder in (
@@ -411,6 +474,7 @@ def main() -> None:
         ("controls", controls_table),
         ("diagramo", diagramo_table),
         ("signature", signature_table),
+        ("splitnoise", splitnoise_table),
     ):
         text = builder()
         if not text:
