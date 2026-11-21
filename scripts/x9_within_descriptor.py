@@ -30,7 +30,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from a1_parkinsonhw_source import SOURCE_POSITIVE, annotated_metadata, evaluate  # noqa: E402
-from common import COHORTS, CONFIRMATION, Cohort, resolve_cohorts, save_json  # noqa: E402
+from common import COHORTS, CONFIRMATION, RUNS, Cohort, resolve_cohorts, save_json  # noqa: E402
 from h5_competitive import run as competitive_run  # noqa: E402
 
 #: Both descriptors, each with its own bare-trace baseline beside its own minimap arm. The
@@ -125,7 +125,9 @@ def main() -> None:
     save_json(
         {"arms": list(ARMS), "splits": "confirmation", "cohorts": found,
          "seconds": round(time.perf_counter() - started, 1)},
-        COHORTS["parkinsonhw"].out_dir(STEP).parent.parent / "addendum_f_manifest.json",
+        # One manifest for the whole addendum, beside the cohort directories rather than
+        # inside any one of them.
+        RUNS / "addendum_f_manifest.json",
     )
 
 

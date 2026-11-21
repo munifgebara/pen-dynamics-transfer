@@ -1252,5 +1252,5 @@ intervals are 10,000 diagnosis-stratified participant bootstrap resamples.
 - `best_encoding`: PAZ
 - `static_macro_f1`: 0.4913168394539164
 - `best_macro_f1`: 0.612956028600529
-- `seconds`: 331.7
+- `seconds`: 317.0
 - `passes`: True

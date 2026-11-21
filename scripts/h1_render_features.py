@@ -52,7 +52,14 @@ def contact_extent(points: np.ndarray) -> float:
 
 
 def task_scales(cohort: Cohort, samples: list) -> dict[int, float]:
-    """Label-free pixels per device unit for every task slot (geometry arm V3)."""
+    """Label-free pixels per device unit for every task slot (geometry arm V3).
+
+    The reference extent of a task is a percentile over *every* recording of that task, test
+    recordings included. No label is read, so no class information reaches the renderer, but the
+    scale is transductive: it is a property of the whole cohort rather than of one recording.
+    Only the V3 arm uses it; every cohort number the paper reports comes from V0, which fits each
+    recording to the canvas on its own.
+    """
 
     extents: dict[int, list[float]] = {}
     for sample in samples:

@@ -3,11 +3,19 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 from sklearn.metrics import f1_score
 
 from pdhms_restart.comparison import paired_task_mean_macro_f1_comparison
 
-spec = importlib.util.spec_from_file_location("selection_analysis", Path(__file__).resolve().parents[1] / "scripts/analyze_nested_selection_controls.py")
+# Same provenance as test_competitive_analysis.py: the analysis script is the VISAPP
+# reproducibility repository's and is not part of PDM2. Skipping at module level keeps pytest
+# collection working for the rest of the suite.
+script = Path(__file__).resolve().parents[1] / "scripts/analyze_nested_selection_controls.py"
+if not script.exists():
+    pytest.skip(f"{script.name} is part of the VISAPP reproducibility repository, not of PDM2; "
+                "these tests travel with that script.", allow_module_level=True)
+spec = importlib.util.spec_from_file_location("selection_analysis", script)
 analysis = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(analysis)
 

@@ -95,7 +95,7 @@ def tabular(
 
 
 def summary(cohort_name: str, step: str) -> pd.DataFrame | None:
-    path = COHORTS[cohort_name].out_dir(step) / "summary.csv"
+    path = COHORTS[cohort_name].step_dir(step) / "summary.csv"
     if not path.exists():
         return None
     frame = pd.read_csv(path)
@@ -103,7 +103,7 @@ def summary(cohort_name: str, step: str) -> pd.DataFrame | None:
 
 
 def audit(cohort_name: str) -> dict | None:
-    path = COHORTS[cohort_name].out_dir("audit") / "h1_summary.json"
+    path = COHORTS[cohort_name].step_dir("audit") / "h1_summary.json"
     return load_json(path) if path.exists() else None
 
 
@@ -167,7 +167,7 @@ def within_margin(cohort_name: str, arm: str | None = None) -> tuple[float | Non
 def counts_of(cohort_name: str) -> tuple[str, str]:
     """Units and recordings, preferring the run that produced the reported numbers."""
 
-    path = COHORTS[cohort_name].out_dir(SOURCE[cohort_name][0]) / "cohort.json"
+    path = COHORTS[cohort_name].step_dir(SOURCE[cohort_name][0]) / "cohort.json"
     if path.exists():
         counts = load_json(path)
         split = " / ".join(str(value) for _, value in sorted(counts["participants"].items()))
@@ -378,7 +378,7 @@ def diagramo_table() -> str:
 
 
 def signature_table() -> str:
-    path = COHORTS["svc2004"].out_dir("v1_verification") / "summary.csv"
+    path = COHORTS["svc2004"].step_dir("v1_verification") / "summary.csv"
     if not path.exists():
         return ""
     frame = pd.read_csv(path)

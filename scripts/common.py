@@ -93,6 +93,10 @@ class Cohort:
     #: Display override for encoding keys whose channel is not what the key says.
     short_overrides: dict[str, str] = field(default_factory=dict)
     #: True when the cohort has participant-level labels and the paper's protocol applies.
+    #: It says nothing about the population: Character Trajectories is a non-clinical cohort and
+    #: still True, because its recordings carry a label the protocol can be evaluated against.
+    #: Only SVC2004 is False, having no participant endpoint at all --- a forger and a genuine
+    #: signer are not two groups of people. `CLINICAL_COHORTS` is built from this field.
     clinical: bool = True
 
     def short(self, encoding: str) -> str:
@@ -136,8 +140,19 @@ class Cohort:
     def features_dir(self) -> Path:
         return RUNS / self.name / "features"
 
+    def step_dir(self, step: str) -> Path:
+        """Where one step writes, without creating anything.
+
+        Read-only callers use this. `out_dir` makes the directory, so a reader that calls it
+        leaves an empty one behind and the run tree then claims a step that never ran.
+        """
+
+        return RUNS / self.name / step
+
     def out_dir(self, step: str) -> Path:
-        path = RUNS / self.name / step
+        """Same path as `step_dir`, created on demand. For the step that writes there."""
+
+        path = self.step_dir(step)
         path.mkdir(parents=True, exist_ok=True)
         return path
 
@@ -224,6 +239,9 @@ CHARTRAJ = Cohort(
 PAHAW = Cohort(
     name="pahaw",
     title="PaHaW - Parkinson's disease, the cohort of the VISAPP 2027 paper",
+    # The one cohort read from outside `data/`, and deliberately absent from the read-only
+    # `datasets/` junction: PaHaW came to the VISAPP 2027 work under a signed licence and stays
+    # where it was signed for. Do not "fix" this to DATA / "pahaw"; the recordings are not there.
     root=Path(r"C:\Users\munif\Searches\datasets\PaHaW"),
     reader=data_pahaw,
     encodings=NINE_ENCODINGS,

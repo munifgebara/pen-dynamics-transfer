@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from pdhms_restart.competitive_selection import majority_fusion, run_competitive_unit, select_for_tasks
 from pdhms_restart.nested_selection import shared_folds
@@ -35,7 +36,14 @@ def test_majority_uses_available_tasks_and_fixed_pd_tie():
 
 
 def test_poisoned_outer_test_cannot_change_choices_or_fitted_models(tmp_path):
+    # This one exercises `pdhms_restart.competitive_selection`, which no PDM2 runner imports (see
+    # the package docstring), with a configuration file that lives in the VISAPP reproducibility
+    # repository. Neither is here, and writing a substitute config would test a fixture rather
+    # than this study's pipeline: PDM2's competitive step is `scripts/h5_competitive.py`.
     config_path = Path(__file__).resolve().parents[1] / "experiments/2026-09-restart/competitive-task-subset-v1/config.json"
+    if not config_path.exists():
+        pytest.skip("the VISAPP experiment configuration this test reads is not part of PDM2, "
+                    "and neither is the code path it covers")
     config = json.loads(config_path.read_text(encoding="utf-8"))
     config["encoding_order"] = ["static", "speed"]
     config["task_sets"] = {"subset": [2, 3], "all": [1, 2, 3]}

@@ -5,10 +5,18 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 from sklearn.metrics import f1_score
 
 
+# The script under test belongs to the VISAPP 2027 reproducibility repository and was never
+# copied into PDM2, which keeps the package and its own numbered runners instead. Importing it at
+# collection time used to abort the whole suite, so the 61 tests that do apply never ran. Skip at
+# module level and say why.
 path = Path(__file__).resolve().parents[1] / "scripts/analyze_competitive_task_subset.py"
+if not path.exists():
+    pytest.skip(f"{path.name} is part of the VISAPP reproducibility repository, not of PDM2; "
+                "these tests travel with that script.", allow_module_level=True)
 spec = importlib.util.spec_from_file_location("competitive_analysis", path)
 analysis = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(analysis)
