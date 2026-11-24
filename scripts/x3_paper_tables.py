@@ -1,8 +1,8 @@
-"""Emit the LaTeX tables of `paper/main.tex` from what the runners wrote.
+"""Emit the LaTeX tables of the paper from what the runners wrote.
 
 Same contract as `h7_report.py`, different output format: nothing here recomputes a metric, so
 a table in the paper cannot drift from the run that produced it. Each table is written to its
-own file under `paper/tables/` and pulled in with `\\input`.
+own file under `tables/` in the paper repository and pulled in with `\\input`.
 
 Two editorial decisions are implemented here rather than in prose, because a reader of the table
 would otherwise be misled:
@@ -487,7 +487,7 @@ def main() -> None:
     ):
         text = builder()
         if not text:
-            print(f"skipped paper/tables/{name}.tex (no run)")
+            print(f"skipped {TABLES.name}/{name}.tex (no run)")
             continue
         (TABLES / f"{name}.tex").write_text(BANNER + text, encoding="utf-8")
         print(f"wrote {TABLES.name}/{name}.tex ({len(text.splitlines())} lines)")

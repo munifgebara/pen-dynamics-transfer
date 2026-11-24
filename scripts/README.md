@@ -25,13 +25,13 @@ from the DiaGraMo study.
 | `v2_pahaw_control.py` | regression control on PaHaW, T2–T4 and all eight tasks | `v2_control_t234*/`, `e4_confirmation/` |
 | `x1_chartraj_extract.py` | materialises UCI Character Trajectories as one recording per sample | `data/chartraj/samples/` |
 | `x2_diagramo_tasksets.py` | the graphomotor-vs-writing contrast inside DiaGraMo | `e3_*/`, `e4_*/` |
-| `x3_paper_tables.py` | emits the LaTeX tables of `paper/main.tex` from the runs | `paper/tables/` |
+| `x3_paper_tables.py` | emits the LaTeX tables of the paper from the runs | `tables/` in the paper repo |
 | `x4_chartraj_multiclass.py` | addendum A of the character protocol: all 20 classes at once | `x4_multiclass/` |
 | `x5_diagramo_floor_controls.py` | addendum B: capture floor and spatial controls per DiaGraMo task set | `d1_floor_*/`, `e2_*/` |
 | `x7_diagramo_resnet_controls.py` | addendum C: the spatial controls described by the frozen ResNet18 | `e5_resnet_controls_*/` |
 | `x8_null_channel_probe.py` | addendum E: channels that carry nothing, through the same renderer | `n1_null_*/` |
 | `x9_within_descriptor.py` | addendum F: the bare trace under each descriptor, every cohort, confirmation splits | `f1_within_descriptor*/` |
-| `x6_paper_figure.py` | composes the paper's example figure from already-rendered images | `paper/figures/` |
+| `x6_paper_figure.py` | composes the paper's example figure from already-rendered images | `figures/` in the paper repo |
 
 A full run from a clean checkout:
 
