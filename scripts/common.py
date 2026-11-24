@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import json
+import os
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable, Sequence
@@ -30,6 +31,24 @@ from pdhms_restart import (
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RUNS = ROOT / "runs"
+
+
+def paper_dir() -> Path:
+    """Where the LaTeX project lives.
+
+    The paper has its own repository, so that Overleaf can sync it and co-authors can edit the
+    prose there; this repository still generates the tables and the figure into it. The lookup
+    order is an explicit ``PDM2_PAPER_DIR``, then the sibling checkout, then an in-tree ``paper/``
+    for a clone that still carries one.
+    """
+    env = os.environ.get("PDM2_PAPER_DIR")
+    if env:
+        return Path(env)
+    sibling = ROOT.parent / "handwriting-acquisition-floor-paper"
+    if sibling.is_dir():
+        return sibling
+    return ROOT / "paper"
+
 N_JOBS = 12
 
 # --- the paper's search space and validation design -------------------------------------

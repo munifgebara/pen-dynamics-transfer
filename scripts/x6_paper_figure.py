@@ -19,10 +19,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import ROOT  # noqa: E402
+from common import ROOT, paper_dir  # noqa: E402
 
 
-OUT = ROOT / "paper" / "figures" / "examples.png"
+OUT = paper_dir() / "figures" / "examples.png"
 
 #: (column heading, cohort, task directory, recording stem). Chosen for legibility only: the
 #: first recording of each task in alphabetical order, so no panel is picked for how it looks.
@@ -80,7 +80,7 @@ def main() -> None:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(OUT)
-    print(f"wrote {OUT.relative_to(ROOT)} ({canvas.width}x{canvas.height})")
+    print(f"wrote {OUT} ({canvas.width}x{canvas.height})")
 
 
 if __name__ == "__main__":
