@@ -558,7 +558,8 @@ def pooled_table() -> str:
             str(int(row["k"])),
             signed(float(row["pooled"])),
             f"[{signed(float(row['ci_low']))}, {signed(float(row['ci_high']))}]",
-            f"{float(row['tau']):.3f}",
+            f"{float(row['tau']):.4f}",
+            f"{float(row['tau_dl']):.4f}",
             f"{float(row['i_squared']):.0f}",
             f"[{signed(float(row['pi_low']))}, {signed(float(row['pi_high']))}]",
         ])
@@ -574,8 +575,11 @@ def pooled_table() -> str:
         "prediction interval for a new cohort. The declared threshold was $\\hat\\tau \\ge 0.03$ "
         "with $I^2 \\ge 50\\,\\%$: the LPQ rows meet it and the backbone rows do not, so under a "
         "frozen ImageNet descriptor the six cohorts are \\emph{one} effect and above the floor "
-        "that effect is $+0.001$. The moderator of \\cref{sec:when} --- whether the task fixes "
-        "the figure --- is worth "
+        "that effect is $+0.001$. \\emph{DL} is DerSimonian--Laird beside the declared estimator, "
+        "printed because on the first and third rows the $\\hat\\tau$ arm of that threshold is met "
+        "by REML and not by DL, so those two verdicts rest on an estimator choice made in advance; "
+        "$I^2$ and $Q$ do not depend on it, and they are what the conclusion rests on. "
+        "The moderator of \\cref{sec:when} --- whether the task fixes the figure --- is worth "
         f"${moderator['coefficient']:+.3f}$ and leaves ${moderator['tau_residual']:.3f}$ of the "
         f"${moderator['tau_unconditional']:.3f}$ heterogeneity; its assignment of two cohorts to "
         f"the figure-fixed group is the most extreme of the "
@@ -584,10 +588,10 @@ def pooled_table() -> str:
         "extremity rather than as significance."
     )
     return tabular(
-        ["set", "$k$", "pooled", "95\\,\\% CI", "$\\hat\\tau$", "$I^2$\\,\\%",
+        ["set", "$k$", "pooled", "95\\,\\% CI", "$\\hat\\tau$", "DL", "$I^2$\\,\\%",
          "prediction interval"],
         rows,
-        "lrrcrrc",
+        "lrrcrrrc",
         caption,
         "tab:pooled",
         width="wide",

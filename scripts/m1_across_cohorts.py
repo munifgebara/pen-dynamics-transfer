@@ -235,6 +235,12 @@ def pool(y: np.ndarray, v: np.ndarray, label: str) -> dict:
     df = k - 1
     i_squared = max(0.0, (q_statistic - df) / q_statistic) * 100 if q_statistic > 0 else 0.0
     tau2, _ = reml_tau2(y, v)
+    # DerSimonian-Laird beside it, reported and never substituted. The protocol fixed REML
+    # because the method-of-moments estimator is biased downward at six studies; printing both is
+    # how a reader sees how much of a verdict on $\hat\tau$ rests on that choice. It can only
+    # weaken a verdict, never recover one, which is why the stop rule permits it.
+    fixed_sum = fixed_weights.sum()
+    tau2_dl = max(0.0, (q_statistic - df) / (fixed_sum - np.sum(fixed_weights**2) / fixed_sum))
     weights = 1.0 / (v + tau2)
     theta = float(weights @ y / weights.sum())
     se_classic = float(np.sqrt(1.0 / weights.sum()))
@@ -256,6 +262,7 @@ def pool(y: np.ndarray, v: np.ndarray, label: str) -> dict:
         "ci_high_classic": theta + 1.959964 * se_classic,
         "tau": float(np.sqrt(tau2)),
         "tau2": tau2,
+        "tau_dl": float(np.sqrt(tau2_dl)),
         "i_squared": i_squared,
         "q": q_statistic,
         "q_df": df,
@@ -266,11 +273,11 @@ def pool(y: np.ndarray, v: np.ndarray, label: str) -> dict:
     }
 
 
-def verdict(pooled: dict) -> str:
+def verdict(pooled: dict, tau_key: str = "tau") -> str:
     """H10, H11 or the band declared ambiguous between them, by the registered thresholds."""
 
-    high = pooled["tau"] >= 0.03 and pooled["i_squared"] >= 50.0
-    low = pooled["tau"] < 0.03 and pooled["i_squared"] < 50.0
+    high = pooled[tau_key] >= 0.03 and pooled["i_squared"] >= 50.0
+    low = pooled[tau_key] < 0.03 and pooled["i_squared"] < 50.0
     return "H10 holds" if high else "H11 holds" if low else "ambiguous, as declared"
 
 
@@ -490,6 +497,7 @@ def main() -> None:
         v = table[f"{descriptor}_se"].to_numpy(dtype=float) ** 2
         result = pool(y, v, f"{descriptor}:all six")
         result["verdict"] = verdict(result)
+        result["verdict_dl"] = verdict(result, "tau_dl")
         pooled_rows.append(result)
     # Second weighting, declared with equal standing. It exists for the primary descriptor only:
     # addendum G ran the four competitive arms, which do not include `resnet18_static`, so there
@@ -498,6 +506,7 @@ def main() -> None:
     v = table.seed_sd.to_numpy(dtype=float) ** 2
     result = pool(y, v, f"{PRIMARY}:all six, seed weights")
     result["verdict"] = verdict(result)
+    result["verdict_dl"] = verdict(result, "tau_dl")
     pooled_rows.append(result)
 
     print(f"\n=== pre-declared floor sensitivity: dropping delta_phi <= 0 removes {dropped}")
@@ -506,18 +515,20 @@ def main() -> None:
         v = table.loc[keep, f"{descriptor}_se"].to_numpy(dtype=float) ** 2
         result = pool(y, v, f"{descriptor}:above floor")
         result["verdict"] = verdict(result)
+        result["verdict_dl"] = verdict(result, "tau_dl")
         pooled_rows.append(result)
     result = pool(table.loc[keep, f"{PRIMARY}_delta"].to_numpy(dtype=float),
                   table.loc[keep, "seed_sd"].to_numpy(dtype=float) ** 2,
                   f"{PRIMARY}:above floor, seed weights")
     result["verdict"] = verdict(result)
+    result["verdict_dl"] = verdict(result, "tau_dl")
     pooled_rows.append(result)
 
     pooled = pd.DataFrame(pooled_rows)
     pooled.to_csv(OUT / "pooled.csv", index=False)
     print("\n=== pooled, random effects, REML with a Hartung-Knapp interval")
-    print(pooled[["set", "k", "pooled", "ci_low", "ci_high", "tau", "i_squared",
-                  "q", "q_p", "pi_low", "pi_high", "verdict"]].round(4).to_string(index=False))
+    print(pooled[["set", "k", "pooled", "ci_low", "ci_high", "tau", "tau_dl", "i_squared",
+                  "q", "q_p", "verdict", "verdict_dl"]].round(4).to_string(index=False))
 
     # --- the moderator
     y = table[f"{PRIMARY}_delta"].to_numpy(dtype=float)
