@@ -741,12 +741,21 @@ From addendum F, confirmation splits, participant endpoint, all in `runs/*/f1_wi
 
 | cohort | n participants | Δ_w under LPQ | Δ_w under ResNet18 |
 |---|---|---|---|
-| ParkinsonHW, clean sub-cohort | 51 | +0.086 | +0.014 |
-| Zhu | 29 | +0.109 | −0.014 |
-| DiaGraMo, 14 slots | 273 | −0.021 | −0.011 |
-| Drotar–Dobeš | 115 | +0.010 | −0.063 |
-| PaHaW | 75 | +0.002 | +0.011 |
-| Character Trajectories | 1 writer | +0.008 | +0.001 |
+| ParkinsonHW, clean sub-cohort | 51 (15 / 36) | +0.086 | +0.014 |
+| Zhu | 58 (30 / 28) | +0.109 | −0.014 |
+| DiaGraMo, 14 slots | 273 (156 / 117) | −0.021 | −0.011 |
+| Drotar–Dobeš | 120 (57 / 63) | +0.010 | −0.063 |
+| PaHaW | 75 (38 / 37) | +0.002 | +0.011 |
+| Character Trajectories | 853 recordings, one writer | +0.008 | +0.001 |
+
+**Correction, same day, before M1 ran.** The *n* column above was first written from memory and
+carried two wrong counts: Zhu as 29 and Drotar-Dobes as 115, against the 58 and 120 that
+`tables/cohorts.tex` reports from the runs. The counts are corrected above and this note records
+that they were wrong, rather than the table being quietly rewritten. **No threshold in this addendum
+depends on n:** H10 and H11 are stated on tau-hat and I-squared, H12 on a coefficient of +0.05 and
+on the extremity of one of 15 permutations, and the attainable p of 1/15 follows from there being
+six cohorts, which was never in doubt. The counts enter the run only as the weights the bootstrap
+variances already carry, and those are computed from the prediction files, not from this table.
 
 Also known: the per-cohort 95 % intervals and Holm-adjusted *p* inside each cohort's own family; the
 measured per-cohort split half-widths of addendum G (0.0021 to 0.0556, tracking the smaller class
