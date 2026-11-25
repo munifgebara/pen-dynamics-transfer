@@ -1077,6 +1077,27 @@ retuned. H10 and H12 both hold, so neither of the demotion branches fires: the r
 paper's claim, now with an estimate, a residual heterogeneity and a permutation test behind it
 instead of six paragraphs.
 
+### Disclosure added by the 25 November review, after the run
+
+The review of the same day re-derived this addendum by an independent path and found one thing the
+run had not reported: on the configuration the paper presents --- LPQ, all six, bootstrap weights
+--- REML returns tau-hat = 0.0307 and so clears the registered threshold of 0.03 **by 0.0007**,
+while DerSimonian-Laird on the same six estimates returns 0.0208, which would fall in the band this
+addendum declared ambiguous. REML was fixed here before the run and for the stated reason that the
+method-of-moments estimator is biased downward at six studies, so the verdict stands as declared;
+what was missing was the disclosure.
+
+`pool()` now returns the DerSimonian-Laird tau-hat and a second verdict beside the declared one, the
+paper prints both as columns, and the text says which part of the result does not depend on the
+choice: I-squared and Q are computed from fixed-effect weights and are the same under either
+estimator. Of the four LPQ configurations, two clear 0.03 under either. H11 is unaffected --- under
+the backbone the two estimators agree to 0.0002, and both give exactly zero above the floor.
+
+**This is not a breach of the stop rule.** The rule forbids running something new to recover an
+unfavourable number. Reporting a second variance estimator can only weaken a verdict, never rescue
+one, and here it weakens two. Nothing was rendered, refitted or re-split: re-running M1 returned
+every other output byte for byte identical.
+
 ### Where this is reported in the paper
 
 Four places, and the decision is recorded here before the prose is written. The pooled primary and
