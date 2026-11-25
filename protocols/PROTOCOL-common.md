@@ -1082,7 +1082,11 @@ instead of six paragraphs.
 Four places, and the decision is recorded here before the prose is written. The pooled primary and
 its heterogeneity, with the moderator beside it, go in Results as the across-cohort statement the
 paper currently makes six times. The six-cohort Holm family replaces the within-cohort *p* for Zhu.
-The MDE column joins the cohorts table, because every null in the paper needs it to be read
-correctly. The variance components go to the Limitations paragraph that already carries addendum
+The MDE column joins the per-cohort table of the layer itself rather than the cohorts table, which
+is a change from the sentence first written here: it belongs beside the margin it bounds, and
+printing it twice would be worse. The significance-without-magnitude pairing is stated in Results,
+where the table is, and the Discussion draws the general reading from it rather than repeating the
+numbers. Both deviations are reporting decisions taken after the numbers were in, which is why they
+are recorded here instead of being made silently. The variance components go to the Limitations paragraph that already carries addendum
 G's widths. The significance-without-magnitude pairing goes to the Discussion, flagged as the
 unregistered observation it is.

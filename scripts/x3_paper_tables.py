@@ -474,12 +474,134 @@ def splitnoise_table() -> str:
     )
 
 
+#: Addendum H writes one directory for the whole layer, since none of its quantities belongs to
+#: a single cohort. The row keys are the addendum's own; only ParkinsonHW differs from the
+#: cohort name, because the row is its clean sub-cohort.
+ACROSS = ROOT / "runs" / "across_cohorts"
+ACROSS_KEY = {name: name for name in DESCRIPTION}
+ACROSS_KEY["parkinsonhw"] = "parkinsonhw_clean"
+
+
+def across_frame() -> pd.DataFrame | None:
+    path = ACROSS / "per_cohort.csv"
+    return pd.read_csv(path).set_index("cohort") if path.exists() else None
+
+
+def across_table() -> str:
+    """Addendum H, per cohort: the primary margin, the six-cohort family, and the power."""
+
+    frame = across_frame()
+    if frame is None:
+        return ""
+    rows = []
+    for name in ORDER:
+        key = ACROSS_KEY[name]
+        if key not in frame.index:
+            continue
+        row = frame.loc[key]
+        rows.append([
+            DESCRIPTION[name][0],
+            "yes" if bool(row["figure_fixed"]) else "no",
+            str(int(row["lpq_n_units"])),
+            signed(float(row["lpq_delta"])),
+            f"[{signed(float(row['lpq_ci_low']))}, {signed(float(row['lpq_ci_high']))}]",
+            f"{float(row['lpq_p_value']):.4f}",
+            f"{float(row['p_holm_six_cohort_family']):.4f}",
+            f"{float(row['lpq_mde80']):.3f}",
+        ])
+    if not rows:
+        return ""
+    return tabular(
+        ["cohort", "figure fixed", "units", "$\\Delta_w$", "95\\,\\% CI", "$p$",
+         "$p$ Holm, six", "MDE$_{80}$"],
+        rows,
+        "llrrcrrr",
+        "The six within-descriptor margins under LPQ as one family (Addendum~H). $\\Delta_w$ and "
+        "its interval are the cohort's own, from $10{,}000$ participant bootstrap resamples; $p$ "
+        "is participant-wise swap randomisation; \\emph{$p$ Holm, six} corrects across the six "
+        "cohorts rather than inside each one, which is the family this study actually ran. "
+        "MDE$_{80}$ is the margin that cohort could have detected at $80\\,\\%$ power given its "
+        "own standard error --- the quantity that separates \\emph{no effect was found} from "
+        "\\emph{none could have been}. Note the two rows that disagree with each other: "
+        "\\textsc{Character Trajectories} is the most significant contrast in the family at a "
+        "margin of $+0.008$, and \\textsc{ParkinsonHW} is eleven times larger and fails it, "
+        "separated by nothing but $853$ units against $51$.",
+        "tab:across",
+        width="wide",
+    )
+
+
+def pooled_table() -> str:
+    """Addendum H, pooled: the random-effects summary, its heterogeneity, and the moderator."""
+
+    path = ACROSS / "pooled.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path)
+    label = {
+        "lpq:all six": "LPQ, all six",
+        "lpq:all six, seed weights": "LPQ, all six, seed weights",
+        "lpq:above floor": "LPQ, above the floor",
+        "lpq:above floor, seed weights": "LPQ, above the floor, seed weights",
+        "resnet18:all six": "ResNet18, all six",
+        "resnet18:above floor": "ResNet18, above the floor",
+    }
+    rows = []
+    for key in ("lpq:all six", "lpq:all six, seed weights", "lpq:above floor",
+                "lpq:above floor, seed weights", "resnet18:all six", "resnet18:above floor"):
+        row = frame[frame["set"] == key]
+        if not len(row):
+            continue
+        row = row.iloc[0]
+        rows.append([
+            label[key],
+            str(int(row["k"])),
+            signed(float(row["pooled"])),
+            f"[{signed(float(row['ci_low']))}, {signed(float(row['ci_high']))}]",
+            f"{float(row['tau']):.3f}",
+            f"{float(row['i_squared']):.0f}",
+            f"[{signed(float(row['pi_low']))}, {signed(float(row['pi_high']))}]",
+        ])
+    if not rows:
+        return ""
+    moderator = load_json(ACROSS / "moderator.json")
+    exact = moderator["permutation"][0]
+    caption = (
+        "Pooling the six margins, and why the pooled number is the wrong summary (Addendum~H). "
+        "Random effects by REML with a Hartung--Knapp interval, fixed in the protocol before the "
+        "run because the method-of-moments estimator is biased downward at six studies. "
+        "$\\hat\\tau$ is the between-cohort standard deviation and the last column is the "
+        "prediction interval for a new cohort. The declared threshold was $\\hat\\tau \\ge 0.03$ "
+        "with $I^2 \\ge 50\\,\\%$: the LPQ rows meet it and the backbone rows do not, so under a "
+        "frozen ImageNet descriptor the six cohorts are \\emph{one} effect and above the floor "
+        "that effect is $+0.001$. The moderator of \\cref{sec:when} --- whether the task fixes "
+        "the figure --- is worth "
+        f"${moderator['coefficient']:+.3f}$ and leaves ${moderator['tau_residual']:.3f}$ of the "
+        f"${moderator['tau_unconditional']:.3f}$ heterogeneity; its assignment of two cohorts to "
+        f"the figure-fixed group is the most extreme of the "
+        f"${exact['permutations']}$ available, exact $p = {exact['p_exact']:.3f}$, which is the "
+        f"smallest value $1/{exact['permutations']}$ permits and is therefore reported as an "
+        "extremity rather than as significance."
+    )
+    return tabular(
+        ["set", "$k$", "pooled", "95\\,\\% CI", "$\\hat\\tau$", "$I^2$\\,\\%",
+         "prediction interval"],
+        rows,
+        "lrrcrrc",
+        caption,
+        "tab:pooled",
+        width="wide",
+    )
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     for name, builder in (
         ("cohorts", cohorts_table),
         ("headline", headline_table),
         ("within", within_table),
+        ("across", across_table),
+        ("pooled", pooled_table),
         ("controls", controls_table),
         ("diagramo", diagramo_table),
         ("signature", signature_table),
