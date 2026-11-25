@@ -24,3 +24,6 @@ paper/style/
 # A figura de exemplos traz tracos de gravacoes que nao sao nossas para redistribuir;
 # x6_paper_figure.py a reconstroi a partir de runs/
 paper/figures/
+
+# pacote para os coautores: binarios gerados, nao versionados
+docs/outbox/
