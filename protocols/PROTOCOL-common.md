@@ -922,3 +922,167 @@ the layer is reported and the prose is changed.
 - **One cohort is one writer.** Character Trajectories has no participant population, so its
   bootstrap variance is not comparable in kind to the others. It stays in the six because dropping
   it after the fact would be selection, and its weight and its incomparability are both printed.
+
+## Addendum H — what M1 found (25 November 2026, after the run)
+
+`scripts/m1_across_cohorts.py`, outputs in `runs/across_cohorts/`. Nothing was rendered, no feature
+recomputed, no model fitted and no split drawn, as declared.
+
+**The regression control first.** Every one of the twelve margins re-derived here reproduces the
+margin its addendum F run archived, worst gap **0.000049**, which is inside the rounding of the
+archive. The pooling below therefore operates on the same numbers the paper prints.
+
+### H10 holds on the primary estimand, H11 on the secondary
+
+Random effects over the six cohorts, REML, Hartung–Knapp interval, participant-bootstrap weights:
+
+| set | k | pooled | 95 % CI | τ̂ | I² | Q (5 df) | prediction interval | verdict |
+|---|---|---|---|---|---|---|---|---|
+| LPQ, all six | 6 | **+0.0174** | −0.0287 to +0.0635 | **0.0307** | **65.1 %** | 14.33, p = 0.0137 | −0.078 to +0.113 | **H10** |
+| LPQ, all six, seed weights | 6 | +0.0303 | −0.0240 to +0.0846 | 0.0482 | 89.4 % | 47.08, p < 0.0001 | −0.116 to +0.176 | **H10** |
+| LPQ, above floor | 4 | +0.0345 | −0.0624 to +0.1315 | 0.0537 | 78.9 % | 14.25, p = 0.0026 | −0.231 to +0.300 | **H10** |
+| LPQ, above floor, seed weights | 4 | +0.0432 | −0.0558 to +0.1423 | 0.0599 | 93.6 % | 46.97, p < 0.0001 | −0.247 to +0.334 | **H10** |
+| ResNet18, all six | 6 | −0.0084 | −0.0327 to +0.0159 | 0.0139 | 47.8 % | 9.57, p = 0.0883 | −0.054 to +0.038 | **H11** |
+| ResNet18, above floor | 4 | +0.0011 | −0.0010 to +0.0032 | **0.0000** | **0.0 %** | 1.57, p = 0.667 | −0.003 to +0.005 | **H11** |
+
+H10 was registered as τ̂ ≥ 0.03 **and** I² ≥ 50 %; the primary returns 0.0307 and 65.1 %, on the
+threshold for one and clear of it for the other, and the declared ambiguous band is not entered
+under any of the four primary configurations. The secondary meets H11 on both counts in both
+cohort sets, and above the floor it meets them exactly: **under the frozen backbone the six cohorts
+are one effect, and that effect is +0.001 with an interval of ±0.002.** That is the first time the
+study can say it as one quantity instead of six.
+
+**Two things the layer says that the paper does not.** First, **the pooled primary margin does not
+separate from zero** — under every declared weighting and both cohort sets, the interval contains
+zero. Second, that is not a contradiction of the paper but a consequence of H10: pooling an effect
+that exists in one regime and not the other produces a number that describes neither, which is what
+τ̂ = 0.0307 against a pooled +0.0174 says. The pooled row is reported, and it is reported as the
+wrong summary, with the moderator below as the right one. Both were declared before the run, and
+neither is chosen now.
+
+**The floor sensitivity moved the estimate up and the certainty down**, as the pre-declared rule
+left open: dropping the two cohorts whose floor swallows their result (Drotár–Dobeš and PaHaW, by
+Δ_φ ≤ 0 on the primary arm — exactly the two the addendum named) doubles the pooled margin to
++0.0345 and widens the interval past where it started. Four cohorts under Hartung–Knapp is a very
+wide interval, which is the honest price of the exclusion rather than an argument against it.
+
+### H12 holds: the moderator absorbs the heterogeneity
+
+| quantity | value | registered threshold |
+|---|---|---|
+| coefficient, figure-fixed over shape-carries-label | **+0.0976** | ≥ +0.0500 |
+| the same, unweighted between-group difference | +0.0981 | — |
+| permutations at least as extreme | **1 of 15** | the observed must be the most extreme |
+| exact p | **0.0667** | attainable minimum 0.0667 |
+| residual τ̂ with the moderator | **0.0094** | — |
+| τ̂ without it | 0.0307 | — |
+
+Both statistics agree and both place the observed assignment first of fifteen. The moderator leaves
+**τ̂ = 0.0094 of the 0.0307** it started with: nine per cent of the between-cohort variance
+survives it. The rule the paper argues in prose is therefore supported when written as a model,
+with a coefficient about the size of the two positive margins and almost nothing left over.
+
+**And the p is 0.0667 because it cannot be smaller.** This is the limit declared before the run:
+six cohorts, two in the figure-fixed group, fifteen assignments, so 1/15 is the floor. The word
+*significant* is not available here at any outcome and the paper will not use it. What the test
+establishes is that the observed split is the most extreme of every split available, which is the
+strongest statement this design can make and is weaker than a p of 0.0667 looks.
+
+### The six as one Holm family, and the pairing it exposes
+
+| cohort | Δ_w | raw p | Holm, six-cohort family | Holm inside its own cohort family |
+|---|---|---|---|---|
+| Character Trajectories | +0.0075 | 0.0001 | **0.0006** | — |
+| Zhu | +0.1090 | 0.0061 | **0.0305** | 0.018 |
+| ParkinsonHW, clean | +0.0864 | 0.0647 | 0.2588 | 0.26 |
+| DiaGraMo | −0.0212 | 0.1241 | 0.3723 | — |
+| Drotár–Dobeš | +0.0103 | 0.5807 | 1.0000 | — |
+| PaHaW | +0.0018 | 0.9854 | 1.0000 | — |
+
+**No paper claim is retracted by the correction.** Zhu survives the larger family at 0.0305, and
+ParkinsonHW fails it at 0.2588, which is what the paper already says about both. The pre-declared
+consequence — reduce the abstract's claim to the surviving level — therefore costs nothing except
+the honest replacement of one number: the paper's Holm *p* for Zhu becomes 0.0305, the value in the
+family the study actually ran, rather than 0.018 from the family of its own cohort.
+
+**One unregistered observation, and it is the one worth printing.** Character Trajectories is the
+most significant contrast in the family, at Holm *p* = 0.0006, with a margin of **+0.0075** — an
+order of magnitude below the band the study reads nulls against, and the cohort the paper describes
+as the clearest null it has. ParkinsonHW is the reverse: **+0.0864**, eleven times larger, and it
+fails the same family at 0.2588. Significance without magnitude and magnitude without significance,
+in the same six-row family, separated by nothing but the number of units (853 against 51). It was
+not registered and nothing is built on it, but it is the sharpest illustration in the study of why
+the endpoint has to be an effect size with an interval, and it is recorded here for the Discussion.
+
+### Power: five of six cohorts could not have detected the pooled effect
+
+Minimum detectable effect at 80 % power, two-sided, from each cohort's own participant-bootstrap
+standard error:
+
+| cohort | units | Δ_w | SE | MDE at 80 % | could detect the pooled +0.0174 |
+|---|---|---|---|---|---|
+| ParkinsonHW, clean | 51 | +0.0864 | 0.0452 | **0.1266** | no |
+| Zhu | 58 | +0.1090 | 0.0389 | 0.1089 | no |
+| PaHaW | 75 | +0.0018 | 0.0237 | **0.0664** | no |
+| Drotár–Dobeš | 120 | +0.0103 | 0.0187 | 0.0523 | no |
+| DiaGraMo | 273 | −0.0212 | 0.0137 | 0.0384 | no |
+| Character Trajectories | 853 | +0.0075 | 0.0020 | 0.0056 | yes |
+
+The pre-declared reading applies to five of the six: their nulls are **uninformative about an
+effect of the pooled size**, not evidence of its absence. Two readings follow that were not
+registered and are flagged as such. The clean ParkinsonHW sub-cohort has an MDE of 0.1266 against
+an observed margin of 0.0864, so it was underpowered **for its own effect** — which is why it
+fails the family rather than anything having gone wrong. And Zhu's MDE of 0.1089 sits on its
+observed 0.1090, so that cohort is at about 80 % power for the effect it reports: the one contrast
+that survives is the one whose design could just carry it.
+
+PaHaW, the cohort of the prior paper, could only have detected a margin of **+0.066 or larger**.
+Nothing in the VISAPP short paper's analysis was wrong; its cohort could not answer the question it
+asked. That is the quantitative form of a sentence that paper had to write qualitatively.
+
+### Variance components: the split noise is the size of the cohort signal
+
+Primary margin on 600 draws — six cohorts × twenty fresh master seeds × five repeats:
+
+| component | SD | levels |
+|---|---|---|
+| cohort | **0.0372** | 6 |
+| master seed within cohort | **0.0179** | 120 |
+| repeat within seed | 0.0369 | 600 |
+| total | 0.0533 | 600 |
+| range of the six cohort means | 0.0833 | 6 |
+
+A reported margin averages five repeats, so the noise on one reported number is the seed component,
+**0.0179**, against a between-cohort signal of **0.0372**: the split is worth about half of what
+the cohort is worth. The pre-declared reading stands — a single-split report of a margin this size
+cannot distinguish the two, which is a statement about the normal practice of this literature,
+including the prior paper's, and not about any cohort here.
+
+The second declared weighting is built from these: per-cohort seed SDs of 0.0286 (ParkinsonHW
+clean), 0.0228 (PaHaW), 0.0169 (Zhu), 0.0154 (DiaGraMo), 0.0121 (Drotár–Dobeš) and 0.0014
+(Character Trajectories). They are smaller than the bootstrap SEs on four cohorts and larger on
+none by much, and the pooled estimate under them is +0.0303 rather than +0.0174 — the same verdict
+under a different notion of uncertainty.
+
+**One declared absence.** The seed weighting exists for the primary descriptor only. Addendum G ran
+the four competitive arms, which do not include `resnet18_static`, so there is no seed-level view of
+the secondary margin. It is reported as missing rather than substituted, and the secondary's pooled
+row carries bootstrap weights only.
+
+### What the stop rule requires, applied
+
+Nothing is re-run. No cohort was added or removed outside the pre-declared floor rule, no arm
+re-picked, no moderator replaced, no third weighting tried, and the ±0.03 reference was not
+retuned. H10 and H12 both hold, so neither of the demotion branches fires: the rule stays as the
+paper's claim, now with an estimate, a residual heterogeneity and a permutation test behind it
+instead of six paragraphs.
+
+### Where this is reported in the paper
+
+Four places, and the decision is recorded here before the prose is written. The pooled primary and
+its heterogeneity, with the moderator beside it, go in Results as the across-cohort statement the
+paper currently makes six times. The six-cohort Holm family replaces the within-cohort *p* for Zhu.
+The MDE column joins the cohorts table, because every null in the paper needs it to be read
+correctly. The variance components go to the Limitations paragraph that already carries addendum
+G's widths. The significance-without-magnitude pairing goes to the Discussion, flagged as the
+unregistered observation it is.
