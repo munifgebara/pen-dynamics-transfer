@@ -701,3 +701,215 @@ The abstract's bound on the nulls, the paragraph that reads the three nulls agai
 that the ordering is robust, the DiaGraMo clause, and a Limitations paragraph carrying the
 per-cohort widths and the no-tightening rule. The decision to report it in the paper rather than
 only here was taken before the numbers were in, and is recorded above.
+
+---
+
+# Addendum H — the across-cohort layer (fixed 2026-11-25, before M1 was run)
+
+Written before the run. None of the quantities this addendum declares had been computed when it was
+written, and the script that computes them did not exist. What **was** already known is listed
+below, in full, because this addendum is unusual in the study: the per-cohort margins it pools are
+already published, so the direction of its moderator is not a blind prediction and must not be
+presented as one. What is blind is whether a model that gives each cohort its own uncertainty, with
+six cohorts, supports the ordering the paper's prose asserts.
+
+## What forced this
+
+Addendum F replaced the headline Δ with Δ_w, the margin against the bare trace **under the same
+descriptor**, and the paper's claim became an ordering across cohorts: the encoding gains where the
+task fixes the figure and nothing where the produced shape carries the label. That ordering is
+currently argued in prose, cohort by cohort, against a blanket ±0.03 band. There is no estimate of
+it. Six separate per-cohort analyses, each correct, do not constitute an analysis of the statement
+that spans them, and the quantity the statement is about — how much the effect differs between
+cohorts — has never been estimated. The study's statistics are per-cohort statistics repeated six
+times.
+
+Three consequences, none of them addressed anywhere in `runs/`:
+
+1. **Multiplicity is controlled within cohorts and nowhere between them.** Each cohort's Holm family
+   was declared in its own protocol. The six Δ_w contrasts are also a family, and that family has
+   never been corrected.
+2. **Every null in the study is reported without a power statement.** "Inside the band" and "could
+   not have been detected" are different claims, and the study has only been making the first.
+3. **Heterogeneity is the finding and it is the one thing not measured.** The paper's rule says the
+   effect is not constant across cohorts. That is a statement about between-cohort variance, which
+   is estimable.
+
+## What is already known at the time of writing
+
+From addendum F, confirmation splits, participant endpoint, all in `runs/*/f1_within_descriptor/`:
+
+| cohort | n participants | Δ_w under LPQ | Δ_w under ResNet18 |
+|---|---|---|---|
+| ParkinsonHW, clean sub-cohort | 51 | +0.086 | +0.014 |
+| Zhu | 29 | +0.109 | −0.014 |
+| DiaGraMo, 14 slots | 273 | −0.021 | −0.011 |
+| Drotar–Dobeš | 115 | +0.010 | −0.063 |
+| PaHaW | 75 | +0.002 | +0.011 |
+| Character Trajectories | 1 writer | +0.008 | +0.001 |
+
+Also known: the per-cohort 95 % intervals and Holm-adjusted *p* inside each cohort's own family; the
+measured per-cohort split half-widths of addendum G (0.0021 to 0.0556, tracking the smaller class
+rather than the cohort); and the floors of addendum D, including the two cohorts where the floor
+exceeds every real arm.
+
+**The admission this requires.** Because the six margins above are known, the moderator declared in
+H12 is not a prediction made in ignorance. It is the paper's existing prose, restated as a model so
+that it can fail. It can fail in three ways that the prose cannot: the pooled effect can be
+indistinguishable from zero, the residual heterogeneity can survive the moderator, and the
+permutation test can place the observed assignment where chance would put it. None of those three is
+knowable from the table above.
+
+## The estimands, declared
+
+- **Primary: Δ_w under LPQ.** Per cohort, the participant-endpoint macro F1 of `lpq_selected` minus
+  `lpq_static`, on the confirmation splits (master seed 20261219). LPQ is primary for a reason that
+  predates any of these numbers and is documented in addenda C and E: it is the descriptor the whole
+  screening-and-confirmation chain ran under, and the only one where the mechanism controls — the
+  spatial shift, the within-stroke permutation, and the null-channel probe of H6 — locate the effect.
+- **Secondary: Δ_w under the frozen ResNet18**, defined identically from `resnet18_selected` minus
+  `resnet18_static`. Pooled and reported beside the primary, with its own heterogeneity, whatever it
+  says.
+- **Third, descriptive: Δ_φ**, each reported arm minus its cohort's floor (addendum D). Not pooled as
+  an effect; used only for the pre-declared sensitivity analysis below.
+
+**The six rows are fixed here.** One row per cohort, exactly the six of the headline table: PaHaW,
+the clean ParkinsonHW sub-cohort, Zhu, DiaGraMo at 14 slots, Drotar–Dobeš, Character Trajectories.
+The ParkinsonHW full release, the DiaGraMo writing and graphomotor slices and the DiaGraMo
+three-way split do **not** enter as additional rows; they exist in `runs/` and admitting them would
+let the family be chosen. SVC2004 has no participant endpoint and no floor and is excluded by
+construction, as it already is in the paper.
+
+## The run (M1)
+
+`scripts/m1_across_cohorts.py`. Nothing is rendered, no feature is recomputed, no model is fitted,
+and no split is drawn. The script reads only files that exist now:
+
+- `runs/<cohort>/f1_within_descriptor/participant_predictions.csv` — and
+  `runs/parkinsonhw/f1_within_descriptor_clean/` for the ParkinsonHW row — for the four arms per
+  cohort, from which Δ_w and its bootstrap distribution are re-derived with the study's own
+  machinery (`scripts/stats.py`: `prepare`, `stratified_weights`, `bootstrap_ci`, `paired_test`,
+  `holm`), the same 10,000 label-stratified participant resamples and the seeds of §7.
+- `runs/addendum_g_table.csv` — the 20-seed `seed_sd` per cohort and arm, for the sensitivity
+  weighting and the variance components.
+- `runs/<cohort>/d1_capture_floor/summary.csv` — the floors.
+
+Outputs: `runs/across_cohorts/` with `pooled.csv`, `moderator.csv`, `power.csv`,
+`variance_components.csv` and a `manifest.json` hashing every input, plus `tables/across.tex` in the
+paper repository via `x3_paper_tables.py`.
+
+## H10, registered with its direction
+
+The six Δ_w under LPQ are **not one effect**: a random-effects pooling over the six cohorts, each
+weighted by the inverse of its own participant-bootstrap variance, returns
+**tau-hat ≥ 0.03 and I² ≥ 50 %**.
+
+The 0.03 is the study's inherited band, used here as a reference magnitude and not as a claim about
+any cohort: addendum G measured the real per-cohort widths and found them to run from 0.0021 to
+0.0556, and those widths are reported in the same table so the reader can see what tau-hat is being
+compared against.
+
+## H11, the alternative, with equal standing
+
+The six are **one effect plus noise**: **tau-hat < 0.03 and I² < 50 %**, in which case the
+two-regime rule is not a property of the cohorts but a reading of six noisy numbers, and the honest
+summary of the study is a single pooled margin with its interval.
+
+The two are disjoint. Any other combination — tau-hat and I² on opposite sides — is declared
+**ambiguous in advance** and is reported as neither, with both quantities printed.
+
+## H12, the moderator, registered with its direction
+
+The cohort-level moderator is binary and was coded in each cohort's own protocol before that
+cohort's metrics existed: **the task fixes the figure** (ParkinsonHW clean, Zhu) against **the
+produced shape carries the label** (PaHaW, Drotar–Dobeš, DiaGraMo, Character Trajectories). H12
+holds when **both**:
+
+- the moderator's coefficient in the meta-regression is **≥ +0.05**, and
+- the observed assignment is the **most extreme of the 15** possible ways to place two of the six
+  cohorts in the figure-fixed group, by the between-group difference in Δ_w, under a permutation
+  that re-labels cohorts and leaves every cohort's estimate and variance untouched.
+
+**The attainable floor on that p is declared now, before the run: 1/15 ≈ 0.067.** No permutation
+test on this moderator can reach 0.05, so the word *significant* is not available for it at any
+outcome, and the paper will not use it. The exact p is reported with its attainable minimum stated
+beside it. This is a limit of having six cohorts, it was foreseeable, and it is foreseen here rather
+than discovered in review.
+
+## H13, the alternative to the moderator, with equal standing
+
+The moderator **does not order the cohorts**: the coefficient is below +0.05, or the observed
+assignment is not the most extreme of the 15. Then the across-cohort layer does not support the
+rule, and the rule is demoted in the paper to what the mechanism controls can carry on their own —
+the spatial controls, the null-channel probe of H6, and SVC2004 as the limiting case — with the
+cohort ordering reported as the illustration it would then be, not as evidence.
+
+## The pre-declared sensitivity analysis
+
+The pooled primary is reported **twice**: over all six cohorts, and over the four that remain after
+removing every cohort whose **Δ_φ ≤ 0**, that is, whose floor equals or exceeds its real arms. By
+addendum D that removes Drotar–Dobeš and PaHaW, and the rule is written here, as a property of the
+floor and not of the margins, before the pooled numbers exist. Both are reported whatever they say,
+and neither is called the main result: a difference between them is itself the finding, because it
+says how much of the pooled estimate rests on cohorts that two acquisition numbers can separate.
+
+A second weighting is declared with equal standing and reported beside the first: inverse of the
+**seed variance** measured on 20 fresh seeds in addendum G, where the bootstrap over participants
+does not see split variation at all. Neither weighting is chosen after the fact.
+
+## What is measured but not tested
+
+Declared as measurements so they cannot become a family of tests chosen after the numbers. Each is
+reported with its value, never with a verdict.
+
+1. **Across-cohort multiplicity.** The six primary Δ_w contrasts are declared **one Holm family**
+   here. The consequence is written before the arithmetic: if a contrast that survived inside its own
+   cohort's family does not survive the six-cohort family, the paper says so in the Results, and the
+   abstract's claim about that cohort is reduced to the surviving level. No contrast is moved to
+   another family to save it.
+2. **Minimum detectable effect, per cohort.** From each cohort's participant-bootstrap standard
+   error of Δ_w, the two-sided 80 %-power MDE, `2.80 × SE`, reported beside n. Pre-declared reading:
+   a cohort whose MDE exceeds the pooled estimate **could not have detected it**, so its null is
+   uninformative rather than evidence of absence — including PaHaW, the cohort of the prior paper,
+   where nothing survived multiplicity at 75 participants.
+3. **Variance components.** The macro F1 variation decomposed into cohort, master seed and repeat,
+   from the G1 seed runs. Pre-declared reading: if the seed component is of the same order as the
+   pooled effect, then a single-split report of this kind of margin — the field's normal practice,
+   and the prior paper's — cannot distinguish the two, and that is a statement about the literature
+   rather than about any cohort here.
+4. **The two-stage design, named.** Screening on master seed 20261119 and confirmation on 20261219,
+   with the ±0.03 interim rule of §9 fixed before either ran, is a two-stage design with a
+   pre-specified interim decision rule, and the paper's Methods will describe it as one. **No alpha
+   propagation between the stages is claimed**: the two stages are treated as separate families, the
+   confirmation stage's intervals are not adjusted for having passed a screen, and the selection
+   inflation that screening can buy was measured separately in addendum G. Saying this plainly is
+   the point; it is a description of what was done, not a new analysis.
+
+## Stop rule, written before the results
+
+This is the last analysis on this question. Whatever M1 returns, nothing is re-run to improve it: no
+cohort is added or removed outside the pre-declared floor rule, no arm is re-picked, no moderator is
+replaced, no third weighting is tried, and the ±0.03 reference is not retuned. If H11 holds, the
+paper's rule becomes one pooled number and the regime story goes to the discussion as a conjecture.
+If H13 holds, the rule rests on the mechanism controls alone. If the layer and the prose disagree,
+the layer is reported and the prose is changed.
+
+## Declared limitations, before the numbers
+
+- **k = 6 is small for everything this addendum does.** tau-hat is poorly determined at six studies
+  and the method-of-moments estimator is biased downward there, so the pooling uses **restricted
+  maximum likelihood with the Hartung–Knapp adjustment** for the pooled interval, fixed here rather
+  than chosen after seeing the spread. A meta-regression on one binary moderator with six points is
+  at the edge of what is estimable, and is reported as descriptive.
+- **The six cohorts are not exchangeable.** Two diseases, one developmental condition, one
+  non-clinical corpus, four digitisers, and one cohort with a single writer. Exchangeability is the
+  working assumption a random-effects model needs, and it is false here in any strict reading. The
+  pooled number is therefore reported as a summary of six measurements made the same way, not as an
+  estimate of the effect in a population of cohorts, and the prediction interval is reported with it
+  precisely because it is wide.
+- **Four of the six primary margins are already inside the measured split band**, so the pooling
+  pools mostly noise on that side. This is not a defect to be corrected; it is the shape of the
+  evidence, and the prediction interval is the honest expression of it.
+- **One cohort is one writer.** Character Trajectories has no participant population, so its
+  bootstrap variance is not comparable in kind to the others. It stays in the six because dropping
+  it after the fact would be selection, and its weight and its incomparability are both printed.
