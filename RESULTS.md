@@ -735,3 +735,86 @@ the regression control.
 9. **Re-examine PaHaW under the backbone.** It is the only cohort where the backbone's bare trace
    is *worse* than LPQ's (−0.015), and it is the cohort the method was first reported on. Whether
    that is a property of its tasks, its canvas fit or its sample size is unknown.
+
+---
+
+## 9. The task as the unit (28 November 2026)
+
+Addendum I, registered as commit `4c3eb0e` before `scripts/m2_task_level.py` existed. Outputs in
+`runs/task_level/`. Nothing rendered, nothing fitted, no split drawn: the layer re-slices the
+confirmation prediction files of addendum F, and the participant-level margin re-derived from them
+reproduces the archived value in all twelve cohort-by-descriptor cells to within 5 × 10⁻⁵.
+
+**Why the unit changed.** Addendum H hit an arithmetic ceiling — six cohorts, two on one side of the
+moderator, smallest attainable permutation *p* of 1/15 = 0,067, which it reached exactly. The claim
+is about a task property, the task is a unit already in the prediction files, and at task level a
+participant contributes one recording per slot, so the majority-vote fusion disappears. Thirty
+slots: PaHaW 8, ParkinsonHW clean 2, Zhu 2, DiaGraMo 14, Drotár–Dobeš 1, Character Trajectories 3,
+fifteen figure-imposed and fifteen shape-informative.
+
+### 9.1 The transfer is two slots
+
+| slot | Δ_w (LPQ) | 90 % interval | outcome | MDE₈₀ |
+|---|---|---|---|---|
+| ParkinsonHW, static spiral | **+0,152** | [+0,070, +0,236] | **superior** | 0,142 |
+| Zhu, spiral | **+0,119** | [+0,042, +0,200] | **superior** | 0,136 |
+| Zhu, wave | +0,060 | [+0,004, +0,118] | inconclusive | 0,096 |
+| ParkinsonHW, dynamic spiral | +0,007 | [−0,072, +0,075] | inconclusive | 0,127 |
+| PaHaW, spiral | +0,016 | [−0,019, +0,050] | inconclusive | 0,058 |
+| DiaGraMo, rainbow fast | −0,043 | [−0,066, −0,020] | inconclusive | 0,039 |
+
+The two cohort-level transfers are **one slot each**. Six slots are equivalent at δ = 0,03, twenty-two
+inconclusive, none inferior. Three DiaGraMo imposed slots are reliably negative without reaching
+−0,03.
+
+### 9.2 Both registered hypotheses failed
+
+- **H14 (the task property within cohorts) failed.** Coefficient **−0,0090** against a declared
+  +0,05; 3.128 of 8.008 enumerated assignments at least as extreme, exact *p* = **0,391**, attainable
+  minimum 0,00012. Sign reversed from the prediction. H15 holds.
+- **H16 (equivalence) failed.** Four of fifteen informative slots equivalent against a declared
+  eight. H17 holds, and the reason is precision: **26 of 30 slots have an MDE₈₀ above 0,03**.
+
+### 9.3 The three results that change how the earlier sections read
+
+1. **Holm over the thirty leaves exactly one survivor, and it is the smallest.** The `m`/`n`
+   character pair, +0,020, adjusted *p* = 0,003 — inside the band this project calls noise. The two
+   superior slots do not survive (0,123 and 0,549). Magnitude without significance and significance
+   without magnitude, in one table.
+2. **Task-to-task variation inside a cohort exceeds cohort-to-cohort variation**: τ̂ = 0,0098 against
+   0,0067, both below the median sampling SD of a single slot, 0,0164. §3.8's τ̂ = 0,031 and
+   I² = 65 % were a cohort-level description that does not survive being asked at which level the
+   heterogeneity lives.
+3. **The two sides of the moderator differ in dispersion, not in mean.** Imposed: −0,001,
+   τ̂ = 0,0212, I² = 65 %. Informative: +0,005, τ̂ = 0,0055, I² = 17 %. Imposing the figure looks
+   necessary and nowhere near sufficient. Unregistered reading, flagged as such.
+
+### 9.4 The design number
+
+Scaling each slot's standard error by the inverse square root of *n*, resolving 0,03 at 80 % power
+takes a median of **480 participants per task** over the twenty-seven clinical slots (range 256 to
+1.187); seventeen would need more than twice what they have. The largest clinical cohort here has
+273. For effects of this size the public corpora of this field are not instruments that can measure
+them, and "no difference" on one of them is a statement about its precision.
+
+### 9.5 Pooled, and the pre-declared sensitivity
+
+| set | k | pooled | 95 % CI | τ̂ | I² |
+|---|---|---|---|---|---|
+| LPQ, all thirty | 30 | +0,000 | [−0,008, +0,009] | 0,0118 | 53 % |
+| LPQ, without PaHaW | 22 | −0,000 | [−0,011, +0,011] | 0,0135 | 64 % |
+| LPQ, without Drotár–Dobeš | 29 | +0,000 | [−0,009, +0,009] | 0,0122 | 55 % |
+| LPQ, figure imposed | 15 | −0,001 | [−0,021, +0,019] | 0,0212 | 65 % |
+| LPQ, shape informative | 15 | +0,005 | [−0,000, +0,010] | 0,0055 | 17 % |
+| ResNet18, all thirty | 30 | +0,000 | [−0,000, +0,000] | 0,0000 | 0 % |
+
+No verdict changes sign between the primary and either sensitivity set, so none is reported as
+"not established". **Unregistered observation:** pooling slots weights a cohort by how many tasks it
+administered, so the slot-level +0,000 and the cohort-level +0,017 are different estimands rather
+than competing estimates.
+
+### 9.6 Where it is written up
+
+The reframed manuscript `main-transfer.tex` in the paper repository, which leads with the transfer
+question and keeps the acquisition floor as an instrument. Tables `tasklevel.tex` and
+`taskpooled.tex`, generated by `scripts/x3_paper_tables.py` like every other table.

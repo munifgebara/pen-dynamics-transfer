@@ -31,6 +31,8 @@ from the DiaGraMo study.
 | `x7_diagramo_resnet_controls.py` | addendum C: the spatial controls described by the frozen ResNet18 | `e5_resnet_controls_*/` |
 | `x8_null_channel_probe.py` | addendum E: channels that carry nothing, through the same renderer | `n1_null_*/` |
 | `x9_within_descriptor.py` | addendum F: the bare trace under each descriptor, every cohort, confirmation splits | `f1_within_descriptor*/` |
+| `m1_across_cohorts.py` | addendum H: the six margins as one dataset of six estimates | `across_cohorts/` |
+| `m2_task_level.py` | addendum I: the thirty task slots, equivalence against a fixed margin, the task property within cohorts | `task_level/` |
 | `x6_paper_figure.py` | composes the paper's example figure from already-rendered images | `figures/` in the paper repo |
 
 A full run from a clean checkout:
@@ -87,4 +89,13 @@ Character Trajectories has to be materialised once before `h1` can read it:
 
 ```powershell
 .venv\Scripts\python scripts\x1_chartraj_extract.py
+```
+
+The two aggregation layers fit nothing. They read prediction files the earlier steps archived,
+so they can be re-run at any time and each prints a regression control against the value the
+run it re-analyses had already stored:
+
+```powershell
+.venv\Scripts\python scripts\m1_across_cohorts.py
+.venv\Scripts\python scripts\m2_task_level.py
 ```

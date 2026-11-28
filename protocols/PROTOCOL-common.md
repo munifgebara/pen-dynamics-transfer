@@ -1317,3 +1317,96 @@ restricted permutation with the unrestricted one.
   enter as recording-level slots and the asymmetry is reported.
 - The moderator's direction is informed by this study's own corpus-level results, as addendum H
   already disclosed. What is blind here is the within-cohort version of it.
+
+## Addendum I — what M2 found (28 November 2026, after the run)
+
+`scripts/m2_task_level.py`, outputs in `runs/task_level/`. The regression control passed in all
+twelve cohort-by-descriptor cells: the participant-level Δ_w re-derived from the task prediction
+files reproduces the value addendum F archived, worst gap 5 × 10⁻⁵. Nothing was rendered, fitted,
+re-split or re-picked.
+
+### Both registered hypotheses of this layer failed
+
+**H14 failed; H15 holds, in both of its conditions and with the sign reversed.** The within-cohort
+coefficient of the task property is **−0,0090** against the declared threshold of +0,05, and
+**3.128 of the 8.008** enumerated assignments are at least as extreme as the observed one, exact
+*p* = **0,391** against an attainable minimum of 0,00012. The unrestricted permutation, declared as
+contrast only, gives −0,0103 with *p* = 0,158 of 100.000 draws. Once the cohort is held fixed,
+whether the task imposes the figure does not account for the slot-level margins. This is the second
+instrument the study has pointed at that question and the second no, after H1/H2 on DiaGraMo — and
+the addendum declared in advance that this was the expected outcome.
+
+**H16 failed; H17 holds.** Four of the fifteen shape-informative slots are declared equivalent at
+δ = 0,03, against the declared threshold of eight. Eleven are inconclusive. The three that carry it
+are the Character Trajectories pairs, whose standard errors are an order of magnitude below any
+clinical slot's, plus the DiaGraMo copy slot. The equivalence claim is **not supported**, and the
+reason is precision: **26 of the 30 slots have an MDE₈₀ above the margin itself**.
+
+The consequence for the demotion branch H15 declares: the paper's ordering must be stated as a
+between-cohort ordering, not as a task mechanism. It is.
+
+### The slot-level picture
+
+Two slots are superior: the ParkinsonHW static spiral, +0,152 with 90 % interval
+[+0,070, +0,236], and the Zhu spiral, +0,119 with [+0,042, +0,200]. Their companion slots are
++0,007 and +0,060. Six slots are equivalent, twenty-two inconclusive, none inferior. Three DiaGraMo
+slots have intervals entirely below zero without reaching −0,03 (big spiral −0,033, saw −0,028,
+rainbow −0,043).
+
+Pooled over the thirty slots: **+0,000**, 95 % [−0,008, +0,009], τ̂ = 0,0118, I² = 53 %. Neither
+pre-declared sensitivity set moves it (−0,000 without PaHaW over 22 slots; +0,000 without
+Drotár–Dobeš over 29), so no verdict is "not established". Under the backbone the thirty slots are
+one effect of +0,000 with τ̂ = 0.
+
+### The multiplicity pairing, which is the sharpest thing here
+
+Five of the thirty randomisation *p* are below 0,05 uncorrected. **After Holm over the thirty,
+exactly one survives, and it is the smallest of the five**: the `m`/`n` character pair, +0,020,
+adjusted *p* = 0,003 — a margin inside the equivalence band. The two superior slots do not survive:
+ParkinsonHW static spiral adjusted *p* = 0,123, Zhu spiral 0,549. The largest effects in the study
+are the least certain and the only certain one is too small to matter. The superiority verdicts of
+the TOST procedure read an interval and are uncorrected by construction; that is stated in the
+paper rather than papered over.
+
+### The variance components, measured and not tested
+
+Between slots of one cohort **τ̂ = 0,0098**; between cohorts **τ̂ = 0,0067**; median sampling SD of
+a single slot **0,0164**. **Task-to-task variation inside a cohort exceeds cohort-to-cohort
+variation**, and both are below the noise of a single slot. The τ̂ = 0,031 and I² = 65 % that
+addendum H attributed to differences between cohorts do not survive being asked at which level they
+live.
+
+The two sides of the moderator differ in dispersion rather than in mean: imposed slots −0,001 with
+τ̂ = 0,0212 and I² = 65 %, informative slots +0,005 with τ̂ = 0,0055 and I² = 17 %. Imposing the
+figure looks like a necessary and nowhere near sufficient condition for a large margin. **This is
+not a test and is flagged as an unregistered reading**, carried to the discussion as a hypothesis
+for another study.
+
+### Two unregistered observations, flagged as such
+
+1. **Pooling slots weights a cohort by how many tasks it administered.** DiaGraMo contributes
+   fourteen units and Drotár–Dobeš one, so the slot-level +0,000 and the cohort-level +0,017 are
+   two estimands, not two estimates of one quantity. The addendum did not declare this and the
+   paper says so where it reports both.
+2. **A design number falls out of the MDE column.** Scaling each slot's standard error by the usual
+   inverse square root, resolving 0,03 at 80 % power would take a median of **480 participants per
+   task** across the twenty-seven clinical slots, range 256 to 1.187; seventeen of the twenty-seven
+   would need more than twice what they have. The largest clinical cohort here has 273. Not
+   registered, arithmetic rather than inference, and it is the item the paper's future work leads
+   with.
+
+### What the stop rule requires, applied
+
+Nothing was re-run. No slot was added or removed, the moderator was not re-assigned, δ was not
+changed, the primary descriptor was not switched, no per-slot selection was introduced and the
+restricted permutation was not replaced by the unrestricted one. Both of this layer's registered
+hypotheses failed and both are reported as failures.
+
+### Where this is reported in the paper
+
+The reframed draft `main-transfer.tex` in the paper repository. The thirty slots are
+`tables/tasklevel.tex` and the pooled layer with the moderator is `tables/taskpooled.tex`, both
+emitted by `scripts/x3_paper_tables.py` like every other table. Section 3.8 of the paper
+("The task as the unit") reports the numbers without inference; section 4 states the plan and
+applies it, including the ledger of the nine directional hypotheses this study has registered —
+three held, six did not.

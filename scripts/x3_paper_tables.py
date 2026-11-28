@@ -598,6 +598,162 @@ def pooled_table() -> str:
     )
 
 
+# --- addendum I: the task-level layer -------------------------------------------------------
+
+TASKS = ROOT / "runs" / "task_level"
+
+#: Printed name per cohort in the slot table, short because the table has thirty rows.
+SLOT_COHORT = {
+    "pahaw": "PaHaW",
+    "parkinsonhw_clean": "ParkinsonHW$^{\\dagger}$",
+    "zhu": "Zhu et al.",
+    "diagramo": "DiaGraMo",
+    "drotar": "Drot\\'ar--Dobe\\v{s}",
+    "chartraj": "Char.\\ Traj.",
+}
+SLOT_ORDER = ("parkinsonhw_clean", "zhu", "diagramo", "drotar", "pahaw", "chartraj")
+
+#: The four declared outcomes, as the table prints them.
+OUTCOME = {"superior": "\\textbf{superior}", "equivalent": "equivalent",
+           "inferior": "\\textbf{inferior}", "inconclusive": "inconclusive"}
+
+
+def _texify(task: str) -> str:
+    """Task names come from the protocol tables and carry Czech words, not maths."""
+
+    return task.replace("vs", "vs.").replace("_", " ")
+
+
+def tasklevel_table() -> str:
+    """Addendum I: the thirty slots, each with its own margin, interval and declared outcome."""
+
+    path = TASKS / "per_slot.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path)
+    manifest = load_json(TASKS / "manifest.json")
+    equivalence = load_json(TASKS / "equivalence.json")
+    delta = manifest["delta"]
+
+    rows = []
+    for key in SLOT_ORDER:
+        block = frame[frame.cohort == key].sort_values("slot")
+        for position, (_, row) in enumerate(block.iterrows()):
+            rows.append([
+                SLOT_COHORT[key] if position == 0 else "",
+                _texify(str(row["task"])),
+                "imp." if row["imposed"] else "inf.",
+                str(int(row["n_units"])),
+                fmt(float(row["score_static"])),
+                fmt(float(row["score_selected"])),
+                signed(float(row["delta"])),
+                f"[{signed(float(row['ci90_low']))}, {signed(float(row['ci90_high']))}]",
+                OUTCOME[str(row["outcome"])],
+                f"{float(row['mde80']):.3f}",
+            ])
+    caption = (
+        "The thirty task slots, each estimated on its own (Addendum~I). \\emph{Shape} is the "
+        "property fixed in the protocol before any slot was computed: \\emph{imp.} when every "
+        "participant produces the same prescribed figure, \\emph{inf.} when the produced "
+        "shape varies with the content. $n$ is participants contributing to that slot, one "
+        "recording each, so the participant fusion of the earlier protocol does not enter. "
+        "\\emph{static} and \\emph{minimap} are participant-level macro F1 under LPQ on the "
+        "confirmation splits, the minimap arm being the encoding selected inside the cohort's "
+        "outer training folds --- never inside the slot. The interval is the \\emph{90\\,\\%} one "
+        "the two one-sided tests read, and the outcome is declared against the fixed margin "
+        f"$\\delta = {delta}$: \\emph{{superior}} when the lower bound clears $+\\delta$, "
+        "\\emph{equivalent} when the whole interval lies inside $\\pm\\delta$, "
+        "\\emph{inconclusive} otherwise --- which is a statement about precision, not about "
+        "equality. The last column is the margin that slot could have detected at 80\\,\\% power. "
+        f"Of the {equivalence['n_imposed']} imposed slots "
+        f"{equivalence['superior_imposed']} are superior; of the "
+        f"{equivalence['n_informative']} informative slots "
+        f"{equivalence['equivalent_informative']} are equivalent. "
+        "$^{\\dagger}$the clean sub-cohort, as everywhere in this paper."
+    )
+    return tabular(
+        ["cohort", "slot", "shape", "$n$", "static", "minimap", "$\\Delta_w$",
+         "90\\,\\% CI", "outcome", "MDE$_{80}$"],
+        rows,
+        "llllrrrcll",
+        caption,
+        "tab:tasklevel",
+        width="tight",
+    )
+
+
+def taskpooled_table() -> str:
+    """Addendum I, pooled: the slot-level summary, the moderator and the variance components."""
+
+    path = TASKS / "pooled.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path)
+    moderator = load_json(TASKS / "moderator.json")
+    equivalence = load_json(TASKS / "equivalence.json")
+    components = pd.read_csv(TASKS / "variance_components.csv")
+    label = {
+        "lpq: all thirty": "LPQ, all thirty slots",
+        "lpq: without PaHaW": "LPQ, without PaHaW (tasks not blind)",
+        "lpq: without the cohort whose floor exceeds its best real arm":
+            "LPQ, without the cohort below its floor",
+        "lpq: figure imposed": "LPQ, figure imposed",
+        "lpq: shape informative": "LPQ, shape informative",
+        "resnet18: all thirty": "ResNet18, all thirty slots",
+    }
+    rows = []
+    for key, name in label.items():
+        row = frame[frame["set"] == key]
+        if not len(row):
+            continue
+        row = row.iloc[0]
+        rows.append([
+            name,
+            str(int(row["k"])),
+            signed(float(row["pooled"])),
+            f"[{signed(float(row['ci_low']))}, {signed(float(row['ci_high']))}]",
+            f"{float(row['tau']):.4f}",
+            f"{float(row['i_squared']):.0f}",
+            f"[{signed(float(row['pi_low']))}, {signed(float(row['pi_high']))}]",
+        ])
+    if not rows:
+        return ""
+    restricted = moderator["restricted"]
+    flat = moderator["unrestricted_monte_carlo"]
+    within = float(components[components.component.str.startswith("slots within")].tau.iloc[0])
+    between = float(components[components.component.str.startswith("between cohorts")].tau.iloc[0])
+    caption = (
+        "Pooling the thirty slots, with the registered test of the task property beside it "
+        "(Addendum~I). Random effects by REML with a Hartung--Knapp interval, the same estimator "
+        "the six-cohort layer used. The last column is the prediction interval for a new slot. "
+        "Rows two and three are the sensitivity analyses the protocol declared, and the last row "
+        "is the secondary estimand. "
+        f"\\textbf{{H14}} required a within-cohort coefficient of at least $+0.050$ and a "
+        f"restricted permutation $p \\le 0.05$; the coefficient is "
+        f"${moderator['coefficient_within_cohort']:+.4f}$ and the exact $p$ is "
+        f"${restricted['p_exact']:.3f}$ of ${restricted['permutations']}$ enumerated assignments, "
+        f"whose attainable minimum is ${restricted['p_attainable_minimum']:.5f}$, so "
+        f"\\textbf{{{moderator['verdict']}}}: once the cohort is held fixed the task property "
+        "does not account for the slot-level margins. The unrestricted permutation, which mixes "
+        f"the between-cohort differences back in, gives ${flat['coefficient']:+.4f}$ and "
+        f"$p = {flat['p_value']:.3f}$ and is printed only for contrast. "
+        f"\\textbf{{H16}} required at least ${equivalence['h16_threshold']}$ of the "
+        f"${equivalence['n_informative']}$ informative slots to be declared equivalent; "
+        f"${equivalence['equivalent_informative']}$ are, so \\textbf{{{equivalence['verdict']}}}. "
+        f"The variance components measured but not tested: slot-to-slot variation inside a cohort "
+        f"is $\\hat\\tau = {within:.4f}$ against $\\hat\\tau = {between:.4f}$ between cohorts."
+    )
+    return tabular(
+        ["set", "$k$", "pooled", "95\\,\\% CI", "$\\hat\\tau$", "$I^2$\\,\\%",
+         "prediction interval"],
+        rows,
+        "lrrcrrc",
+        caption,
+        "tab:taskpooled",
+        width="wide",
+    )
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     for name, builder in (
@@ -606,6 +762,8 @@ def main() -> None:
         ("within", within_table),
         ("across", across_table),
         ("pooled", pooled_table),
+        ("tasklevel", tasklevel_table),
+        ("taskpooled", taskpooled_table),
         ("controls", controls_table),
         ("diagramo", diagramo_table),
         ("signature", signature_table),
