@@ -1111,3 +1111,209 @@ numbers. Both deviations are reporting decisions taken after the numbers were in
 are recorded here instead of being made silently. The variance components go to the Limitations paragraph that already carries addendum
 G's widths. The significance-without-magnitude pairing goes to the Discussion, flagged as the
 unregistered observation it is.
+
+---
+
+# Addendum I — the task-level layer (fixed 2026-11-28, before M2 was run)
+
+Written before the run. No per-task quantity on the confirmation splits had been computed when
+this was written, and `scripts/m2_task_level.py` did not exist. As in addendum H, what **was**
+already known is listed in full, because this layer re-slices prediction files whose
+participant-level aggregates are already published, and one of the six cohorts has had its tasks
+looked at before.
+
+## What forces this
+
+Addendum H estimated the statement that spans the cohorts and hit a wall that is arithmetic, not
+statistical: with six cohorts and two of them on one side of the declared moderator, the exact
+permutation test has a smallest attainable *p* of **1/15 ≈ 0,067**. That ceiling was declared
+before M1 ran and it held — the observed assignment was the most extreme of the fifteen and the
+*p* was 0,067, the minimum. No amount of signal can do better at six units. The paper therefore
+cannot make its central claim with a test, only with an estimate and an interval.
+
+The claim, however, is about a **task property**, and the task is a unit this study already has.
+Three things change when the unit becomes the task:
+
+1. **The confound separates.** A contrast between cohorts moves the instrument, the population and
+   the task together. Within a cohort the device and the participants are fixed by construction, so
+   a task contrast isolates the property the hypothesis names. Two cohorts contain both kinds of
+   task, which makes a within-cohort test possible.
+2. **The fusion rule disappears.** Each participant contributes at most one recording per task
+   slot, so a per-slot endpoint is a per-participant endpoint restricted to that slot. The majority
+   vote over a participant's tasks — which mixes slots of unequal difficulty, and which addendum G
+   showed carries much of the split noise — is not used at all.
+3. **The units multiply.** Thirty slots over six cohorts, fifteen on each side of the moderator,
+   with the restricted permutation of H14 below reaching 8.008 distinct assignments instead of
+   fifteen.
+
+And one thing this layer adds that no layer of this study has: **the hypothesis that two arms are
+equivalent, stated as a hypothesis rather than read off a null result.** Every "inside the ±0,03
+band" sentence in `RESULTS.md` is an absence of evidence presented as evidence of absence. With a
+margin fixed in advance and two one-sided tests it becomes a claim that can fail.
+
+## What is already known at the time of writing
+
+From addendum F and addendum H, confirmation splits, participant endpoint, **pooled over all of a
+cohort's tasks**: the six Δ_w under LPQ (+0,086 ParkinsonHW clean; +0,109 Zhu; −0,021 DiaGraMo;
++0,010 Drotár–Dobeš; +0,002 PaHaW; +0,008 Character Trajectories), the six under the backbone, the
+pooled estimate (+0,017, I² = 65 %), the moderator coefficient (+0,098, *p* = 0,067), the
+per-cohort floors of addendum D and the split widths of addendum G.
+
+Three disclosures, because they bound what this layer can claim:
+
+1. **DiaGraMo's two task sets have already been compared, and the comparison failed.** Addendum B
+   declared H1/H2 with direction over the `graphomotor` and `writing` slices and both failed: the
+   margin was +0,030 on the graphomotor side and +0,069 on the writing side, the reverse of the
+   prediction. That is ten of the thirty slots on one side and four on the other, already read at
+   the slice level. **H14 below is therefore predicted to fail by the evidence already in hand**,
+   and is declared anyway, because the slice comparison was two aggregates while this is thirty
+   estimates with intervals, and because PaHaW's internal contrast has never been formed.
+2. **PaHaW's tasks are not blind.** The prior paper reports its participant endpoint over T2–T4
+   rather than over all eight slots, so a restriction of that cohort's tasks was chosen in earlier
+   work. PaHaW enters as eight rows and is additionally **removed in a pre-declared sensitivity
+   analysis** (I-sens), and no verdict may rest on the version that keeps it if the two disagree.
+3. **Per-task macro F1 exists on the screening splits.** Every `e1_encodings` run archived
+   `per_task_macro_f1.csv` for all eighteen variants. Those are screening-split numbers for the
+   encoding sweep. This layer uses the **confirmation** splits (master seed 20261219) and the four
+   within-descriptor arms of addendum F, whose per-task breakdown has never been computed or read.
+
+## The estimand, declared
+
+- **Primary: Δ_w(s), per slot, under LPQ.** For slot *s*, the macro F1 of `lpq_selected` minus the
+  macro F1 of `lpq_static`, both evaluated on the recordings of slot *s* only, on the confirmation
+  splits, with the participant as the resampling unit. The arm is the cohort's selected
+  representation: **no per-slot selection is performed**, because selecting inside a slot would
+  widen the family and change the estimand.
+- **Secondary: Δ_w(s) under the frozen ResNet18**, defined identically.
+- **Third, descriptive:** each slot's margin against its cohort's capture floor. The floor is a
+  cohort-level quantity and is **not** re-estimated per slot; it is carried as a cohort attribute,
+  and that is a limitation, not a measurement.
+
+Uncertainty is the study's own: 10.000 label-stratified participant bootstrap resamples
+(seed 20261120), participant-wise swap randomisation (seed 20261121), all repeats of a participant
+moving together. The standard error of a slot is the standard deviation of those replicates.
+
+## The thirty rows are fixed here
+
+| cohort | slots | figure imposed | shape informative |
+|---|---|---|---|
+| PaHaW | 8 | T1, the spiral | T2–T8, letters, words, sentence |
+| ParkinsonHW, clean sub-cohort | 2 | both spirals | — |
+| Zhu | 2 | spiral, wave | — |
+| DiaGraMo | 14 | slots 4–13 | slots 1, 2, 3, 14 |
+| Drotár–Dobeš | 1 | — | the one unsegmented recording |
+| Character Trajectories | 3 | — | the three declared pairs |
+
+Fifteen on each side. The assignment follows the rule each cohort's protocol already states and is
+fixed here, before any per-slot number exists. The ParkinsonHW row is the clean sub-cohort, as in
+addendum H. SVC2004 has no participant endpoint and is excluded by construction. The DiaGraMo
+three-way split, the ParkinsonHW full release and the Character Trajectories 20-class addendum are
+**not** admitted as extra rows.
+
+A slot with fewer than twenty participants in its confirmation predictions is reported and excluded
+from every pooled quantity. On the counts in `runs/` the smallest slot has 47, so the rule is not
+expected to fire; it is declared so that it cannot be invented later.
+
+## The equivalence margin, and the three outcomes
+
+**δ = 0,03 macro F1.** Not chosen here: it is the band this project has used since the PaHaW work
+to mean "within split noise", and addendum G measured the split-to-split half-widths that justify
+it (0,0021 to 0,0556 per cohort, tracking the smaller class). It is declared as a single value for
+all thirty slots, because a per-slot margin derived from that slot's own noise would make the
+threshold depend on the data.
+
+Two one-sided tests at α = 0,05, which is the 90 % interval of Δ_w(s):
+
+- **superior** — the lower bound of the 90 % interval exceeds +δ;
+- **equivalent** — the whole 90 % interval lies inside (−δ, +δ);
+- **inferior** — the upper bound is below −δ;
+- **inconclusive** — none of the above.
+
+"Inconclusive" is a power statement and is reported as one, never as equivalence. The minimum
+detectable effect at 80 % power is printed for every slot beside its verdict.
+
+## H14, the moderator, registered with its direction
+
+> **H14.** Within a cohort, Δ_w(s) is larger on figure-imposed slots than on shape-informative
+> slots. Supported if **both**: the coefficient of the binary property in the two-level model is
+> **≥ +0,05**, and the **restricted within-cohort permutation** *p* is **≤ 0,05**.
+
+The permutation holds each cohort's number of imposed slots fixed and permutes the labelling only
+inside cohorts, so the statistic cannot be driven by differences between cohorts. Only PaHaW
+(1 of 8) and DiaGraMo (10 of 14) vary under it, giving C(8,1) × C(14,10) = 8 × 1.001 = **8.008**
+distinct assignments, enumerated exactly. The smallest attainable *p* is 1/8.008 ≈ 0,00012.
+
+The unrestricted permutation over all thirty slots is computed and reported **beside** it, never
+substituted: it ignores the clustering and answers a different question.
+
+## H15, the alternative, with equal standing
+
+> **H15.** The coefficient is below +0,05, or the restricted permutation *p* exceeds 0,05. The task
+> property does not explain slot-level margins once the cohort is held fixed.
+
+Given disclosure 1 above, **H15 is the outcome this addendum expects.** If it holds, the paper's
+ordering is a between-cohort ordering and must be stated as one: the encoding's advantage tracks
+something that differs between these corpora — instrument, population, task, or all three — and the
+task property alone does not carry it. That is a demotion of the paper's central claim and it is
+accepted here, before the numbers, as the price of asking.
+
+## H16, equivalence, registered with its direction
+
+> **H16.** At least **8 of the 15** shape-informative slots are declared *equivalent* at δ = 0,03.
+
+This is the hypothesis that the encoding is not merely unhelpful where the shape carries the label,
+but *demonstrably as good as* the bare trace there — a positive claim, which no null result in this
+study has ever supported.
+
+## H17, the alternative, with equal standing
+
+> **H17.** Fewer than 8 are equivalent. The corpora do not have the precision to support an
+> equivalence claim at this margin, and the study's "inside the band" sentences were power
+> statements all along.
+
+## I-sens — the sensitivity analyses, pre-declared
+
+Three, each reported beside the primary and never in place of it:
+
+1. **Without PaHaW** (22 slots), because its tasks are not blind (disclosure 2).
+2. **Without the slots of any cohort whose capture floor exceeds its best real arm** — on the
+   values in `runs/` that is Drotár–Dobeš, floor 0,929, so 29 slots. Declared by the rule, not by
+   the cohort's name.
+3. **Under the backbone** instead of LPQ, the secondary estimand, with its own pooling.
+
+If a verdict on H14 or H16 changes sign between the primary and any sensitivity analysis, the
+verdict is reported as **not established**, in those words.
+
+## What is measured but not tested
+
+Declared so that none of it can be promoted to a test after the fact: the two variance components
+of Δ_w(s) (between cohorts, and between slots within a cohort); I² at slot level; the Holm family
+of the thirty superiority tests; each slot's minimum detectable effect; the prediction interval of
+the slot-level pooled estimate; and the per-slot margin over the cohort floor.
+
+## Stop rule, written before the results
+
+`scripts/m2_task_level.py` renders nothing, fits nothing, re-splits nothing and re-picks no arm.
+It reads `runs/<cohort>/f1_within_descriptor/task_predictions.csv.gz` — the clean sub-cohort
+directory for ParkinsonHW — and nothing else that is not already in `runs/`. The regression control
+is that **the participant-level Δ_w re-derived from these same files must reproduce the value
+addendum F archived** for every cohort, to four decimal places; a divergence is a bug in the
+re-analysis and is printed as one.
+
+Not permitted after seeing any number here: adding or removing a slot, re-assigning the moderator,
+changing δ, switching the primary descriptor, introducing a per-slot selection, or replacing the
+restricted permutation with the unrestricted one.
+
+## Declared limitations, before the numbers
+
+- Thirty slots are not thirty independent units. Fourteen come from one cohort and eight from
+  another, so the two-level model is doing most of the work and its between-slot component is
+  estimated mainly inside DiaGraMo.
+- Drotár–Dobeš contributes one slot because its recordings carry no task boundaries, so the second
+  dysgraphia cohort cannot inform the within-cohort contrast at all.
+- The floor is a cohort attribute here. A per-slot floor is possible and is not computed; it is
+  named in future work rather than attempted inside this layer.
+- Character Trajectories has one writer, so its three slots carry no participant-level claim. They
+  enter as recording-level slots and the asymmetry is reported.
+- The moderator's direction is informed by this study's own corpus-level results, as addendum H
+  already disclosed. What is blind here is the within-cohort version of it.
