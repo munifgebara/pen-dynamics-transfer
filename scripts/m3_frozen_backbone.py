@@ -13,6 +13,7 @@ Three stages, so the expensive one is never repeated by accident::
 
     .venv/Scripts/python scripts/m3_frozen_backbone.py extract  [cohort ...]
     .venv/Scripts/python scripts/m3_frozen_backbone.py evaluate [cohort ...]
+    .venv/Scripts/python scripts/m3_frozen_backbone.py sens     [cohort ...]
     .venv/Scripts/python scripts/m3_frozen_backbone.py report
 
 ``extract`` embeds the images that are already on disk, writes one ``.npz`` per variant and skips
@@ -57,6 +58,13 @@ from pdhms_restart.transfer_features import configure_determinism, prepared_imag
 STEP = "j1_backbone"
 CLEAN_STEP = "j1_backbone_clean"
 ARMS = ("dinov2_static", "dinov2_selected", "dinov2_open", "lpq_open")
+
+#: J-sens 2: mean-pooled patch tokens instead of the CLS token, "reported beside the primary and
+#: never substituted for it". It goes into its own step for exactly that reason --- a sensitivity
+#: that can overwrite the primary is not a sensitivity.
+SENS_STEP = "j1_sens"
+SENS_CLEAN_STEP = "j1_sens_clean"
+SENS_ARMS = ("dinov2_mean_static", "dinov2_mean_selected")
 MANIFEST = RUNS / "addendum_j_manifest.json"
 BATCH = 256
 
@@ -130,7 +138,7 @@ def extract(cohorts: list[Cohort], force: bool = False) -> dict:
             "batch_size": BATCH, "cohorts": done}
 
 
-def clean_sub_cohort() -> tuple[Path, pd.DataFrame]:
+def clean_sub_cohort(arms: tuple[str, ...] = ARMS, step: str = CLEAN_STEP) -> tuple[Path, pd.DataFrame]:
     """ParkinsonHW restricted to new_dataset PD plus the controls, as addendum C2 declared."""
 
     cohort = COHORTS["parkinsonhw"]
@@ -139,9 +147,9 @@ def clean_sub_cohort() -> tuple[Path, pd.DataFrame]:
         (metadata.source_dir.to_numpy() == SOURCE_POSITIVE)
         | (metadata.label.to_numpy() == cohort.negative_label)
     )
-    out = cohort.out_dir(CLEAN_STEP)
+    out = cohort.out_dir(step)
     summary = evaluate(
-        metadata, rows, "label", cohort.positive_label, list(ARMS), out,
+        metadata, rows, "label", cohort.positive_label, list(arms), out,
         "J1 new_dataset PD + controls, confirmation splits, DINOv2 arms",
         design=CONFIRMATION,
     )
@@ -240,6 +248,21 @@ def main() -> None:
         previous.setdefault("evaluations", []).append(
             {"cohorts": [cohort.name for cohort in cohorts], "arms": list(ARMS),
              "splits": "confirmation", "step": STEP,
+             "seconds": round(time.perf_counter() - started, 1)}
+        )
+        save_json(previous, MANIFEST)
+        return
+
+    if stage == "sens":
+        started = time.perf_counter()
+        for cohort in cohorts:
+            competitive_run(cohort, "confirmation", SENS_STEP, SENS_ARMS)
+            if cohort.name == "parkinsonhw":
+                clean_sub_cohort(SENS_ARMS, SENS_CLEAN_STEP)
+        previous = load_json(MANIFEST) if MANIFEST.exists() else {}
+        previous.setdefault("sensitivity", []).append(
+            {"cohorts": [cohort.name for cohort in cohorts], "arms": list(SENS_ARMS),
+             "splits": "confirmation", "step": SENS_STEP,
              "seconds": round(time.perf_counter() - started, 1)}
         )
         save_json(previous, MANIFEST)
