@@ -52,10 +52,12 @@ from common import (  # noqa: E402
     BOOTSTRAP, CONFIRMATION, ENCODING_SIGNALS, RANDOMIZATION_SEED, RUNS, SELECTION_SEED,
     VALIDATION, Cohort, load_json, load_metadata, resolve_cohorts, save_json,
 )
+from a1_parkinsonhw_source import SOURCE_POSITIVE, annotated_metadata  # noqa: E402
 from stats import (  # noqa: E402
     bootstrap_ci, descriptive, majority_fusion, prepare, stratified_weights,
 )
 
+from pdhms_restart.evaluation import build_splits  # noqa: E402
 from pdhms_restart.lpq import preprocess  # noqa: E402
 from pdhms_restart.transfer_features import (  # noqa: E402
     IMAGENET_MEAN, IMAGENET_STD, IMAGE_SIZE, configure_determinism,
@@ -82,23 +84,48 @@ RECIPE = {
 }
 
 
-def screening_splits(cohort: Cohort) -> dict:
-    """The screening partition, and the only partition this module can obtain.
+def guard(splits: dict) -> dict:
+    """Refuse any partition that is not the screening one.
 
     Addendum K: the confirmation splits of master seed 20261219 are not read by any script of this
     layer. The check is here rather than in a comment because a comment cannot fail.
     """
 
-    splits = load_json(cohort.out_dir("splits") / "screening.json")
     seed = int(splits["master_seed"])
     if seed == int(CONFIRMATION["master_seed"]):
         raise SystemExit(
-            "refusing to run: this file carries the CONFIRMATION master seed. Addendum K runs on "
-            "the screening splits only."
+            "refusing to run: this partition carries the CONFIRMATION master seed. Addendum K "
+            "runs on the screening splits only."
         )
     if seed != int(VALIDATION["master_seed"]):
         raise SystemExit(f"refusing to run: unexpected master seed {seed}.")
     return splits
+
+
+def cohort_frame(cohort: Cohort) -> tuple[pd.DataFrame, dict]:
+    """The recordings this addendum evaluates, and their screening partition.
+
+    ParkinsonHW is its clean sub-cohort everywhere in this study --- `new_dataset` PD plus the
+    controls, as addendum C2 declared --- so here too. That sub-cohort has no stored split file,
+    so its partition is built by the same constructor the other layers use, with the screening
+    master seed rather than the confirmation one.
+    """
+
+    if cohort.name == "parkinsonhw":
+        metadata = annotated_metadata()
+        keep = (metadata.source_dir.to_numpy() == SOURCE_POSITIVE) | (
+            metadata.label.to_numpy() == cohort.negative_label
+        )
+        frame = metadata[keep].reset_index(drop=True)
+        splits = build_splits(
+            frame,
+            repeats=VALIDATION["repeats"],
+            outer_folds=VALIDATION["outer_folds"],
+            inner_folds=VALIDATION["inner_folds"],
+            master_seed=VALIDATION["master_seed"],
+        )
+        return frame, guard(splits)
+    return load_metadata(cohort), guard(load_json(cohort.out_dir("splits") / "screening.json"))
 
 
 def signal_encodings(cohort: Cohort) -> list[str]:
@@ -280,8 +307,7 @@ def predict(
 
 def run(cohort: Cohort, arm: str, device: str) -> dict:
     started = time.perf_counter()
-    splits = screening_splits(cohort)
-    metadata = load_metadata(cohort)
+    metadata, splits = cohort_frame(cohort)
     truth = (metadata.label.to_numpy() == cohort.positive_label).astype(np.int8)
     images = planes(cohort, metadata, arm)
     channels = images.shape[1]
@@ -358,12 +384,16 @@ def report() -> None:
     rows = []
     for name in ("parkinsonhw", "zhu", "diagramo", "drotar", "pahaw", "chartraj"):
         cohort = COHORTS[name]
-        entry = {"cohort": name}
+        entry = {"cohort": "parkinsonhw_clean" if name == "parkinsonhw" else name}
         for arm in ARMS:
             path = cohort.step_dir(STEP[arm]) / "summary.csv"
             if path.exists():
                 entry[arm] = round(float(pd.read_csv(path).participant_macro_f1.iloc[0]), 4)
-        frozen = cohort.step_dir("e3_competitive") / "summary.csv"
+        # The screening-split frozen run on the same recordings: for ParkinsonHW that is the
+        # clean sub-cohort of addendum B1, not the full cohort of e3_competitive.
+        frozen = cohort.step_dir(
+            "b1_new_plus_controls" if name == "parkinsonhw" else "e3_competitive"
+        ) / "summary.csv"
         if frozen.exists():
             scores = dict(
                 pd.read_csv(frozen)[["arm", "participant_macro_f1"]].itertuples(
