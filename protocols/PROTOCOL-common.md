@@ -1410,3 +1410,169 @@ emitted by `scripts/x3_paper_tables.py` like every other table. Section 3.8 of t
 ("The task as the unit") reports the numbers without inference; section 4 states the plan and
 applies it, including the ledger of the nine directional hypotheses this study has registered —
 three held, six did not.
+
+---
+
+# Addendum J — the modern frozen backbone (fixed 2026-11-30, before anything was run)
+
+Written before the run, and **registered without running**: no embedding of any image under any
+backbone other than the ResNet18 of addendum F has been computed, and `scripts/m3_frozen_backbone.py`
+does not exist. As in addenda H and I, everything already known is listed in full, because this
+layer re-descriptors images that are already on disk and the comparison descriptor is already run
+and published.
+
+## What forces this
+
+A reviewer of this paper will ask one question in one line: *your conclusion is that the corpora
+lack the precision to resolve the effect — how do you know the limit is not your descriptor?*
+Today the honest answer is "our second descriptor is a frozen ResNet18 trained on ImageNet in
+2015", and that is a weak answer in 2026. The question deserves a registered arm rather than a
+paragraph of reassurance.
+
+It deserves one for a second reason, which is the mechanism rather than the rhetoric. $\Delta_w$ is
+*selected minus static under the same descriptor*, so when the inner selection stops choosing a
+minimap the margin is zero by construction rather than by measurement. Under the frozen backbone
+the pooled margin over the thirty slots is $+0{,}00000006$ with a 95 % interval of
+$[-0{,}0001, +0{,}0001]$ — an interval that tight is not a strong null, it is a sign that the two
+arms are often the same arm. Whether a stronger representation makes the encoding redundant, and
+how often, is measurable, and nothing in this study has measured it.
+
+## What this addendum does not do
+
+It adds no participant, draws no new partition and cannot resolve the margin of $0{,}03$ at slot
+level. The power statement of addendum I stands untouched: twenty-six of thirty slots cannot
+resolve the declared margin, and a median of 480 participants per task would be needed. **This
+layer answers whether the representation is the binding constraint, and nothing else.** No claim
+about transfer, equivalence or the acquisition floor changes because of it.
+
+## What is already known at the time of writing
+
+Confirmation splits, master seed 20261219, participant endpoint, pooled over a cohort's tasks
+(addenda F and H):
+
+| cohort | LPQ static | LPQ $\Delta_w$ | backbone static | backbone $\Delta_w$ | floor margin of the best real arm |
+|---|---|---|---|---|---|
+| ParkinsonHW, clean | 0,757 | +0,086 | 0,911 | +0,014 | +0,259 |
+| Zhu et al. | 0,627 | +0,109 | 0,893 | −0,014 | +0,406 |
+| DiaGraMo | 0,658 | −0,021 | 0,720 | −0,011 | +0,263 |
+| Drotár–Dobeš | 0,767 | +0,010 | 0,825 | −0,063 | **−0,146** |
+| PaHaW | 0,634 | +0,002 | 0,619 | +0,011 | +0,008 |
+| Character Trajectories | 0,982 | +0,008 | 0,995 | +0,001 | +0,497 |
+
+Pooled over the six (addendum H): LPQ $+0{,}017$ $[-0{,}029, +0{,}063]$, $I^2 = 65$ %; backbone
+$-0{,}008$ $[-0{,}033, +0{,}016]$. Over the four above their floor: LPQ $+0{,}035$, backbone
+$+0{,}001$. Pooled over the thirty slots (addendum I): LPQ $+0{,}000$ $[-0{,}008, +0{,}009]$,
+$\hat\tau = 0{,}0118$, $I^2 = 53$ %; backbone $+0{,}00000006$ $[-0{,}0001, +0{,}0001]$.
+
+So the backbone static score already exceeds the LPQ static score in **five of the six** cohorts,
+PaHaW being the exception, and the backbone margin is at or below zero in four of six. The
+directions declared below are read off this, and that is stated plainly in the disclosure.
+
+## The arm, fixed here so it cannot be shopped afterwards
+
+Exactly one backbone, named now, with no search of any kind permitted afterwards:
+
+| decision | value, fixed |
+|---|---|
+| model | DINOv2 ViT-B/14, `facebook/dinov2-base`, the published weights, no fine-tuning |
+| representation | the final-layer CLS token, 768 dimensions |
+| no layer search | intermediate layers will not be tried, nor concatenations of layers |
+| no resolution search | images resized to 224×224, bicubic, from the renderer's existing square canvas |
+| normalisation | the mean and standard deviation the model card specifies |
+| head | the same logistic head, the same $C$ grid and the same nested CV as the ResNet18 arm |
+| images | **the images already on disk.** Nothing is re-rendered, no renderer parameter changes |
+| splits | the existing confirmation splits. No new partition is drawn, so this is not a second look |
+| cohorts | the same six, the same thirty slots, ParkinsonHW on its clean sub-cohort |
+
+If the weights cannot be obtained, this addendum is **withdrawn in writing** rather than satisfied
+with a different model.
+
+## H18, the mechanism, registered with its direction
+
+**The inner selection chooses a minimap less often under the stronger representation.** Measured as
+the proportion of outer training folds in which the selected encoding is any minimap rather than
+the bare trace, per cohort, under DINOv2 against the same proportion under LPQ.
+
+*Declared direction: down.* H18 holds if the proportion falls in **at least five of the six**
+cohorts. It fails at four or fewer, and a rise in four or more is evidence against the reading that
+a strong representation makes the colour channel redundant.
+
+## H19, the descriptor is not the limit, registered with its direction
+
+**A modern representation raises the bare trace, not the margin.** The DINOv2 static score against
+the LPQ static score, participant endpoint, per cohort.
+
+*Declared direction: up.* H19 holds if the DINOv2 static score exceeds the LPQ static score in **at
+least five of the six** cohorts, matching what the 2015 backbone already achieves. It fails at four
+or fewer, which would mean the frozen ResNet18 was not a weak descriptor after all and the
+reviewer's question has a different answer from the one we expect.
+
+## H20, the floor guard, registered with its direction
+
+**A stronger descriptor does not lift the corpora off their acquisition floor.** The margin of the
+best real arm over the two-number floor of addendum D, recomputed with DINOv2 among the real arms.
+
+*Declared direction: unchanged.* H20 holds if Drotár–Dobeš's best real arm remains **below** its
+floor and PaHaW's margin over its floor remains inside $\pm 0{,}03$. It fails if either cohort
+clears its floor by more than $0{,}03$ — which would be good news and would have to be reported as
+a failure of this hypothesis, because it is registered in the direction we expect, not in the
+direction we would prefer.
+
+## H21, equivalence of the pooled margin to zero, registered as expected
+
+Pooled $\Delta_w$ over the thirty slots under DINOv2, 90 % interval, against the standing margin
+$\delta = 0{,}03$ and the four outcomes of addendum I.
+
+*Declared direction: equivalent to zero.* **This one is close to guaranteed and is registered for
+completeness, not as evidence.** The ResNet18 arm already returns $+0{,}00000006$ with an interval
+four orders of magnitude inside the margin, for the structural reason given above: when the
+selector picks the static arm, the two arms coincide. H21 is reported, and no argument in the paper
+will rest on it. Superiority here would refute it and would be a genuine surprise.
+
+## J-sens — the sensitivity analyses, pre-declared
+
+1. **Without PaHaW**, whose tasks are not blind to us, as in every layer of this study.
+2. **Mean-pooled patch tokens** instead of the CLS token, reported beside the primary and **never
+   substituted for it**. This is the one pooling variant allowed, declared now precisely so that it
+   cannot be discovered later.
+3. **Restricted to the fifteen figure-imposed slots**, where the encoding is supposed to work.
+
+## What is measured but not tested
+
+The per-slot DINOv2 scores and intervals, the embedding runtime, the selection proportions per
+cohort beyond the five-of-six count, and the rank correlation between the LPQ and DINOv2 slot
+margins. These go in the tables and are read as description. No hypothesis rests on them and no
+threshold is declared for them.
+
+## Stop rule, written before the results
+
+One backbone, one embedding pass, one run. No second model, no layer sweep, no resolution sweep, no
+fine-tuning, no re-rendering, no new partition. If H18, H19 or H20 fail, they are reported as
+failures in the hypothesis ledger beside the six that already failed. The paper gains one table and
+one paragraph in the statistical section, and no claim beyond what is declared here. If a result
+here contradicts a published number of addenda F, H or I, the regression is a defect of this layer
+and the earlier number stands until the defect is found.
+
+## Declared limitations, before the numbers
+
+The comparison is between **descriptors**, not between representations in general: a frozen
+embedding with a linear head is not what a well-resourced group would do with 2026 methods, and we
+say so rather than implying that nothing better exists. Fine-tuning any model of this scale on
+cohorts of 51 to 853 units is not a measurement at this sample size, which is why it is excluded by
+the stop rule rather than merely skipped. H18's proportion is read off a selection that happens
+inside outer training folds, so it is a property of the pipeline as declared and not of the
+encoding in the abstract. And the direction of every hypothesis here comes from our own published
+ResNet18 arm, so none of them is a blind prediction; they are registered so that the expected
+outcome cannot be rewritten after the fact, which is a weaker claim than discovery and is stated as
+such.
+
+## Disclosure, before the run
+
+Three things were known when this was written and are declared rather than left for a reader to
+find: the backbone static score already beats LPQ in five of six cohorts, so **H19 is the expected
+outcome**; the pooled backbone margin over the thirty slots is already zero to four decimal places,
+so **H21 is close to structural**; and Drotár–Dobeš is already below its floor and PaHaW already at
+it, so **H20 is the expected outcome** as well. The only hypothesis here whose outcome we cannot
+largely anticipate is **H18**, the selection proportion, which has never been computed under any
+descriptor. A reader is entitled to weigh the four accordingly, and the paper will say so in the
+same words.
