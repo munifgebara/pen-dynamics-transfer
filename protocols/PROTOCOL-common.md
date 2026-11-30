@@ -1953,3 +1953,26 @@ That is deliberate — the question is whether impaired handwriting has any corp
 signature at all — but it means a negative L1 does **not** separate "no transferable signature"
 from "three incompatible endpoints pooled into one". Both readings stay open, and the arm is
 reported with both.
+
+## L-note 1 — what the clean plane does off the ink, declared before L3 ran (2026-11-30)
+
+L3 was declared above as "the signal without the ink-density multiplication, with density carried
+by plane 0 alone". Writing the assembly showed that this sentence does not fully determine the
+plane, and the undetermined part is not small.
+
+The single-signal renderer paints the signal into the red channel **of ink pixels only** and leaves
+blank paper white, so red is 255 off the trace. K2's plane *i* is `ink * red_i`, which happens to
+zero the background as a side effect of the multiplication. Remove the multiplication as written
+and the background becomes 255 — **maximum signal everywhere there is no ink**, which is a worse
+defect than the density conflation L3 exists to remove.
+
+L3's plane *i* is therefore the signal **masked to the ink support**: `red_i` where ink is non-zero,
+and zero elsewhere. Density is carried by plane 0 alone, which is what K-note 2 asked for, and
+blank paper carries no signal, which K-note 2 did not say but plainly meant.
+
+This is a decision, not a mechanical consequence, so it is written here before L3 runs rather than
+explained afterwards. It is checked rather than asserted in prose:
+`tests/test_addendum_l_pool.py::test_the_clean_plane_is_the_signal_itself_masked_to_the_ink`
+reads a real Zhu render and requires plane 0 to be identical to K2's, the signal planes to be zero
+off the support, and on the support to be at or above K2's `ink * signal` and strictly above it
+somewhere — the last clause because two arms that produce the same array are one arm.
