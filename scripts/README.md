@@ -33,6 +33,7 @@ from the DiaGraMo study.
 | `x9_within_descriptor.py` | addendum F: the bare trace under each descriptor, every cohort, confirmation splits | `f1_within_descriptor*/` |
 | `m1_across_cohorts.py` | addendum H: the six margins as one dataset of six estimates | `across_cohorts/` |
 | `m2_task_level.py` | addendum I: the thirty task slots, equivalence against a fixed margin, the task property within cohorts | `task_level/` |
+| `x10_editor_package.py` | not a pipeline step: the title, abstract and letter the guest editor needs, checked against the paper | `docs/outbox/`, outside git |
 | `x6_paper_figure.py` | composes the paper's example figure from already-rendered images | `figures/` in the paper repo |
 
 A full run from a clean checkout:
