@@ -527,6 +527,10 @@ def night(targets: tuple[str, ...] = TARGETS) -> None:
         elif (PRETRAIN_DIR / f"{target}.pt").exists():
             attempt(f"zeroshot {target}", lambda t=target: zeroshot(t, device))
 
+    # The pooled source arrays are about 700 MB and nothing after this point reads them, while
+    # DiaGraMo's five-plane stack for L3 is nearly a gigabyte of its own.
+    _CACHE.clear()
+
     for target in targets:
         if (COHORTS[target].step_dir(STEP_FINETUNE) / "summary.csv").exists():
             print(f"{target} l2_pretrained: already written, skipping", flush=True)
