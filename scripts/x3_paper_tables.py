@@ -754,9 +754,141 @@ def taskpooled_table() -> str:
     )
 
 
+#: The screening ledger: one row per candidate corpus, with the reason the contract rejects it.
+#: This is the one table whose source is not a run -- there is no run to make, because the input is
+#: a reading of other people's deposits. It is a committed file rather than prose so the funnel the
+#: paper publishes cannot drift from the list it was counted on.
+SCREENING = ROOT / "protocols" / "screening.csv"
+
+#: The rejection reasons, in the order the table prints them, with the wording the paper uses. A
+#: category in the ledger that is not declared here stops the generator: a typo must not be able to
+#: make a corpus disappear from the funnel.
+REASON = {
+    "attributes": "extracted attributes published instead of trajectories",
+    "static": "static images of the product, with no time axis",
+    "supporting": "supporting material that is not the signal",
+    "request": "access conditional on an author request or on ethics approval",
+    "nofile": "no public file of the raw series could be located",
+}
+
+#: Printed battery per cohort in the slot inventory. The slot counts are not here: they are counted
+#: from the run, so this dictionary cannot be the thing that is wrong.
+BATTERY = {
+    "pahaw": "spiral, letters, words, sentence",
+    "parkinsonhw_clean": "static and dynamic spiral",
+    "zhu": "spiral, wave",
+    "diagramo": "10 graphomotor, 4 writing/drawing",
+    "drotar": "one unsegmented recording",
+    "chartraj": "three character pairs",
+}
+
+
+def screening_table() -> str:
+    """The funnel: what was screened, what the contract rejects and why, and what entered."""
+
+    if not SCREENING.exists():
+        return ""
+    ledger = pd.read_csv(SCREENING, keep_default_na=False)
+
+    unknown = sorted(set(ledger[ledger.verdict == "rejected"].category) - set(REASON))
+    if unknown:
+        raise SystemExit(f"{SCREENING.name}: undeclared rejection category {unknown}")
+
+    obtained = ledger[ledger.verdict == "obtained"]
+    rejected = ledger[ledger.verdict == "rejected"]
+    aside = ledger[ledger.verdict == "out of scope"]
+    of_format = obtained[obtained.contract == "yes"]
+    with_endpoint = of_format[of_format.endpoint == "yes"]
+
+    slots = 0
+    per_slot = TASKS / "per_slot.csv"
+    if per_slot.exists():
+        slots = len(pd.read_csv(per_slot))
+
+    rows = [["corpora screened against \\cref{def:contract}", str(len(obtained) + len(rejected))]]
+    for key, wording in REASON.items():
+        count = int((rejected.category == key).sum())
+        if count:
+            rows.append(["\\quad " + wording, str(count)])
+    rows.append(["\\textbf{rejected by the contract}", "\\textbf{" + str(len(rejected)) + "}"])
+    rows.append(["\\textbf{obtained}", "\\textbf{" + str(len(obtained)) + "}"])
+    rows.append(["\\quad of those, satisfying \\cref{def:contract}", str(len(of_format))])
+    rows.append(["\\quad\\quad of those, with a participant-level endpoint",
+                 str(len(with_endpoint))])
+    if slots:
+        rows.append(["\\textbf{task slots entering the analysis}", "\\textbf{" + str(slots) + "}"])
+
+    caption = (
+        "The screening funnel. Each line is counted from the committed ledger of candidates, one "
+        "row per corpus with the reason recorded against it, so the funnel cannot drift from the "
+        "list it was counted on. The reasons are a finding rather than a complaint: "
+        f"{int((rejected.category == 'request').sum())} of the {len(rejected)} rejections are an "
+        "author request or an ethics approval and "
+        f"{int((rejected.category == 'nofile').sum())} are a paper that describes per-sample "
+        "acquisition beside a deposit that does not contain it, which together put the limit on "
+        "studies of this kind in deposit practice rather than in technique. The one obtained "
+        "corpus the contract rejects is named in \\cref{sec:newhandpd} rather than dropped, and "
+        "the one of the format without a participant endpoint is the signature corpus of "
+        f"\\cref{{sec:svc}}. A further {len(aside)} corpora were checked and set aside as outside "
+        "the study rather than as failing the contract: "
+        + ", ".join(sorted(aside.corpus)) + ", for the reasons given in \\cref{sec:screening}."
+    )
+    return ("%% Source: protocols/screening.csv in the research repository, not a run.\n"
+            + tabular(["stage", "corpora"], rows, "lr", caption, "tab:funnel", width="tight"))
+
+
+def tasks_table() -> str:
+    """The slot inventory, counted from the run rather than written out."""
+
+    path = TASKS / "per_slot.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path)
+
+    rows = []
+    for key in SLOT_ORDER:
+        block = frame[frame.cohort == key]
+        imposed = int(block.imposed.sum())
+        rows.append([
+            SLOT_COHORT[key],
+            BATTERY[key],
+            str(len(block)),
+            str(imposed),
+            str(len(block) - imposed),
+        ])
+    total_imposed = int(frame.imposed.sum())
+    rows.append([
+        "total", "",
+        "\\textbf{" + str(len(frame)) + "}",
+        "\\textbf{" + str(total_imposed) + "}",
+        "\\textbf{" + str(len(frame) - total_imposed) + "}",
+    ])
+
+    caption = (
+        f"The {len(frame)} task-level units, counted from the slots the run actually estimated. "
+        "\\emph{Imposed} counts slots in which every participant produces the same prescribed "
+        "shape; \\emph{informative} counts slots in which the produced shape varies with the "
+        "content. The assignment rule is fixed in \\cref{sec:tasks} and was applied before any "
+        "task-level metric. ParkinsonHW is listed on the sub-cohort its acquisition artefact "
+        "leaves usable (\\cref{sec:floor}); its third acquisition block is excluded for the "
+        "reason given in \\cref{sec:parkinsonhw}. Drot\\'ar--Dobe\\v{s} contributes a single slot "
+        "because its released recordings carry no task boundaries (\\cref{sec:drotar}). "
+        "$^{\\dagger}$the clean sub-cohort, as everywhere in this paper."
+    )
+    return tabular(
+        ["corpus", "battery", "slots", "imposed", "informative"],
+        rows,
+        "llrrr",
+        caption,
+        "tab:tasks",
+        width="tight",
+    )
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     for name, builder in (
+        ("funnel", screening_table),
+        ("tasks", tasks_table),
         ("cohorts", cohorts_table),
         ("headline", headline_table),
         ("within", within_table),
