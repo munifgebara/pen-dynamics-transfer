@@ -421,10 +421,43 @@ def report() -> None:
     save_json({"per_cohort": rows}, RUNS / "addendum_k_report.json")
 
 
+#: Smallest first, so a night that is cut short still leaves finished cohorts rather than one
+#: half-done. DiaGraMo is last because it is as large as the other five together.
+ORDER = ("zhu", "drotar", "parkinsonhw", "chartraj", "pahaw", "diagramo")
+
+
+def night() -> None:
+    """Every cohort, both arms, skipping what is already written. Safe to run again."""
+
+    from common import COHORTS
+
+    configure_determinism()
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    previous = load_json(MANIFEST) if MANIFEST.exists() else {}
+    for arm in ARMS:
+        for name in ORDER:
+            cohort = COHORTS[name]
+            if (cohort.step_dir(STEP[arm]) / "summary.csv").exists():
+                print(f"{name} {arm}: already written, skipping", flush=True)
+                continue
+            try:
+                previous.setdefault("runs", []).append(run(cohort, arm, device))
+            except Exception as failure:  # one cohort must not take the night down
+                print(f"{name} {arm}: FAILED, {type(failure).__name__}: {failure}", flush=True)
+                previous.setdefault("failures", []).append(
+                    {"cohort": name, "arm": arm, "error": f"{type(failure).__name__}: {failure}"}
+                )
+            save_json(previous, MANIFEST)
+    report()
+
+
 def main() -> None:
     arm = sys.argv[1] if len(sys.argv) > 1 else ""
     if arm == "report":
         report()
+        return
+    if arm == "night":
+        night()
         return
     if arm not in ARMS:
         raise SystemExit(__doc__)
