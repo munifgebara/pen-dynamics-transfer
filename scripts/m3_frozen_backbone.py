@@ -196,10 +196,17 @@ def report() -> None:
     h18 = int((table.open_dinov2 < table.open_lpq).sum())
     h19 = int((table.dinov2_static > table.lpq_static).sum())
     print()
-    print(f"H18 selection turns away from minimaps, declared down, holds at 5 of 6: "
-          f"{h18} of {len(table)} -> {'holds' if h18 >= 5 else 'FAILS'}")
-    print(f"H19 DINOv2 raises the bare trace, declared up, holds at 5 of 6: "
-          f"{h19} of {len(table)} -> {'holds' if h19 >= 5 else 'FAILS'}")
+    for label, count in (
+        ("H18 selection turns away from minimaps, declared down", h18),
+        ("H19 DINOv2 raises the bare trace, declared up", h19),
+    ):
+        # A partial run has no verdict. Printing FAILS before all six cohorts are in would be a
+        # verdict read off missing data, which is the one thing this project must not do.
+        if len(table) < len(PRIOR):
+            verdict = f"incomplete, {len(PRIOR) - len(table)} cohort(s) still to run"
+        else:
+            verdict = "holds" if count >= 5 else "FAILS"
+        print(f"{label}, holds at 5 of 6: {count} of {len(table)} -> {verdict}")
     save_json(
         {"per_cohort": rows, "h18_cohorts_down": h18, "h19_cohorts_up": h19,
          "cohorts_reported": len(table)},
