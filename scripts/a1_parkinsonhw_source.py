@@ -96,6 +96,15 @@ def arm_inputs(arm: str, rows: np.ndarray) -> tuple[dict[str, np.ndarray], list]
     if arm in ("dinov2_static", "dinov2_mean_static"):
         suffix = "dinov2_mean" if arm.endswith("mean_static") else "dinov2"
         return {"static": load_features(COHORT, f"V0_static_{suffix}")[rows]}, logistic_models()
+    if arm in ("lpq_open", "dinov2_open"):
+        # Correction J-2, on the clean sub-cohort: static enters as one more candidate.
+        descriptor = "lpq_rgb" if arm == "lpq_open" else "dinov2"
+        models = svm_models if arm == "lpq_open" else logistic_models()
+        candidates = {"static": load_features(COHORT, f"V0_static_{descriptor}")[rows]}
+        candidates.update(
+            {name: load_features(COHORT, f"V0_{name}_{descriptor}")[rows] for name in dynamic}
+        )
+        return candidates, models
     if arm == "capture_artifact":
         # Addendum C1: sampling period and clock origin only - neither can be a symptom.
         return {

@@ -1577,47 +1577,158 @@ largely anticipate is **H18**, the selection proportion, which has never been co
 descriptor. A reader is entitled to weigh the four accordingly, and the paper will say so in the
 same words.
 
-## Corrección J-1 — el remuestreo es bilineal, no bicúbico (escrito 2026-11-30, antes de correr)
+## Correction J-1 — the resampler is bilinear, not bicubic (written 2026-11-30, before the run)
 
-La tabla de arriba fija «imágenes redimensionadas a 224×224, **bicúbico**». El pipeline de este
-proyecto no remuestrea así: `lpq.preprocess` recorta el primer plano, rellena a cuadrado y
-redimensiona con **BILINEAR**, y es el mismo remuestreo que usa el arm del ResNet18 desde el
-trabajo de PaHaW. La palabra «bicúbico» del borrador describe la tarjeta del modelo DINOv2, no
-este pipeline, y fue un desliz de redacción.
+The table above fixes "images resized to 224x224, **bicubic**". This pipeline does not resample
+that way: `lpq.preprocess` crops the foreground, pads to a square and resizes with **BILINEAR**,
+and it is the same resampling the ResNet18 arm has used since the PaHaW work. The word "bicubic"
+in the draft describes the DINOv2 model card, not this pipeline, and it was a drafting slip.
 
-Se corrige hacia el pipeline, no hacia la tarjeta, por la razón que da sentido a todo el adendo:
-lo que se compara son **descriptores**, y la comparación sólo es limpia si las dos ramas reciben
-exactamente la misma imagen. Cambiar el interpolador introduciría una diferencia que no es el
-descriptor.
+It is corrected towards the pipeline rather than towards the card, for the reason that gives the
+whole addendum its meaning: what is being compared are **descriptors**, and the comparison is only
+clean if both arms receive exactly the same image. Changing the interpolator would put a difference
+into the comparison that is not the descriptor.
 
-El bicúbico **no se corre**, ni como sensibilidad, para que no pueda elegirse después. Queda
-declarado aquí, con fecha, antes de que exista `scripts/m3_frozen_backbone.py`, y el manifiesto de
-la corrida registra el resampler efectivo.
+Bicubic is **not run**, not even as a sensitivity, so that it cannot be chosen afterwards. It is
+declared here, dated, before `scripts/m3_frozen_backbone.py` exists, and the run manifest records
+the resampler that was actually used.
 
-## Corrección J-2 — H18 no era medible con la máquina registrada (escrito 2026-11-30, antes de correr)
+## Correction J-2 — H18 was not measurable with the registered machinery (written 2026-11-30, before the run)
 
-H18 se declaró como «la proporción de folds externos de entrenamiento en los que la codificación
-seleccionada es un minimapa **en vez del trazo desnudo**». Al escribir el script apareció que esa
-proporción no existe en este pipeline: en `h5_competitive.arm_inputs` el conjunto de candidatos del
-arm `*_selected` son **sólo** las codificaciones dinámicas, de modo que el selector interno nunca
-puede elegir el trazo desnudo. La proporción declarada es, por construcción, del cien por cien bajo
-cualquier descriptor, y H18 tal como estaba escrita no puede fallar. Una hipótesis que no puede
-fallar no es una hipótesis.
+H18 was declared as "the proportion of outer training folds in which the selected encoding is any
+minimap **rather than the bare trace**". Writing the script showed that this proportion does not
+exist in this pipeline: in `h5_competitive.arm_inputs` the candidate set of a `*_selected` arm is
+the dynamic encodings **only**, so the inner selector can never choose the bare trace. The declared
+proportion is one hundred per cent by construction, under any descriptor, and H18 as written cannot
+fail. A hypothesis that cannot fail is not a hypothesis.
 
-Se corrige abriendo el conjunto de candidatos, no cambiando ningún arm existente. Se añaden dos
-arms, **`lpq_open`** y **`dinov2_open`**, idénticos a `lpq_selected` y `dinov2_selected` salvo en
-que el trazo estático entra como un candidato más. H18 se mide sobre ellos:
+It is corrected by opening the candidate set, not by changing any existing arm. Two arms are added,
+**`lpq_open`** and **`dinov2_open`**, identical to `lpq_selected` and `dinov2_selected` except that
+the static trace enters as one more candidate. H18 is measured on them:
 
-> la proporción de los veinticinco folds externos en que `selected_representation` **no** es
-> `static`, por cohorte, bajo DINOv2 contra la misma proporción bajo LPQ.
+> the proportion of the twenty-five outer folds whose `selected_representation` is **not** `static`,
+> per cohort, under DINOv2 against the same proportion under LPQ.
 
-*Dirección declarada, sin cambios: baja.* H18 se sostiene si la proporción cae en **al menos cinco
-de las seis** cohortes. Falla con cuatro o menos.
+*Declared direction, unchanged: down.* H18 holds if the proportion falls in **at least five of the
+six** cohorts. It fails at four or fewer.
 
-Los arms `*_selected` y `*_static` de los adenda F y J **no se tocan**, así que ningún número
-publicado cambia y $\Delta_w$ sigue siendo lo que era. `lpq_open` y `dinov2_open` existen sólo para
-H18 y no entran en ninguna otra hipótesis, ni en el agregado de las treinta fatias, ni en la
-comparación con el piso. Se declara antes de correr que `lpq_open` añade una corrida de LPQ que no
-estaba prevista en la regla de parada del adendo J; es el costo de hacer medible la única hipótesis
-de ese adendo cuyo resultado no anticipamos, y queda escrito aquí en vez de aparecer después en una
-tabla.
+The `*_selected` and `*_static` arms of addenda F and J are **untouched**, so no published number
+moves and $\Delta_w$ remains what it was. `lpq_open` and `dinov2_open` exist for H18 alone: they
+enter no other hypothesis, no pooled estimate over the thirty slots and no comparison with the
+acquisition floor. It is declared here, before the run, that `lpq_open` adds an LPQ run the stop
+rule of addendum J did not foresee. That is the price of making the one hypothesis of that addendum
+whose outcome we cannot anticipate measurable at all, and it belongs in the protocol rather than in
+a table afterwards.
+
+# Addendum K — the exploratory deep-learning phase (fixed 2026-11-30, before K1 was run)
+
+## What this is, and what it is not
+
+Every layer of this document until now is confirmatory: a question, a direction, a threshold, one
+run. This addendum is the opposite and says so in its first line. It is an **exploratory** phase
+whose purpose is to find out whether a 2026 training recipe does better than the frozen descriptors
+this study has used, on images and recordings that already exist. Nothing found here is evidence
+for any claim in the manuscript.
+
+It is registered in advance for exactly one reason: so that a result found by searching cannot
+later be presented as if it had been predicted. The register is the protection, not the plan.
+
+## The partition rule, which is the whole protection
+
+Every run of this addendum uses the **screening** splits, master seed 20261119.
+
+The confirmation splits of master seed 20261219 are **not read, not loaded and not touched** by any
+script of this addendum. A script of this layer that opens `splits/confirmation.json` is a defect
+of the layer, to be fixed and re-run, not a result. The confirmation splits are the one thing this
+project cannot buy back once spent, and an exploratory phase is precisely where they would be spent
+without anyone noticing.
+
+If something found here is worth claiming, it goes to the confirmation splits **once**, under an arm
+named in a further addendum written before that run. That is the only route from here into the
+paper.
+
+## What may be searched here, and what may not
+
+Free, and expected to be searched: architecture, depth, input representation, number of input
+channels, optimiser, learning-rate schedule, number of epochs, augmentation, pretraining corpus,
+loss, class balancing, ensembling, test-time augmentation.
+
+Not free, because these are what make a number comparable to the rest of the study:
+
+1. **The participant is the unit.** All recordings of a participant stay in one fold.
+2. **Normalisation stays within the recording**, percentiles 5/95, no statistic from the set and no
+   label in the renderer.
+3. **Task fusion is the majority vote** over a participant's available tasks, ties to the positive
+   class, fixed before fitting.
+4. **The endpoint is macro F1 at the participant level**, with the recording-level value reported
+   beside it.
+5. **The six cohorts and the thirty slots** are the ones already declared; ParkinsonHW is its clean
+   sub-cohort.
+6. **The equivalence margin stays 0.03** and is not re-derived from anything measured here.
+
+## K1 — the fine-tuning baseline, so that K2 and K3 mean something
+
+Fine-tune an ImageNet-initialised ResNet18 end to end on the rendered images, on the screening
+splits, selecting epochs and learning rate inside the training folds only. Two inputs: the bare
+trace, and the minimap chosen by the same inner selection the frozen arms use.
+
+This is the arm the addendum J limitations section says a well-resourced group would reach for, and
+which that addendum's stop rule excluded. K1 exists because without it neither K2 nor K3 can be told
+apart from "any training at all beats a frozen descriptor".
+
+## K2 — the channel bottleneck, which is the one new idea here
+
+The nine encodings of this study exist because LPQ wants three channels and ImageNet wants three
+channels. A convolutional network does not. K2 feeds **one ink plane plus one plane per available
+signal** — two planes for Zhu, five for PaHaW — with the first convolution re-initialised for that
+number of channels and the rest of the network from ImageNet.
+
+If the colour triple was ever a bottleneck rather than a representation, this is where it shows.
+Declared comparison: K2 against K1 on the bare trace, same folds, same recipe otherwise.
+
+## K3 — within-domain pretraining, using the corpora that are not endpoints
+
+The study holds large corpora whose participant labels are not clinical: SVC2004 (1,600
+signatures, no participant endpoint at all), Character Trajectories (2,858 characters, one writer)
+and DiaGraMo's non-target tasks. K3 pretrains on those with a self-supervised or
+writer-identification objective, then fine-tunes on each clinical cohort.
+
+This is transfer inside the data format, which is the question the paper asks, approached from the
+training side instead of the descriptor side.
+
+## What is recorded for every run of this addendum
+
+The seed, the split name, the architecture, every hyperparameter actually used, the epoch chosen,
+the wall-clock time, the GPU, and the aggregate metrics. Per-participant predictions stay out of
+any public repository, as rule 8 of the project requires. A run whose configuration was not
+recorded did not happen.
+
+## When something here is worth taking to confirmation
+
+A pre-declared bar, so that the decision is not made by looking at the biggest number:
+
+> an improvement of at least **+0.05** participant macro F1 over the K1 bare-trace baseline, in at
+> least **two** cohorts, reproduced on a **second, fresh set of exploratory seeds** — not the
+> confirmation splits — with the same configuration and no further search.
+
+The bar is +0.05 and not +0.03 because +0.03 is the split noise this project measured in addendum G,
+and an exploratory phase searches over enough configurations that the best of them will clear the
+noise by chance.
+
+## Stop rule, written before the first run
+
+This phase closes at the end of the night of 2026-11-30 to 2026-12-01. What has run by then is what
+there is. If nothing clears the bar above, that is the result, and the paper says that a fine-tuned
+modern recipe did not clear a declared bar on these corpora — which is a stronger sentence than
+silence, and is the sentence this addendum most expects to write.
+
+No arm of this addendum enters the manuscript's tables of record, the pooled estimates, the
+hypothesis ledger or the acquisition-floor comparison without a further addendum and a confirmation
+run.
+
+## Declared limitation, before the numbers
+
+Fine-tuning a network of any modern size on cohorts of 51 to 853 participants is not a measurement
+at this sample size; addendum J said so and excluded it, and nothing here makes it untrue. What K
+can establish is an upper bound on what training buys on data of this size, and an upper bound is
+worth having precisely because the paper's conclusion is about precision rather than about method.

@@ -122,18 +122,25 @@ def embed(
     *,
     device: str = "cpu",
     batch_size: int = 64,
-    prepare=prepared_image,
+    prepare_batch=None,
 ) -> Embedding:
-    """Embed in input order. Labels never enter this function."""
+    """Embed in input order. Labels never enter this function.
+
+    ``prepare_batch`` maps a list of paths to a list of prepared tensors. The default decodes
+    sequentially; a caller with cores to spare passes a parallel one. Either way the preparation
+    is :func:`transfer_features.prepared_image`, the ResNet18 arm's own.
+    """
 
     if batch_size < 1 or not paths:
         raise ValueError("Provide a positive batch size and at least one image.")
+    if prepare_batch is None:
+        prepare_batch = lambda chunk: [prepared_image(path)[0] for path in chunk]
     model.to(device)
     before = model_state_sha256(model)
     cls_chunks, patch_chunks = [], []
     repeatable = False
     for start in range(0, len(paths), batch_size):
-        tensors = [prepare(path)[0] for path in paths[start : start + batch_size]]
+        tensors = prepare_batch(paths[start : start + batch_size])
         batch = torch.stack(tensors).to(device)
         cls, patch_mean = model(batch)
         if start == 0:

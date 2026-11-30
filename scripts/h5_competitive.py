@@ -99,6 +99,17 @@ def arm_inputs(cohort: Cohort, arm: str) -> tuple[dict[str, np.ndarray], list]:
         # The bare trace under the same descriptor. A margin is only a margin against this.
         suffix = "dinov2_mean" if arm.endswith("mean_static") else "dinov2"
         return {"static": load_features(cohort, f"V0_static_{suffix}")}, logistic_models()
+    if arm in ("lpq_open", "dinov2_open"):
+        # Correction J-2: the only arm in this study whose candidate set contains the bare trace.
+        # It exists so that H18 - does the selector still want a minimap? - can fail. It feeds no
+        # other hypothesis, no pooled estimate and no comparison with the floor.
+        descriptor = "lpq_rgb" if arm == "lpq_open" else "dinov2"
+        models = svm_models if arm == "lpq_open" else logistic_models()
+        candidates = {"static": load_features(cohort, f"V0_static_{descriptor}")}
+        candidates.update(
+            {name: load_features(cohort, f"V0_{name}_{descriptor}") for name in dynamic}
+        )
+        return candidates, models
     if arm.startswith("lpq_null_"):
         # Addendum E: one null channel, one candidate, so no selection enters the comparison.
         return {arm: load_features(cohort, f"null_{arm.removeprefix('lpq_null_')}_lpq_rgb")}, svm_models
