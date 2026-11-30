@@ -1780,3 +1780,47 @@ It is not changed here. K2 was registered with this definition before anything r
 now because a check made the consequence visible is exactly the untracked choice this protocol
 exists to prevent. If the conflation turns out to matter, the clean plane becomes **K2b**, declared
 in its own note, and the two are reported side by side.
+
+## K-closure — the phase is closed, the bar was not met (written 2026-11-30, after the last run)
+
+The stop rule of this addendum is invoked. Twelve runs completed on the night of 2026-11-30: K1
+(`k1_static`) and K2 (`k2_stack`) on all six cohorts, screening splits, master seed 20261119. The
+confirmation splits of master seed 20261219 were not read by any script of this layer; the guard in
+`scripts/k1_finetune.py` and the tests in `tests/test_addendum_k_guard.py` are the record of that.
+
+Participant macro F1, with the frozen arms on the same splits as context:
+
+| cohort | K1 bare trace | K2 stack | K2 - K1 | LPQ static | DINOv2 static |
+|---|---|---|---|---|---|
+| parkinsonhw_clean | 0.8647 | 0.8772 | +0.0125 | 0.7238 | 0.947 |
+| zhu | 0.8827 | 0.8754 | -0.0073 | 0.6828 | 0.959 |
+| diagramo | 0.6932 | 0.6849 | -0.0083 | 0.6635 | 0.742 |
+| drotar | 0.7688 | 0.7964 | +0.0276 | 0.7783 | 0.776 |
+| pahaw | 0.5453 | 0.5171 | -0.0282 | 0.6038 | 0.640 |
+| chartraj | 0.9910 | 0.9927 | +0.0017 | 0.9833 | 0.996 |
+
+**The declared bar — +0.05 in at least two cohorts, reproduced on fresh exploratory seeds — was
+cleared in zero cohorts.** The largest K2 gain over K1 is +0.0276, inside the +-0.03 split noise of
+addendum G, which is why the bar was set at +0.05 before any run. The second set of exploratory
+seeds was therefore not run: it exists to re-test a candidate, and there is no candidate.
+
+Consequently, and by this addendum's own terms: no K arm enters the tables of record, the pooled
+estimates over the thirty slots, the hypothesis ledger or the acquisition-floor comparison. No K
+arm goes to the confirmation splits. The confirmation partition is spent exactly as much as it was
+before this phase began, which is the outcome the partition rule was written to secure.
+
+**K3 was not run.** It is declared above and has no runner; under the stop rule, what ran by the
+end of the night is what there is. K3 remains available to a future addendum, which would be
+written before it runs, like every other.
+
+What the manuscript may say from this phase, in the exploratory register and nowhere else:
+
+> A fine-tuned ImageNet ResNet18, in a single fixed recipe with no hyperparameter search, did not
+> clear a pre-declared margin of 0.05 participant macro F1 over its own bare-trace baseline in any
+> of the six cohorts, and fell below the frozen DINOv2 descriptor in five of the six. Feeding one
+> plane per dynamic signal in place of a three-channel colour encoding moved participant macro F1
+> by at most 0.03, in both directions across cohorts.
+
+Both sentences are bounded by the limitation declared before the numbers: at 51 to 853
+participants, this is an upper bound on what training buys on data of this size, not a measurement
+of what a well-resourced effort could reach.
