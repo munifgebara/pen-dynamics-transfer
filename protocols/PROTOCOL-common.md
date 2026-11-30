@@ -1732,3 +1732,35 @@ Fine-tuning a network of any modern size on cohorts of 51 to 853 participants is
 at this sample size; addendum J said so and excluded it, and nothing here makes it untrue. What K
 can establish is an upper bound on what training buys on data of this size, and an upper bound is
 worth having precisely because the paper's conclusion is about precision rather than about method.
+
+## K-note 1 — the training design of K1 and K2, fixed before the first fit (2026-11-30)
+
+Two decisions that the addendum left open and that must not be made while looking at a metric.
+
+**Tasks are pooled, not fitted separately.** The frozen arms of this study fit one classifier per
+task inside each outer fold. A network cannot be fitted that way at this budget — the grid alone
+would be thousands of trainings — and pooling is in any case the better use of a few hundred
+images. So K1 and K2 fit **one network per outer fold** over all of a participant's tasks at once,
+and the participant decision is still the majority vote over that participant's recordings, as the
+addendum requires. This makes K1 and K2 comparable to each other and **not** directly comparable to
+the frozen per-task arms; the write-up says so wherever a number of one sits beside a number of the
+other.
+
+**One recipe, no hyperparameter search.** Declared here in full, and not tuned afterwards:
+
+| decision | value, fixed |
+|---|---|
+| initialisation | torchvision ResNet18, `IMAGENET1K_V1`, the same checkpoint digest the frozen arm pins |
+| head | a single logistic output, replacing `fc` |
+| input | 224x224, the renderer's images through `lpq.preprocess`, ImageNet mean and standard deviation |
+| optimiser | AdamW, learning rate 3e-4, weight decay 1e-4 |
+| schedule | cosine to zero over 20 epochs, no warm restart |
+| batch | 32, or the training set when it is smaller |
+| loss | binary cross-entropy with the positive class weighted by the training class ratio |
+| augmentation | horizontal flip off; rotation +-7 degrees, translation +-5 %, scale 0.95-1.05, all on the training split only |
+| early stop | the epoch with the best macro F1 on an inner validation split of 20 % of the **training participants**, drawn with the fold's own seed |
+| seeds | `SELECTION_SEED` plus the fold index, as every other layer of this study |
+
+The learning rate and the epoch count are the defaults a practitioner would reach for; they were
+not chosen by trying alternatives on these data. If a later run searches them, that search is a new
+note in this addendum, written before it runs.
