@@ -1824,3 +1824,132 @@ What the manuscript may say from this phase, in the exploratory register and now
 Both sentences are bounded by the limitation declared before the numbers: at 51 to 853
 participants, this is an upper bound on what training buys on data of this size, not a measurement
 of what a well-resourced effort could reach.
+
+# Addendum L — cross-corpus transfer inside the data format (fixed 2026-11-30, before L1 was run)
+
+## Why there is another exploratory addendum
+
+Addendum J answered the reviewer who says the acquisition floor is an artefact of a weak
+descriptor: a 2024 self-supervised backbone lifts the bare trace in all six cohorts and none of
+them clears its floor. Addendum K answered the reviewer who says nobody trained anything: a
+fine-tuned recipe did not clear a declared bar and fell below the frozen descriptor in five of six.
+
+One objection is left, and it is the strongest of the three, because it is the objection this
+paper's own title invites: **the corpora were never used together.** Every arm so far fits one
+cohort at a time, on 51 to 853 participants. A reviewer will ask whether pooling six corpora of
+dynamic handwriting — which is exactly the transfer the paper is about — buys what one corpus
+cannot. This addendum measures that instead of answering it in prose.
+
+Exploratory, in the same register as K. Nothing found here is evidence for any claim in the
+manuscript, and the only route into the paper is a confirmation run under an arm named in a later
+addendum. Registered before the first run so that a searched result cannot be presented as a
+predicted one.
+
+## The partition rule, unchanged
+
+Screening splits, master seed 20261119, through the same `guard` that addendum K installed and
+`tests/test_addendum_k_guard.py` covers. No script of this addendum opens
+`splits/confirmation.json`.
+
+## The pool, and the leakage rule that defines it
+
+For each held-out cohort, the pretraining pool is **the other cohorts that carry an impairment
+endpoint**: PaHaW, ParkinsonHW (clean sub-cohort), Zhu, Drotar-Dobes, DiaGraMo, minus the held-out
+one.
+
+Two corpora that addendum K named as pretraining material are **excluded as sources**, and the
+change is declared here rather than taken silently:
+
+- **Character Trajectories** carries character identity, not impairment. Pooling it into an
+  impaired-versus-control target would be a label that means nothing. It stays a **target**, with a
+  pool of all five impairment cohorts.
+- **SVC2004** carries genuine versus forgery, which is not impairment either. Addendum K named it
+  for a *self-supervised* objective; L1 is supervised, so it is out. A self-supervised arm on
+  SVC2004 remains possible and would be its own note.
+
+The leakage rule, which is the whole validity of the arm:
+
+1. **No participant of the held-out cohort enters its pool.** Subject identifiers collide across
+   corpora, so the pool namespaces them as cohort plus identifier, and the runner asserts that the
+   held-out cohort contributes zero rows. An assertion, not a comment.
+2. **One checkpoint per held-out cohort**, shared by all twenty-five of its outer folds. This is
+   sound precisely because no participant and no fold of the target cohort was involved in making
+   it; it is not a per-fold quantity, and pretending otherwise would cost six times the compute for
+   no change in what is measured.
+3. The pool uses **every recording** of each source cohort, including rows that are test rows under
+   that cohort's own partition. Admissible here, and stated: the held-out cohort's evaluation never
+   involves those participants, and no source cohort's own published result is read from this arm.
+
+## L1 — zero-shot transfer, which is the new number
+
+The checkpoint applied to the held-out cohort **with no fine-tuning and no calibration**, decision
+at logit above zero, majority fusion over tasks as everywhere else.
+
+Primary: participant macro F1. Declared now, before the run, and reported beside it: **ROC AUC on
+the participant-level score.** The reason is stated in advance — macro F1 at an uncalibrated
+threshold can collapse from prior shift alone, so the threshold-free number is what says whether
+the *ordering* carries anything across corpora. Reporting only the one that looks better afterwards
+is the move this protocol exists to prevent.
+
+**No bar. L1 is descriptive**, filed as measured and not tested, in the same way as the rank
+correlation of addendum J.
+
+## L2 — pretrain, then fine-tune
+
+The K1 recipe and the K1 screening folds exactly, static RGB input, initialised from the L1
+checkpoint instead of from ImageNet. Nothing else changes, so the difference is the initialisation.
+
+Declared comparisons: against **K1** (same input, same folds, ImageNet initialisation), and against
+the cohort's **acquisition floor** — the floor `m1_across_cohorts.ROWS` names, so the number is the
+one the paper prints, including ParkinsonHW's clean sub-cohort floor from `c2_clean_confirmation`
+rather than the full release.
+
+## L3 — the clean signal plane, which K-note 2 anticipated as K2b
+
+Plane *i* is the signal **without** the ink-density multiplication, with density carried by plane 0
+alone; everything else is K2, including the conv1 rule and the ImageNet initialisation. K-note 2
+declared this arm before K2 ran and declined to substitute it; here it is run beside K2 rather than
+in place of it.
+
+L3 runs **only if L1 and L2 have finished**. It is declared now so that it cannot be chosen after
+L2's numbers are known.
+
+## The recipe, fixed, not searched
+
+Pretraining: AdamW, learning rate 3e-4, weight decay 1e-4, batch 32, 20 epochs, cosine to zero,
+BCEWithLogits with the pool's own positive weight, the K-note 1 augmentation unchanged. Early stop
+on recording macro F1 over a held-in 20 per cent of the pool's participants, stratified by cohort
+and label; the checkpoint is the best such epoch. Fine-tuning: K-note 1 verbatim.
+
+These are the defaults a practitioner reaches for, not values chosen by trying alternatives on
+these data. A later search is a new note, written before it runs.
+
+## The bar, and the second trigger
+
+For L2, the bar of addendum K, unchanged: **+0.05 participant macro F1 over K1 in at least two
+cohorts, reproduced on a fresh set of exploratory seeds.** It is +0.05 and not +0.03 because +0.03
+is the split noise addendum G measured.
+
+A second, independent trigger: **any cohort crossing its acquisition floor where it did not
+before.** In the wording addendum J's H20 already uses, that would be reported as a failure of the
+floor guard and as the most interesting result of this project — not as a success of the method.
+A floor that can be cleared is a finding about the floor.
+
+## Stop rule, written before the first run
+
+This phase closes at 08:00 on 2026-12-01. What has run by then is what there is. No arm of this
+addendum enters the tables of record, the pooled estimates, the hypothesis ledger or the
+acquisition-floor comparison without a further addendum and a confirmation run.
+
+## Declared expectation, and the limitation, both before the numbers
+
+Expected: zero-shot transfer close to chance, and L2 within split noise of K1. The reason to spend a
+night on an expected negative is that the alternative is a paragraph of reassurance, and a reviewer
+can tell the difference.
+
+The limitation, which a negative result does not escape: pooling an impairment label across
+Parkinson's disease, dysgraphia and handwriting difficulty treats three conditions as one target.
+That is deliberate — the question is whether impaired handwriting has any corpus-independent
+signature at all — but it means a negative L1 does **not** separate "no transferable signature"
+from "three incompatible endpoints pooled into one". Both readings stay open, and the arm is
+reported with both.
