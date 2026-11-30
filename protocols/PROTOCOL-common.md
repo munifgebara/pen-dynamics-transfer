@@ -1576,3 +1576,20 @@ it, so **H20 is the expected outcome** as well. The only hypothesis here whose o
 largely anticipate is **H18**, the selection proportion, which has never been computed under any
 descriptor. A reader is entitled to weigh the four accordingly, and the paper will say so in the
 same words.
+
+## Corrección J-1 — el remuestreo es bilineal, no bicúbico (escrito 2026-11-30, antes de correr)
+
+La tabla de arriba fija «imágenes redimensionadas a 224×224, **bicúbico**». El pipeline de este
+proyecto no remuestrea así: `lpq.preprocess` recorta el primer plano, rellena a cuadrado y
+redimensiona con **BILINEAR**, y es el mismo remuestreo que usa el arm del ResNet18 desde el
+trabajo de PaHaW. La palabra «bicúbico» del borrador describe la tarjeta del modelo DINOv2, no
+este pipeline, y fue un desliz de redacción.
+
+Se corrige hacia el pipeline, no hacia la tarjeta, por la razón que da sentido a todo el adendo:
+lo que se compara son **descriptores**, y la comparación sólo es limpia si las dos ramas reciben
+exactamente la misma imagen. Cambiar el interpolador introduciría una diferencia que no es el
+descriptor.
+
+El bicúbico **no se corre**, ni como sensibilidad, para que no pueda elegirse después. Queda
+declarado aquí, con fecha, antes de que exista `scripts/m3_frozen_backbone.py`, y el manifiesto de
+la corrida registra el resampler efectivo.
