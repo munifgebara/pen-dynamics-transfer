@@ -240,8 +240,13 @@ def fit_fold(
     outer: dict,
     device: str,
     augment: v2.Transform,
+    initial_state: dict | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict]:
-    """One outer fold: train, early-stop on an inner split, predict the test participants."""
+    """One outer fold: train, early-stop on an inner split, predict the test participants.
+
+    ``initial_state`` replaces the ImageNet initialisation with a checkpoint, which is what
+    addendum L's L2 needs; ``None`` is the K arms and leaves this function exactly as it ran.
+    """
 
     channels = images.shape[1]
     seed = SELECTION_SEED + 1000 * int(outer["repeat"]) + int(outer["outer_fold"])
@@ -254,7 +259,10 @@ def fit_fold(
     validation_rows = np.flatnonzero(np.isin(subject, list(held)))
     test_rows = np.flatnonzero(np.isin(subject, [str(v) for v in outer["test_subject_ids"]]))
 
-    model = network(channels).to(device)
+    model = network(channels)
+    if initial_state is not None:
+        model.load_state_dict(initial_state)
+    model = model.to(device)
     positives = float(truth[fit_rows].sum())
     negatives = float(len(fit_rows) - positives)
     weight = torch.tensor([negatives / max(positives, 1.0)], device=device)
@@ -305,11 +313,28 @@ def predict(
     return np.concatenate(output) if output else np.zeros(0)
 
 
-def run(cohort: Cohort, arm: str, device: str) -> dict:
+def run(
+    cohort: Cohort,
+    arm: str,
+    device: str,
+    *,
+    step: str | None = None,
+    initial_state: dict | None = None,
+    build=None,
+) -> dict:
+    """One arm on one cohort: the recipe of K-note 1, verbatim, over the screening folds.
+
+    The three keyword arguments exist for addendum L and default to the K behaviour: ``step`` is
+    where the arm writes, ``initial_state`` replaces the ImageNet initialisation, and ``build``
+    replaces :func:`planes`. L's arms go through this function rather than a copy of it, so
+    "the K1 recipe" in addendum L means this code and not a reimplementation of it.
+    """
+
     started = time.perf_counter()
+    step = step or STEP[arm]
     metadata, splits = cohort_frame(cohort)
     truth = (metadata.label.to_numpy() == cohort.positive_label).astype(np.int8)
-    images = planes(cohort, metadata, arm)
+    images = (build or planes)(cohort, metadata, arm)
     channels = images.shape[1]
     print(
         f"\n=== {cohort.name} {arm}: {len(metadata)} recordings, {channels} planes, "
@@ -322,7 +347,9 @@ def run(cohort: Cohort, arm: str, device: str) -> dict:
 
     records, diagnostics = [], []
     for outer in splits["outer_splits"]:
-        rows, scores, note = fit_fold(images, truth, metadata, outer, device, augment)
+        rows, scores, note = fit_fold(
+            images, truth, metadata, outer, device, augment, initial_state
+        )
         for row, score in zip(rows, scores, strict=True):
             records.append(
                 {
@@ -341,7 +368,7 @@ def run(cohort: Cohort, arm: str, device: str) -> dict:
                             **note})
         print(f"  fold {outer['repeat']}.{outer['outer_fold']}: {note}", flush=True)
 
-    out = cohort.out_dir(STEP[arm])
+    out = cohort.out_dir(step)
     predictions = pd.DataFrame(records)
     predictions.to_csv(out / "task_predictions.csv.gz", index=False)
     fused = majority_fusion(predictions, ["arm"])
@@ -365,7 +392,8 @@ def run(cohort: Cohort, arm: str, device: str) -> dict:
     }
     pd.DataFrame([summary]).to_csv(out / "summary.csv", index=False)
     record = {
-        "cohort": cohort.name, "arm": arm, "planes": int(channels), "splits": "screening",
+        "cohort": cohort.name, "arm": arm, "step": step, "planes": int(channels),
+        "splits": "screening",
         "master_seed": int(splits["master_seed"]), "recipe": RECIPE, "device": device,
         "participant_macro_f1": round(p_mean, 4), "recording_macro_f1": round(t_mean, 4),
         "seconds": round(time.perf_counter() - started, 1),
