@@ -1593,3 +1593,31 @@ descriptor.
 El bicúbico **no se corre**, ni como sensibilidad, para que no pueda elegirse después. Queda
 declarado aquí, con fecha, antes de que exista `scripts/m3_frozen_backbone.py`, y el manifiesto de
 la corrida registra el resampler efectivo.
+
+## Corrección J-2 — H18 no era medible con la máquina registrada (escrito 2026-11-30, antes de correr)
+
+H18 se declaró como «la proporción de folds externos de entrenamiento en los que la codificación
+seleccionada es un minimapa **en vez del trazo desnudo**». Al escribir el script apareció que esa
+proporción no existe en este pipeline: en `h5_competitive.arm_inputs` el conjunto de candidatos del
+arm `*_selected` son **sólo** las codificaciones dinámicas, de modo que el selector interno nunca
+puede elegir el trazo desnudo. La proporción declarada es, por construcción, del cien por cien bajo
+cualquier descriptor, y H18 tal como estaba escrita no puede fallar. Una hipótesis que no puede
+fallar no es una hipótesis.
+
+Se corrige abriendo el conjunto de candidatos, no cambiando ningún arm existente. Se añaden dos
+arms, **`lpq_open`** y **`dinov2_open`**, idénticos a `lpq_selected` y `dinov2_selected` salvo en
+que el trazo estático entra como un candidato más. H18 se mide sobre ellos:
+
+> la proporción de los veinticinco folds externos en que `selected_representation` **no** es
+> `static`, por cohorte, bajo DINOv2 contra la misma proporción bajo LPQ.
+
+*Dirección declarada, sin cambios: baja.* H18 se sostiene si la proporción cae en **al menos cinco
+de las seis** cohortes. Falla con cuatro o menos.
+
+Los arms `*_selected` y `*_static` de los adenda F y J **no se tocan**, así que ningún número
+publicado cambia y $\Delta_w$ sigue siendo lo que era. `lpq_open` y `dinov2_open` existen sólo para
+H18 y no entran en ninguna otra hipótesis, ni en el agregado de las treinta fatias, ni en la
+comparación con el piso. Se declara antes de correr que `lpq_open` añade una corrida de LPQ que no
+estaba prevista en la regla de parada del adendo J; es el costo de hacer medible la única hipótesis
+de ese adendo cuyo resultado no anticipamos, y queda escrito aquí en vez de aparecer después en una
+tabla.

@@ -86,6 +86,16 @@ def arm_inputs(arm: str, rows: np.ndarray) -> tuple[dict[str, np.ndarray], list]
         # Addendum F: the bare trace under the backbone, which is the baseline the backbone's
         # own minimap arm has to beat. `lpq_static` is a different descriptor and a different grid.
         return {"static": load_features(COHORT, "V0_static_resnet18")[rows]}, logistic_models()
+    if arm in ("dinov2_selected", "dinov2_mean_selected"):
+        # Addendum J, on the clean sub-cohort: same minimaps, same selection, DINOv2 descriptor.
+        suffix = "dinov2_mean" if arm.endswith("mean_selected") else "dinov2"
+        return (
+            {name: load_features(COHORT, f"V0_{name}_{suffix}")[rows] for name in dynamic},
+            logistic_models(),
+        )
+    if arm in ("dinov2_static", "dinov2_mean_static"):
+        suffix = "dinov2_mean" if arm.endswith("mean_static") else "dinov2"
+        return {"static": load_features(COHORT, f"V0_static_{suffix}")[rows]}, logistic_models()
     if arm == "capture_artifact":
         # Addendum C1: sampling period and clock origin only - neither can be a symptom.
         return {

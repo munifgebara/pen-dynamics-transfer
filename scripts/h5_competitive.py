@@ -88,6 +88,17 @@ def arm_inputs(cohort: Cohort, arm: str) -> tuple[dict[str, np.ndarray], list]:
         # Addendum C: the bare trace under this descriptor, which the baseline for a ResNet18
         # control has to be. The `lpq_static` arm is a different descriptor and a different grid.
         return {"static": load_features(cohort, "V0_static_resnet18")}, logistic_models()
+    if arm in ("dinov2_selected", "dinov2_mean_selected"):
+        # Addendum J: the same selection over the same minimaps, described by DINOv2 instead of
+        # the 2015 backbone. "_mean" is J-sens 2, the one permitted pooling variant.
+        suffix = "dinov2_mean" if arm.endswith("mean_selected") else "dinov2"
+        return {
+            name: load_features(cohort, f"V0_{name}_{suffix}") for name in dynamic
+        }, logistic_models()
+    if arm in ("dinov2_static", "dinov2_mean_static"):
+        # The bare trace under the same descriptor. A margin is only a margin against this.
+        suffix = "dinov2_mean" if arm.endswith("mean_static") else "dinov2"
+        return {"static": load_features(cohort, f"V0_static_{suffix}")}, logistic_models()
     if arm.startswith("lpq_null_"):
         # Addendum E: one null channel, one candidate, so no selection enters the comparison.
         return {arm: load_features(cohort, f"null_{arm.removeprefix('lpq_null_')}_lpq_rgb")}, svm_models
