@@ -1764,3 +1764,19 @@ other.
 The learning rate and the epoch count are the defaults a practitioner would reach for; they were
 not chosen by trying alternatives on these data. If a later run searches them, that search is a new
 note in this addendum, written before it runs.
+
+## K-note 2 — what the K2 planes conflate, declared before K2 ran (2026-11-30)
+
+Checked on Zhu and PaHaW before the arm ran: the planes come out in register, every signal plane
+lies inside the ink support, and the ink plane peaks at 224 rather than 255 because a thin line
+survives two resamplings as grey.
+
+That last fact has a consequence worth stating. Plane *i* is `ink x signal_i`, so an antialiased
+pixel carrying a high signal and a dense pixel carrying a low one arrive at the network as the same
+number. The two are **conflated by construction**, and the alternative — a signal plane that
+ignores ink density, with density carried only by plane 0 — is a different arm, not a correction.
+
+It is not changed here. K2 was registered with this definition before anything ran, and swapping it
+now because a check made the consequence visible is exactly the untracked choice this protocol
+exists to prevent. If the conflation turns out to matter, the clean plane becomes **K2b**, declared
+in its own note, and the two are reported side by side.
