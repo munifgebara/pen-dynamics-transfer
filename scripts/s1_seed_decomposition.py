@@ -268,6 +268,12 @@ def summarise(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+#: The cohorts H22 named as expected nulls. The full ParkinsonHW release is in neither list: the
+#: paper reports the clean sub-cohort, so H22 named that one and left the release unnamed. Printing
+#: it as a null would attribute to the addendum a prediction it did not make.
+DECLARED_NULLS = ("drotar", "pahaw", "diagramo", "chartraj")
+
+
 def verdict(table: pd.DataFrame, label: str, decisive: tuple[str, ...]) -> None:
     """Print each declared hypothesis against the measured seed means, without deciding anything."""
 
@@ -278,7 +284,12 @@ def verdict(table: pd.DataFrame, label: str, decisive: tuple[str, ...]) -> None:
         return
     for row in ready.itertuples():
         mean = getattr(row, column)
-        where = "decisive" if row.cohort in decisive else "null"
+        if row.cohort in decisive:
+            where = "decisive"
+        elif row.cohort in DECLARED_NULLS:
+            where = "null"
+        else:
+            where = "unnamed"
         band = "above +0.03" if mean > RULE else ("below -0.03" if mean < -RULE else "inside ±0.03")
         print(
             f"  {row.cohort:<18} {where:<8} seed mean {mean:+.4f} {band:<13} "
