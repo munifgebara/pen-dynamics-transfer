@@ -2225,3 +2225,103 @@ generalisation. A margin that survives twenty partitions of ParkinsonHW is still
 on those participants, with that cohort's acquisition channel, under that task set. Nothing in this
 addendum speaks to transfer, which addendum L measured and found absent, and nothing in it raises
 any cohort above its acquisition floor, which no addendum of this project has done.
+
+## Addendum M — what M1 and M2 found (2026-12-01, 02:56)
+
+Both halves are complete: twenty of twenty seeds, all six cohorts and the clean sub-cohort, finished
+at 02:56, five hours inside the stop rule. The five-seed minimum never bound and no result below is
+a truncated reading.
+
+**The pairing is sound in fact, not by assumption.** M2 ran `lpq_static` beside its new arm for the
+sole purpose of checking that its runs and addendum G's are comparable. Across **140 cohort–seed
+pairs the two runs agree on `lpq_static` to exactly zero** — not to a tolerance, to the bit. Every
+Δ_w(ResNet18) below is therefore a within-partition comparison of two arms, one from each run, and
+the construction that makes M2 cheap is also the construction that could have invalidated it.
+
+| cohort | Δ_w(LPQ) 20 seeds | p05–p95 | F1 draw | Δ_w(R18) 20 seeds | p05–p95 | F1 draw |
+|---|---|---|---|---|---|---|
+| ParkinsonHW clean | **+0.0722** | +0.028 … +0.119 | +0.086 | **+0.0111** | −0.010 … +0.038 | +0.014 |
+| Zhu | **+0.0704** | +0.052 … +0.092 | +0.109 | **−0.0042** | −0.028 … +0.018 | −0.014 |
+| Drotár–Dobeš | +0.0318 | +0.016 … +0.049 | +0.010 | **−0.0423** | −0.071 … −0.020 | −0.063 |
+| PaHaW | −0.0057 | −0.037 … +0.022 | +0.002 | **+0.0349** | +0.002 … +0.081 | +0.011 |
+| DiaGraMo | −0.0111 | −0.044 … +0.005 | −0.021 | −0.0051 | −0.030 … +0.019 | −0.011 |
+| Character Trajectories | +0.0060 | +0.004 … +0.009 | +0.008 | +0.0010 | +0.000 … +0.002 | +0.001 |
+| ParkinsonHW, full release | +0.1074 | +0.064 … +0.175 | — | −0.0022 | −0.019 … +0.017 | — |
+
+### H22 holds: the paper's positive claim survives twenty partitions
+
+The within-LPQ margin stays above +0.03 on both decisive cohorts — **+0.0722** on the clean
+ParkinsonHW sub-cohort and **+0.0704** on Zhu — and inside ±0.03 on PaHaW, DiaGraMo and Character
+Trajectories. The one statement this paper makes in favour of the encoding is not an artefact of one
+partition.
+
+Two things must travel with it, and the second was declared before the numbers.
+
+**The published values sit above the seed mean, and Zhu's sits outside its own seed interval.**
+Zhu's confirmation draw of +0.109 is above the 95th percentile of the twenty seeds (+0.092); the
+clean sub-cohort's +0.086 is inside its interval but above its mean of +0.072. The confirmation
+partition was kind to both cohorts. **The manuscript quotes the seed interval, not the point**, for
+every per-cohort within-descriptor margin, and the honest central values are +0.072 and +0.070 — not
++0.086 and +0.109.
+
+**Drotár–Dobeš, a declared null, rose to +0.0318.** H23 named this outcome in advance and fixed its
+reading: it is reported as weakening every per-cohort Δ_w statement in the paper, the two favourable
+ones included, and **not** as a new positive result on that cohort. Nothing clinical follows from it
+in any case — Drotár–Dobeš's capture floor is 0.9292, above every arm in the study.
+
+### H24 is refused and H25 holds, in both directions, on cohorts below their floors
+
+H24 required the within-backbone margin inside ±0.03 in all six cohorts, as its single draw was. Over
+twenty seeds **two cohorts leave the band, in opposite directions**:
+
+- **PaHaW, +0.0349.** Twelve of twenty seeds above +0.03, none below −0.03, and the 5th percentile is
+  +0.0017 — the margin is positive under every one of the twenty partitions. The single confirmation
+  draw said +0.011, so **F1 understated the encoding effect under the backbone on PaHaW**, and H9
+  does not hold as stated for that cohort. This is H25, declared before the run with the same
+  standing as H24 precisely because it favours the method.
+- **Drotár–Dobeš, −0.0423.** Sixteen of twenty below −0.03, none above +0.03, 95th percentile
+  −0.0196 — negative under every partition. Painting the channel costs under the backbone on that
+  cohort, consistently, which H24 also excludes and which no hypothesis of this addendum predicted
+  in that direction.
+
+**Neither becomes a claim about handwriting, and the reason is the floor.** Every arm reported for
+PaHaW sits at or below its acquisition floor of 0.6424 (`lpq_selected` 0.6362, `resnet18_selected`
+0.6300), and every arm for Drotár–Dobeš sits far below its floor of 0.9292. A margin of +0.035
+between two arms that are both below the floor measures a difference between two things that do not
+beat the recording channel. It is reported as a decomposition result and not as a result about
+Parkinson's disease.
+
+### H9 is confirmed where it was claimed, with twenty draws instead of one
+
+The two cohorts addendum F declared decisive are the two the decomposition was about, and on both
+the within-backbone margin stays inside the band over twenty seeds: **+0.0111** on the clean
+ParkinsonHW sub-cohort and **−0.0042** on Zhu. H9 was measured once and now holds twenty times on
+the cohorts it was measured for.
+
+So the correct statement is narrower than F1's and better supported: the within-backbone margin is
+**not a universal zero**, it is a cohort-dependent quantity that is zero on the cohorts carrying the
+headline gains and non-zero on two cohorts whose arms are all below their floors. Δ on the decisive
+cohorts remains mostly a change of descriptor, which is what the paper says.
+
+### What the manuscript must change
+
+1. **Every per-cohort within-descriptor margin is quoted as a seed interval**, with the confirmation
+   draw named as the confirmation draw where it is given. Zhu's +0.109 may not stand alone, because
+   it is outside its own twenty-seed interval.
+2. **H9 is restricted** to the cohorts where it was claimed and survives — the clean ParkinsonHW
+   sub-cohort and Zhu — and the discussion states that PaHaW and Drotár–Dobeš leave the band in
+   opposite directions, both below their floors.
+3. The abstract's within-descriptor range becomes **+0.070 to +0.072** over twenty partitions rather
+   than +0.086 to +0.109 from one.
+
+### Addendum M closes
+
+Both declared runs are complete, every hypothesis has a reading fixed before the numbers, and the
+stop rule was not reached. Nothing here raises any cohort above its acquisition floor, and nothing
+here speaks to transfer, which addendum L measured and found absent. No further arm, cohort, seed or
+comparison enters this addendum; an extension is a new dated addendum.
+
+**Declared limitation, repeated because this addendum is the one most likely to be over-read.**
+Twenty seeds of the same design over the same participants bound split sensitivity, not
+generalisation. A margin that survives twenty partitions of ParkinsonHW is still a margin measured
+on those participants, with that cohort's acquisition channel, under that task set.
