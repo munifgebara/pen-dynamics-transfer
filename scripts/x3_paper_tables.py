@@ -474,6 +474,65 @@ def splitnoise_table() -> str:
     )
 
 
+def withinseeds_table() -> str:
+    """Addendum M: the within-descriptor margins on twenty seeds instead of one.
+
+    \\cref{tab:within} reports one draw of the confirmation partition. This reports the same two
+    quantities across addendum G's twenty fresh master seeds, which is the treatment
+    \\cref{tab:splitnoise} already gives the across-descriptor margin.
+    """
+
+    path = ROOT / "runs" / "addendum_m_table.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path).set_index("cohort")
+    rows = []
+    for name in ORDER:
+        key = SPLIT_NOISE[name]
+        if key not in frame.index:
+            continue
+        row = frame.loc[key]
+        cells = [DESCRIPTION[name][0]]
+        for descriptor in ("lpq", "resnet18"):
+            cells += [
+                signed(float(row[f"{descriptor}_confirmation"])),
+                signed(float(row[f"{descriptor}_mean"])),
+                f"[{signed(float(row[f'{descriptor}_p05']))}, "
+                f"{signed(float(row[f'{descriptor}_p95']))}]",
+            ]
+        rows.append(cells)
+    if not rows:
+        return ""
+    return tabular(
+        ["cohort", "one draw", "seed mean", "5th--95th", "one draw", "seed mean", "5th--95th"],
+        rows,
+        "lrrcrrc",
+        "The within-descriptor margins of \\cref{tab:within} across twenty fresh master seeds "
+        "(Addendum M), beside the single confirmation draw that \\cref{tab:within} reports. The "
+        "partitions are addendum G's, reused so that only the fold assignment varies; the LPQ "
+        "columns read arms those runs already carried, and only the backbone's static arm was "
+        "added, paired against addendum G's own minimap arm under the identical partition. That "
+        "pairing was checked rather than assumed: across 140 cohort--seed pairs the two runs "
+        "agree on \\texttt{lpq\\_static} to zero. Under LPQ the margin stays above $+0.03$ on "
+        "both cohorts that carry it, so the encoding effect is not an artefact of one partition "
+        "--- but both published values sit above their seed mean, and \\textsc{Zhu}'s $+0.109$ "
+        "lies above its own 95th percentile, so the seed interval rather than the draw is the "
+        "quantity to read. Under the backbone the margin stays inside $\\pm 0.03$ on the two "
+        "cohorts the decomposition was claimed for, and leaves it in opposite directions on "
+        "\\textsc{PaHaW} ($+0.035$, positive under all twenty partitions) and "
+        "\\textsc{Drot\\'ar--Dobe\\v{s}} ($-0.042$, negative under all twenty), both cohorts "
+        "whose every arm sits at or below its acquisition floor. Hypotheses, thresholds and the "
+        "order of execution were fixed before the run.",
+        "tab:withinseeds",
+        groups=(
+            " & \\multicolumn{3}{c}{LPQ $\\Delta_w$} "
+            "& \\multicolumn{3}{c}{frozen ResNet18 $\\Delta_w$} \\\\\n"
+            "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}\n"
+        ),
+        width="wide",
+    )
+
+
 #: Addendum H writes one directory for the whole layer, since none of its quantities belongs to
 #: a single cohort. The row keys are the addendum's own; only ParkinsonHW differs from the
 #: cohort name, because the row is its clean sub-cohort.
@@ -900,6 +959,7 @@ def main() -> None:
         ("diagramo", diagramo_table),
         ("signature", signature_table),
         ("splitnoise", splitnoise_table),
+        ("withinseeds", withinseeds_table),
     ):
         text = builder()
         if not text:

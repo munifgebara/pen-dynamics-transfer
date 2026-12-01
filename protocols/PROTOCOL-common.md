@@ -2311,8 +2311,12 @@ cohorts remains mostly a change of descriptor, which is what the paper says.
 2. **H9 is restricted** to the cohorts where it was claimed and survives — the clean ParkinsonHW
    sub-cohort and Zhu — and the discussion states that PaHaW and Drotár–Dobeš leave the band in
    opposite directions, both below their floors.
-3. The abstract's within-descriptor range becomes **+0.070 to +0.072** over twenty partitions rather
-   than +0.086 to +0.109 from one.
+3. The range quoted in prose becomes **+0.070 to +0.072** over twenty partitions rather than +0.086
+   to +0.109 from one. *Corrected after checking the manuscript:* this was written above as "the
+   abstract's range", which was wrong. The abstract quotes the task-slot margins (+0.152 and
+   +0.119) and the pooled +0.000, and needs no change from this addendum; the within-descriptor
+   range appears in the introduction's contribution list, the results, the discussion and the
+   conclusions, which are the four places changed.
 
 ### Addendum M closes
 
