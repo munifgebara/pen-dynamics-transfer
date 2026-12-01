@@ -71,6 +71,12 @@ WITHIN = {name: "f1_within_descriptor" for name in DESCRIPTION}
 WITHIN["parkinsonhw"] = "f1_within_descriptor_clean"
 
 
+#: Where the ParkinsonHW sub-cohort restriction is justified. The floor section carries the
+#: measurement; without it the corpus subsection carries the capture-metadata argument, so the
+#: restricted build points there and no caption is left with a dangling reference.
+WHY_SUBCOHORT = {True: "sec:floor", False: "sec:parkinsonhw"}
+
+
 def tabular(
     header: list[str],
     rows: list[list[str]],
@@ -188,7 +194,7 @@ def counts_of(cohort_name: str) -> tuple[str, str]:
     return f"{info['participants']} ({split})", str(info["recordings"])
 
 
-def cohorts_table() -> str:
+def cohorts_table(with_floor: bool = True) -> str:
     rows = []
     for name in COHORT_ORDER:
         title, instrument, channels, shape, _ = DESCRIPTION[name]
@@ -206,12 +212,20 @@ def cohorts_table() -> str:
         "character pairs its protocol declares; the 20-class problem of \\cref{sec:results} "
         "uses all $2{,}858$ recordings. $^{\\dagger}$ParkinsonHW is reported on the only "
         "sub-cohort its acquisition artefact leaves usable --- 36 patients from the second "
-        "release plus the 15 controls, of 76 --- and \\cref{sec:floor} explains why.",
+        "release plus the 15 controls, of 76 --- and \\cref{" + WHY_SUBCOHORT[with_floor] + "} explains why.",
         "tab:cohorts",
     )
 
 
-def headline_table() -> str:
+def headline_table(with_floor: bool = True) -> str:
+    """The headline table, with or without the two acquisition-floor columns.
+
+    ``with_floor=False`` builds the table for ``main-restricted.tex``, the version of the paper
+    that leaves the floor experiment out entirely. The rows are the same run and the same
+    numbers; only the floor and $\\Delta_\\phi$ columns are absent, so the two documents can
+    never disagree about a score.
+    """
+
     rows = []
     for name in ORDER:
         step, floor_step = SOURCE[name]
@@ -221,38 +235,44 @@ def headline_table() -> str:
         static = score(confirmation, "lpq_static")
         best = best_minimap(confirmation)
         kinematic = score(confirmation, "kinematic83")
-        floor = score(summary(name, floor_step), "capture_artifact")
         gain = None if best is None or static is None else best - static
-        margin = None if best is None or floor is None else best - floor
         within, _ = within_margin(name, best_minimap_arm(confirmation))
-        rows.append(
-            [
-                DESCRIPTION[name][0],
-                fmt(static),
-                fmt(best),
-                signed(gain),
-                signed(within),
-                fmt(kinematic),
-                fmt(floor),
-                signed(margin),
-            ]
-        )
-    return tabular(
-        ["cohort", "static", "minimap", "$\\Delta$", "$\\Delta_w$", "kinem.", "floor",
-         "$\\Delta_\\phi$"],
-        rows,
-        "lrrrrrrr",
+        cells = [
+            DESCRIPTION[name][0],
+            fmt(static),
+            fmt(best),
+            signed(gain),
+            signed(within),
+            fmt(kinematic),
+        ]
+        if with_floor:
+            floor = score(summary(name, floor_step), "capture_artifact")
+            margin = None if best is None or floor is None else best - floor
+            cells += [fmt(floor), signed(margin)]
+        rows.append(cells)
+
+    header = ["cohort", "static", "minimap", "$\\Delta$", "$\\Delta_w$", "kinem."]
+    spec = "lrrrrr"
+    caption = (
         "Macro F1 at the unit level on the confirmation splits, which no model or encoding choice "
         "ever saw. $\\Delta$ is the best minimap arm over the LPQ static trace --- the comparison "
         "every experiment here was built on --- and where the best arm is the ResNet18 one it "
         "also changes descriptor. $\\Delta_w$ is that same arm against the bare trace under its "
         "\\emph{own} descriptor (\\cref{tab:within}), the part of $\\Delta$ attributable to the "
         "encoding. \\emph{kinem.} is the 83 kinematic and pressure attributes from the same "
-        "signals; \\emph{floor} is the two-number acquisition classifier of \\cref{sec:floor}, "
-        "which contains no handwriting. $\\Delta_\\phi$, the margin over that floor, is the "
-        "quantity that carries evidence: the score alone does not.",
-        "tab:headline",
+        "signals"
     )
+    if with_floor:
+        header += ["floor", "$\\Delta_\\phi$"]
+        spec = "lrrrrrrr"
+        caption += (
+            "; \\emph{floor} is the two-number acquisition classifier of \\cref{sec:floor}, "
+            "which contains no handwriting. $\\Delta_\\phi$, the margin over that floor, is the "
+            "quantity that carries evidence: the score alone does not."
+        )
+    else:
+        caption += "."
+    return tabular(header, rows, spec, caption, "tab:headline")
 
 
 def within_table() -> str:
@@ -401,7 +421,8 @@ def signature_table() -> str:
         "lrrr",
         "SVC2004 skilled-forgery verification, writer-independent, single held-out split. "
         "Reported apart from \\cref{tab:headline} because this cohort has no participant "
-        "endpoint and no acquisition floor: a forger and a genuine signer are not two groups of "
+        "endpoint\\iffloor{} and no acquisition floor\\fi: a forger and a genuine signer are not "
+        "two groups of "
         "people. It is the cleanest case of a label the shape cannot carry, since the forgery "
         "copies the shape on purpose, and the static trace sits at chance while every encoding "
         "that carries a signal scores above it. A single split carries no interval, so the "
@@ -423,7 +444,7 @@ SPLIT_NOISE["parkinsonhw"] = "parkinsonhw-clean"
 DESCRIPTOR_OF = {"lpq_selected": "LPQ", "resnet18_selected": "ResNet18"}
 
 
-def splitnoise_table() -> str:
+def splitnoise_table(with_floor: bool = True) -> str:
     path = ROOT / "runs" / "addendum_g_table.csv"
     if not path.exists():
         return ""
@@ -449,7 +470,7 @@ def splitnoise_table() -> str:
         full = float(frame.loc["parkinsonhw", "half_width"])
     extra = (
         f" $^{{\\dagger}}$As in \\cref{{tab:headline}}, \\textsc{{ParkinsonHW}} is read on its "
-        f"clean sub-cohort; the full release, which \\cref{{sec:floor}} excludes, measures "
+        f"clean sub-cohort; the full release, which \\cref{{{WHY_SUBCOHORT[with_floor]}}} excludes, measures "
         f"{full:.3f}." if full is not None else ""
     )
     return tabular(
@@ -520,8 +541,12 @@ def withinseeds_table() -> str:
         "quantity to read. Under the backbone the margin stays inside $\\pm 0.03$ on the two "
         "cohorts the decomposition was claimed for, and leaves it in opposite directions on "
         "\\textsc{PaHaW} ($+0.035$, positive under all twenty partitions) and "
-        "\\textsc{Drot\\'ar--Dobe\\v{s}} ($-0.042$, negative under all twenty), both cohorts "
-        "whose every arm sits at or below its acquisition floor. Hypotheses, thresholds and the "
+        "\\textsc{Drot\\'ar--Dobe\\v{s}} ($-0.042$, negative under all twenty), "
+        # The restricted paper has no floor to name, so the clause switches inside the caption
+        # rather than through a second generated file: only this one phrase differs.
+        "\\iffloor both cohorts whose every arm sits at or below its acquisition floor"
+        "\\else both cohorts where no arm beats the explicit kinematic baseline\\fi. "
+        "Hypotheses, thresholds and the "
         "order of execution were fixed before the run.",
         "tab:withinseeds",
         groups=(
@@ -590,8 +615,12 @@ def across_table() -> str:
     )
 
 
-def pooled_table() -> str:
-    """Addendum H, pooled: the random-effects summary, its heterogeneity, and the moderator."""
+def pooled_table(with_floor: bool = True) -> str:
+    """Addendum H, pooled: the random-effects summary, its heterogeneity, and the moderator.
+
+    ``with_floor=False`` keeps only the rows that pool all six cohorts, because the other two
+    are defined by a floor the restricted paper never introduces.
+    """
 
     path = ACROSS / "pooled.csv"
     if not path.exists():
@@ -605,9 +634,13 @@ def pooled_table() -> str:
         "resnet18:all six": "ResNet18, all six",
         "resnet18:above floor": "ResNet18, above the floor",
     }
+    wanted = ("lpq:all six", "lpq:all six, seed weights", "lpq:above floor",
+              "lpq:above floor, seed weights", "resnet18:all six", "resnet18:above floor")
+    if not with_floor:
+        # The restricted paper has no floor, so the subsets defined by it cannot be named there.
+        wanted = ("lpq:all six", "lpq:all six, seed weights", "resnet18:all six")
     rows = []
-    for key in ("lpq:all six", "lpq:all six, seed weights", "lpq:above floor",
-                "lpq:above floor, seed weights", "resnet18:all six", "resnet18:above floor"):
+    for key in wanted:
         row = frame[frame["set"] == key]
         if not len(row):
             continue
@@ -633,10 +666,16 @@ def pooled_table() -> str:
         "$\\hat\\tau$ is the between-cohort standard deviation and the last column is the "
         "prediction interval for a new cohort. The declared threshold was $\\hat\\tau \\ge 0.03$ "
         "with $I^2 \\ge 50\\,\\%$: the LPQ rows meet it and the backbone rows do not, so under a "
-        "frozen ImageNet descriptor the six cohorts are \\emph{one} effect and above the floor "
-        "that effect is $+0.001$. \\emph{DL} is DerSimonian--Laird beside the declared estimator, "
-        "printed because on the first and third rows the $\\hat\\tau$ arm of that threshold is met "
-        "by REML and not by DL, so those two verdicts rest on an estimator choice made in advance; "
+        "frozen ImageNet descriptor the six cohorts are \\emph{one} effect"
+        + (" and above the floor that effect is $+0.001$" if with_floor else "")
+        + ". \\emph{DL} is DerSimonian--Laird beside the declared estimator, printed because on "
+        # Row positions, so the restricted table (which drops the two above-the-floor rows) must
+        # not inherit a sentence that points at a row it no longer has.
+        + ("the first and third rows" if with_floor else "the first row")
+        + " the $\\hat\\tau$ arm of that threshold is met "
+        "by REML and not by DL, so "
+        + ("those two verdicts rest" if with_floor else "that verdict rests")
+        + " on an estimator choice made in advance; "
         "$I^2$ and $Q$ do not depend on it, and they are what the conclusion rests on. "
         "The moderator of \\cref{sec:when} --- whether the task fixes the figure --- is worth "
         f"${moderator['coefficient']:+.3f}$ and leaves ${moderator['tau_residual']:.3f}$ of the "
@@ -896,7 +935,7 @@ def screening_table() -> str:
             + tabular(["stage", "corpora"], rows, "lr", caption, "tab:funnel", width="tight"))
 
 
-def tasks_table() -> str:
+def tasks_table(with_floor: bool = True) -> str:
     """The slot inventory, counted from the run rather than written out."""
 
     path = TASKS / "per_slot.csv"
@@ -929,7 +968,7 @@ def tasks_table() -> str:
         "shape; \\emph{informative} counts slots in which the produced shape varies with the "
         "content. The assignment rule is fixed in \\cref{sec:tasks} and was applied before any "
         "task-level metric. ParkinsonHW is listed on the sub-cohort its acquisition artefact "
-        "leaves usable (\\cref{sec:floor}); its third acquisition block is excluded for the "
+        "leaves usable (\\cref{" + WHY_SUBCOHORT[with_floor] + "}); its third acquisition block is excluded for the "
         "reason given in \\cref{sec:parkinsonhw}. Drot\\'ar--Dobe\\v{s} contributes a single slot "
         "because its released recordings carry no task boundaries (\\cref{sec:drotar}). "
         "$^{\\dagger}$the clean sub-cohort, as everywhere in this paper."
@@ -960,6 +999,12 @@ def main() -> None:
         ("signature", signature_table),
         ("splitnoise", splitnoise_table),
         ("withinseeds", withinseeds_table),
+        # For main-restricted.tex, which leaves the acquisition floor out of the paper entirely.
+        ("cohorts-restricted", lambda: cohorts_table(with_floor=False)),
+        ("splitnoise-restricted", lambda: splitnoise_table(with_floor=False)),
+        ("tasks-restricted", lambda: tasks_table(with_floor=False)),
+        ("headline-restricted", lambda: headline_table(with_floor=False)),
+        ("pooled-restricted", lambda: pooled_table(with_floor=False)),
     ):
         text = builder()
         if not text:
