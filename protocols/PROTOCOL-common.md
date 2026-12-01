@@ -2084,3 +2084,144 @@ Each was registered before it ran, each had a bar fixed in advance, and no bar w
 acquisition floor is not a limitation of the descriptor, of the training, or of the amount of data;
 it is a property of these corpora. That is the paper's claim, and the exploratory phase was the
 attempt to break it. No further exploratory arm runs without a new dated addendum.
+
+---
+
+# Addendum M — the decomposition on twenty seeds instead of one (fixed 2026-12-01, before M1 or M2 was run)
+
+Written before either run and before the quantity of M1 was extracted. What already exists, and
+what each half of this addendum does and does not add, is set out below so that the declaration
+cannot be read as fitted to an answer.
+
+## Why there is a confirmatory addendum after the exploratory phase closed
+
+The closure of addendum L ended the exploratory phase: three reviewer objections answered, three
+bars missed, the acquisition floor left standing. Nothing in that phase touched the paper's positive
+claim, and this addendum is about that claim rather than about the floor.
+
+The paper's one positive statement about the encoding is the **within-descriptor margin under LPQ**:
+addendum F measured +0.086 on the clean ParkinsonHW sub-cohort and +0.109 on Zhu, both above the
+±0.03 split noise addendum G measured, and the abstract states that range rather than the
+across-descriptor Δ. The paper's central *negative* statement about the encoding is addendum F's H9:
+the within-backbone margin is inside ±0.03, so most of Δ is a change of descriptor rather than of
+painted channel.
+
+**Both rest on a single draw of the confirmation partition.** This project's own rule is that no
+gain counts without repetition under fresh seeds (project rules, rule 3), and the rule has been
+applied to the exploratory arms and not yet to the two numbers the manuscript leans on. That is the
+asymmetry this addendum removes.
+
+## What already exists, stated before anything is read
+
+Addendum G built **twenty fresh master seeds**, 20270101 to 20270120, for every cohort, and ran four
+arms under each: `lpq_static`, `lpq_selected`, `kinematic83`, `resnet18_selected`. Those runs are in
+`runs/<cohort>/g1_split_noise/<seed>/` and for the clean sub-cohort in
+`runs/parkinsonhw/g1_split_noise_clean/<seed>/`.
+
+Two consequences, both checked in the code before this was written:
+
+1. **Δ_w under LPQ is already computed on twenty fresh seeds in every cohort**, because both arms it
+   needs were in addendum G's arm list. It has never been read out. `g2_split_noise_report.py`
+   reduces each cohort to its own *reported* arm minus `lpq_static`, and for four of its seven rows
+   that reported arm is `resnet18_selected` — an across-descriptor Δ, not the within-LPQ margin. The
+   per-seed `summary.csv` files hold the quantity; no script has ever taken it.
+2. **Δ_w under the backbone is not available on any fresh seed**, because `resnet18_static` was not
+   among addendum G's four arms. It exists on the confirmation partition alone, from addendum F.
+
+## M1 — a declared reading, not an experiment
+
+M1 extracts `lpq_selected − lpq_static` per cohort per seed from the runs named above and reports
+its mean, standard deviation and 5th–95th percentile across the twenty seeds, beside addendum F's
+single confirmation-partition value.
+
+**This is pre-registration of an analysis, not of an experiment, and the difference is stated rather
+than blurred.** The runs pre-exist and could in principle have been inspected before this was
+written; they were not, and the only guarantee offered is the commit order — this addendum is
+committed before the extraction script is written. A reader who declines that guarantee should treat
+M1 as exploratory, and the manuscript will not cite M1 as a pre-registered test.
+
+## M2 — the run, which is what the compute buys
+
+M2 adds **one arm, `resnet18_static`**, to the twenty seed partitions addendum G already built, in
+every cohort, through `h5_competitive.run` and the clean sub-cohort's own evaluator, exactly as
+addendum F ran it on the confirmation partition.
+
+Nothing is rendered, no feature is extracted, no descriptor is introduced and no partition is built:
+`V0_static_resnet18` exists for every cohort from `h4_baseline_features.py`, and the seed files
+exist from addendum G. The only new thing is the pairing of an existing arm with existing
+partitions.
+
+**Addendum F's stop rule is not engaged, and the reading is declared here rather than argued later.**
+That stop rule forbids a new encoding, a new geometry, a new backbone or a re-rendering to rescue
+the number. M2 introduces none of the four. It cannot rescue anything either: adding seeds to an arm
+can only confirm an interval or widen it, and the direction that would favour the method — a
+within-backbone margin above +0.03 — is declared below as an outcome that forces the manuscript's
+decomposition to be **re-reported**, not as a win.
+
+No run of this addendum opens `splits/confirmation.json`. The guard addendum K installed applies
+unchanged, and `tests/test_addendum_k_guard.py` covers it.
+
+## Order of execution, fixed so that truncation cannot be selective
+
+**Seed-major.** Seed 20270101 across all six cohorts and the clean sub-cohort, then 20270102, and so
+on in ascending order. At any moment the run is stopped, every cohort has the same number of
+completed seeds, so a truncated M2 is balanced by construction rather than by choice.
+
+**Minimum for a reading: five seeds.** Below that, no M2 number is reported at all, for any cohort.
+The number of completed seeds is printed in the result table and travels with any figure quoted from
+it.
+
+## H22, the within-LPQ margin under fresh seeds, with its direction
+
+If the paper's positive claim is a property of these cohorts rather than of one partition, then over
+the completed seeds the **mean Δ_w(LPQ) stays above +0.03 on the clean ParkinsonHW sub-cohort and on
+Zhu**, and stays inside ±0.03 on Drotár–Dobeš, PaHaW, DiaGraMo and Character Trajectories.
+
+## H23, the alternative to H22, with equal standing
+
+The mean Δ_w(LPQ) falls inside ±0.03 on either decisive cohort. Then addendum F's +0.086 or +0.109
+is a single-draw result, the abstract may not state it as the encoding effect, and the manuscript
+reports the seed interval in its place.
+
+A third outcome is named in advance so that it cannot be presented as a discovery: **a null cohort
+rising above +0.03.** That would mean the per-cohort reading of Δ_w is seed-sensitive in both
+directions, and it is reported as weakening every per-cohort Δ_w statement in the paper, including
+the two favourable ones — not as a new positive result on that cohort.
+
+## H24, the within-backbone margin under fresh seeds, which is F1's H9 with twenty draws
+
+If addendum F's H9 holds as a property of the cohorts, then over the completed seeds the **mean
+Δ_w(ResNet18) is inside ±0.03 in all six cohorts**, as its single confirmation draw was (+0.014,
+−0.014, −0.011, −0.063, +0.011, +0.001).
+
+## H25, the alternative to H24
+
+On at least one cohort the mean Δ_w(ResNet18) is **above +0.03**. Then F1's single draw understated
+the encoding effect under the backbone, H9 does not hold as stated for that cohort, and the
+manuscript's decomposition is re-reported with the seed interval and with H9 restricted to the
+cohorts where it survives. This outcome is more favourable to the method than the published one and
+is declared with the same standing as H24, before the run, for exactly that reason.
+
+The band between ±0.03 and the thresholds named is declared ambiguous in advance; a result there is
+reported as neither.
+
+## What is reported, whichever way it comes out
+
+A single table, `runs/addendum_m_table.csv`, with one row per cohort: the completed seed count, and
+for each of Δ_w(LPQ) and Δ_w(ResNet18) the seed mean, standard deviation, 5th and 95th percentile,
+and addendum F's confirmation-partition value beside them. The paper quotes the seed interval, not
+the point, for any per-cohort margin it states.
+
+## Stop rule, written before the first run
+
+M2 closes at **08:00 on 2026-12-01**. What has completed by then is what there is, read under the
+five-seed minimum above. No arm, cohort, seed or comparison is added to this addendum after a number
+from it has been seen; an extension is a new dated addendum.
+
+## Declared limitation
+
+Twenty seeds of the same design over the same participants bound **split sensitivity**, not
+generalisation. A margin that survives twenty partitions of ParkinsonHW is still a margin measured
+on those participants, with that cohort's acquisition channel, under that task set. Nothing in this
+addendum speaks to transfer, which addendum L measured and found absent, and nothing in it raises
+any cohort above its acquisition floor, which no addendum of this project has done.
