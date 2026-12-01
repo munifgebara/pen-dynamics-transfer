@@ -1976,3 +1976,111 @@ explained afterwards. It is checked rather than asserted in prose:
 reads a real Zhu render and requires plane 0 to be identical to K2's, the signal planes to be zero
 off the support, and on the support to be at or above K2's `ink * signal` and strictly above it
 somewhere — the last clause because two arms that produce the same array are one arm.
+
+## Addendum L closed, and the exploratory phase with it (2026-12-01, 00:58)
+
+The stop rule of addendum L set 08:00 on 2026-12-01 and said that what had run by then was what
+there was. All three arms finished at 00:58, seven hours inside the rule, on all six targets. The
+phase is therefore closed complete rather than truncated, and nothing below is a partial reading.
+
+| cohort | floor | K1 static | K2 stack | L1 zero-shot | L1 AUC | L2 pretrained | L3 clean | L2−K1 | L3−K2 |
+|---|---|---|---|---|---|---|---|---|---|
+| zhu | 0.4727 | 0.8827 | 0.8754 | 0.5695 | 0.8071 | 0.8064 | 0.8723 | −0.0763 | −0.0031 |
+| drotar | 0.9292 | 0.7688 | 0.7964 | 0.3220 | 0.6118 | 0.7602 | 0.8155 | −0.0086 | +0.0191 |
+| parkinsonhw_clean | 0.6655 | 0.8647 | 0.8772 | 0.5149 | 0.6630 | 0.8768 | 0.8605 | +0.0121 | −0.0167 |
+| chartraj | 0.5012 | 0.9910 | 0.9927 | 0.4071 | 0.4556 | 0.9920 | 0.9906 | +0.0010 | −0.0021 |
+| pahaw | 0.6424 | 0.5453 | 0.5171 | 0.3304 | 0.5853 | 0.5393 | 0.5630 | −0.0060 | +0.0459 |
+| diagramo | 0.4528 | 0.6932 | 0.6849 | 0.3636 | 0.6650 | 0.6799 | 0.6974 | −0.0133 | +0.0125 |
+
+### L1 — filed as measured, which is what "descriptive" obliged
+
+L1 carried no bar, and the two numbers were declared together before the run precisely so that the
+flattering one could not be chosen afterwards. Both are now on the record.
+
+Macro F1 at the uncalibrated threshold is **below the acquisition floor in all six cohorts**, and in
+drotar, pahaw and diagramo the confidence interval has zero width — one class predicted for every
+participant. The companion AUC is the reason that declaration was made: between 0.585 and 0.807 in
+the five impairment targets, so **the ordering does carry something across corpora even where the
+decision rule collapses from prior shift alone**. The two numbers disagree, and the protocol's only
+defence against reporting whichever suits the argument was to name both in advance; it held.
+
+Zhu's 0.8071 is the largest, and the reading written when it was the only cohort in hand — that it
+was "a real finding" — does not survive the other five. It is the best of six, it is not reproduced
+by any other target, and the per-cohort spread is wide enough that the maximum of six draws is not
+evidence of a transferable signature.
+
+Character Trajectories gives the one number below chance: **AUC 0.4556**. Its label is character
+identity, which is why addendum L excluded it as a *source* while keeping it a target. Transfer into
+it ran slightly the wrong way, which is the exclusion confirmed by measurement rather than by
+argument.
+
+### L2 — the bar, cleared in zero cohorts
+
+The declared bar was +0.05 participant macro F1 over K1 in at least two cohorts. **Cleared in zero.**
+Five of the six differences sit inside the ±0.03 split noise that addendum G measured; the one that
+leaves it leaves it downwards, −0.0763 on Zhu, where initialising from five pooled corpora is
+actively worse than initialising from ImageNet. No fresh-seed reproduction was run, because the bar
+was not met on the first set and the stop rule made reproduction conditional on meeting it.
+
+### L3 — and a gap in the addendum, declared as a gap
+
+Addendum L declared L3's input, its eligibility condition and, in L-note 1, its treatment off the ink
+support. It **did not declare a bar for L3.** That is an omission in the addendum, not a licence to
+pick one now, so it is recorded as one.
+
+Read under the only form this project has used, the K bar applied to L3's own comparator (+0.05 over
+K2 in at least two cohorts), L3 clears in **zero**: the maximum is +0.0459 on PaHaW, a single cohort
+and under the threshold. That reading is stated here as a reading. The honest summary is narrower and
+does not depend on it: removing the ink-density multiplication moves the stack by between −0.017 and
++0.046, which is the span of split noise, and it moves no cohort across its floor.
+
+PaHaW's +0.0459 is the one number in addendum L that a fresh-seed run could have been about. It is
+not run, and it is left unrun rather than run now, because a +0.046 picked out as the maximum of six
+after the fact is the search this protocol exists to prevent. An addendum that wants it must declare
+it as a hypothesis before it runs.
+
+### The second trigger — not fired
+
+No cohort crosses its acquisition floor where it did not before. PaHaW's best L arm is 0.5630 against
+a floor of 0.6424; Drotar-Dobes's is 0.8155 against 0.9292. The floor guard is not breached, so the
+result that addendum L named in advance as "this project's most interesting result" did not occur,
+and the floor stands.
+
+### What enters the manuscript, and what does not
+
+No arm of addendum L enters the tables of record, the pooled estimates, the hypothesis ledger or the
+acquisition-floor comparison. Nothing from this addendum touched `splits/confirmation.json`; the
+guard that addendum K installed held for every run, and `tests/test_addendum_k_guard.py` still passes.
+
+The manuscript may take these two sentences, bounded as written:
+
+> Pooling the five impairment corpora into a single pretraining set and transferring to a held-out
+> cohort did not lift any cohort above its acquisition floor: zero-shot transfer fell below the floor
+> in all six targets, and pretraining before fine-tuning changed participant macro F1 by between
+> −0.076 and +0.012, within the split-to-split variation of the protocol.
+
+> Participant-level ROC AUC between 0.59 and 0.81 in the five impairment targets indicates that some
+> cross-corpus ordering survives even where an uncalibrated decision rule does not, so the negative
+> result bounds the usefulness of naive pooling rather than denying a transferable signature.
+
+The limitation declared before the run applies to both and must travel with them: pooling an
+impairment endpoint across Parkinson's disease, dysgraphia and handwriting difficulty treats three
+conditions as one target. A negative L1 does not separate "no transferable signature" from "three
+incompatible endpoints pooled into one", and the manuscript may not present it as the first.
+
+### The exploratory phase closes here
+
+Three addenda, three reviewer objections, answered by measurement:
+
+- **J** — the floor is an artefact of a weak descriptor. A 2024 self-supervised backbone lifts the
+  bare trace in all six cohorts and none clears its floor. ρ = −0.19 between LPQ and DINOv2 slot
+  margins: the per-slot margin is a property of the task–descriptor pair, not of the task.
+- **K** — nobody trained anything. A fine-tuned recipe missed a pre-declared bar in all six cohorts
+  and fell below the frozen descriptor in five.
+- **L** — the corpora were never used together. Pooling five corpora lifts no cohort above its floor,
+  and on the cohort with the most headroom it is worse than ImageNet.
+
+Each was registered before it ran, each had a bar fixed in advance, and no bar was met. The
+acquisition floor is not a limitation of the descriptor, of the training, or of the amount of data;
+it is a property of these corpora. That is the paper's claim, and the exploratory phase was the
+attempt to break it. No further exploratory arm runs without a new dated addendum.
