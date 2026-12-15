@@ -2329,3 +2329,20 @@ comparison enters this addendum; an extension is a new dated addendum.
 Twenty seeds of the same design over the same participants bound split sensitivity, not
 generalisation. A margin that survives twenty partitions of ParkinsonHW is still a margin measured
 on those participants, with that cohort's acquisition channel, under that task set.
+
+## L-correction 1 — "below the floor in all six" is wrong for Zhu (written 2026-12-15, while the manuscript was taking the sentence)
+
+The closure of addendum L above reads, twice, that L1's macro F1 at the uncalibrated threshold is
+below the acquisition floor **in all six cohorts**, and the second of the two sentences it authorises
+the manuscript to take repeats it. Checked against `runs/addendum_l_report.json` while that sentence
+was being written into the paper: it is below in **five** of the six. **Zhu is above its own floor**,
+0.5695 against 0.4727, by 0.097. Zhu's floor is the lowest in the study — both probe features are
+constant in that release, so the probe is at chance by construction — which is why the exception is
+there and why it says nothing in favour of the transfer.
+
+The closure text above is **not rewritten**, because what an addendum recorded on the night it closed
+is the record. This note is the correction, dated, and the manuscript carries the corrected count:
+five of six, with Zhu named as the exception. Nothing else in the closure moves — L1 is still below
+every frozen arm in all six targets, the bar was still cleared in zero cohorts, the second trigger
+still did not fire, and `floor_crossings` is still empty, since no cohort crosses a floor it did not
+already clear with K1.

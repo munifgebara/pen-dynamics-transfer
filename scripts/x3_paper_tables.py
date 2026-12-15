@@ -982,6 +982,131 @@ def tasks_table(with_floor: bool = True) -> str:
         width="tight",
     )
 
+
+#: Addenda J, K and L each write one JSON report for the whole layer, because none of their
+#: quantities belongs to a single cohort. The row keys are the addenda's own, which are the ones
+#: ``ACROSS_KEY`` already maps to.
+def addendum_report(letter: str) -> dict[str, dict] | None:
+    path = ROOT / "runs" / f"addendum_{letter}_report.json"
+    if not path.exists():
+        return None
+    rows = load_json(path).get("per_cohort", [])
+    return {str(row["cohort"]): row for row in rows}
+
+
+def backbone_table() -> str:
+    """Addendum J: a 2024 self-supervised descriptor beside the two the study already had.
+
+    One backbone, named in the addendum before any image was embedded, on the images and the
+    confirmation splits that already existed. The two ``*_open`` columns belong to correction
+    J-2 and exist for H18 alone; they enter no other quantity in the paper.
+    """
+
+    rows_by_cohort = addendum_report("j")
+    if not rows_by_cohort:
+        return ""
+    rows = []
+    for name in ORDER:
+        row = rows_by_cohort.get(ACROSS_KEY[name])
+        if row is None:
+            continue
+        rows.append([
+            DESCRIPTION[name][0],
+            fmt(row["lpq_static"]), fmt(row["resnet18_static"]), fmt(row["dinov2_static"]),
+            signed(row["dw_lpq"]), signed(row["dw_resnet18"]), signed(row["dw_dinov2"]),
+            f"{row['open_lpq']:.2f}", f"{row['open_dinov2']:.2f}",
+        ])
+    if not rows:
+        return ""
+    return tabular(
+        ["cohort", "LPQ", "ResNet18", "DINOv2", "LPQ", "ResNet18", "DINOv2", "LPQ", "DINOv2"],
+        rows,
+        "lrrrrrrrr",
+        "Three descriptors on the same images and the same confirmation splits (Addendum J). The "
+        "first three columns are the bare trace described by each descriptor; the next three are "
+        "that descriptor's own minimap margin $\\Delta_w$, so each is a within-descriptor "
+        "quantity and none of them changes the features. The last two are the share of the "
+        "twenty-five outer folds in which the inner selection did \\emph{not} choose the bare "
+        "trace once the bare trace is admitted as a candidate --- the \\texttt{*\\_open} arms of "
+        "correction J-2, which exist for that one comparison and enter nothing else here. "
+        "The backbone was fixed in the addendum before any image was embedded --- DINOv2 "
+        "ViT-B/14, final-layer CLS token, no fine-tuning, no layer or resolution search, the "
+        "ResNet18 arm's own resampler and the same logistic head and nested "
+        "cross-validation \\citep{oquab2024dinov2} --- and the images and partitions are the ones "
+        "that already existed, so this layer re-describes and does not re-render or re-split. "
+        "$^{\\dagger}$the clean sub-cohort, as everywhere in this paper.",
+        "tab:backbone",
+        groups=(
+            " & \\multicolumn{3}{c}{bare trace} & \\multicolumn{3}{c}{$\\Delta_w$} "
+            "& \\multicolumn{2}{c}{minimap chosen} \\\\\n"
+            "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-9}\n"
+        ),
+        width="tight",
+    )
+
+
+def training_table() -> str:
+    """Addenda K and L: the exploratory training phase, which supports no claim in the paper.
+
+    Screening splits throughout, by the partition rule both addenda declared; the confirmation
+    partition was never opened by any script of either layer. The bars were fixed before the
+    first fit and neither was met, which is the only reason these rows are reportable at all.
+    """
+
+    k_rows = addendum_report("k")
+    l_rows = addendum_report("l")
+    if not k_rows or not l_rows:
+        return ""
+    rows = []
+    for name in ORDER:
+        key = ACROSS_KEY[name]
+        k_row, l_row = k_rows.get(key), l_rows.get(key)
+        if k_row is None or l_row is None:
+            continue
+        rows.append([
+            DESCRIPTION[name][0],
+            fmt(k_row["k1_static"]), fmt(k_row["k2_stack"]),
+            fmt(l_row["l1_zeroshot"]), fmt(l_row["l1_auc"]),
+            fmt(l_row["l2_pretrained"]), fmt(l_row["l3_clean"]),
+            signed(l_row["l2_pretrained"] - k_row["k1_static"]),
+            signed(l_row["l3_clean"] - k_row["k2_stack"]),
+        ])
+    if not rows:
+        return ""
+    return tabular(
+        ["cohort", "K1 trace", "K2 stack", "F1", "AUC", "L2", "L3", "L2 $-$ K1", "L3 $-$ K2"],
+        rows,
+        "lrrrrrrrr",
+        "The exploratory training phase (Addenda K and L), participant macro F1 on the "
+        "\\emph{screening} splits. K1 fine-tunes an ImageNet ResNet18 end to end on the bare "
+        "trace in one fixed recipe with no hyperparameter search; K2 replaces the three-channel "
+        "colour encoding by one ink plane plus one plane per available signal; L1 applies a "
+        "checkpoint pretrained on the other impairment corpora to the held-out one with no "
+        "fine-tuning and no calibration; L2 fine-tunes from that checkpoint instead of from "
+        "ImageNet; L3 is K2 with the signal masked to the ink support instead of multiplied by "
+        "its density. Both addenda declared the same bar before the first fit --- $+0.05$ "
+        "participant macro F1 over K1, in at least two cohorts, reproduced on fresh exploratory "
+        "seeds --- and \\textbf{it was met in none}, so no arm of this phase enters any pooled "
+        "estimate, hypothesis ledger\\iffloor{} or floor comparison\\fi{} in this paper. These "
+        "numbers are not comparable cell by cell with "
+        "\\cref{tab:headline,tab:within,tab:backbone}: those are the confirmation partition, "
+        "which no script of this phase opened, and these fit one network per outer fold over all "
+        "of a participant's tasks at once rather than one classifier per task. L1's companion "
+        "AUC was declared beside its macro F1 before the run, because a decision rule at an "
+        "uncalibrated threshold can collapse from prior shift alone. "
+        "$^{\\dagger}$the clean sub-cohort, as everywhere in this paper.",
+        "tab:training",
+        groups=(
+            " & \\multicolumn{2}{c}{fine-tuned, per corpus} "
+            "& \\multicolumn{2}{c}{L1 zero-shot} "
+            "& \\multicolumn{2}{c}{pretrained on the others} "
+            "& \\multicolumn{2}{c}{against its baseline} \\\\\n"
+            "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-9}\n"
+        ),
+        width="tight",
+    )
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     for name, builder in (
@@ -999,6 +1124,8 @@ def main() -> None:
         ("signature", signature_table),
         ("splitnoise", splitnoise_table),
         ("withinseeds", withinseeds_table),
+        ("backbone", backbone_table),
+        ("training", training_table),
         # For main-restricted.tex, which leaves the acquisition floor out of the paper entirely.
         ("cohorts-restricted", lambda: cohorts_table(with_floor=False)),
         ("splitnoise-restricted", lambda: splitnoise_table(with_floor=False)),
