@@ -217,106 +217,52 @@ def cohorts_table(with_floor: bool = True) -> str:
     )
 
 
-def headline_table(with_floor: bool = True) -> str:
-    """The headline table, with or without the two acquisition-floor columns.
+def headline_table() -> str:
+    """The paper's one comparison: the selected minimap against the static image under LPQ.
 
-    ``with_floor=False`` builds the table for ``main-restricted.tex``, the version of the paper
-    that leaves the floor experiment out entirely. The rows are the same run and the same
-    numbers; only the floor and $\\Delta_\\phi$ columns are absent, so the two documents can
-    never disagree about a score.
+    The full study reported the best minimap arm over all descriptors here, which on four cohorts
+    is the frozen backbone, and carried the within-descriptor margin as a side column. This paper
+    asks only the within-descriptor question, so the backbone arm is not a row of this table and
+    the side column has become the column.
     """
 
     rows = []
     for name in ORDER:
-        step, floor_step = SOURCE[name]
+        step, _ = SOURCE[name]
         confirmation = summary(name, step)
         if confirmation is None:
             continue
         static = score(confirmation, "lpq_static")
-        best = best_minimap(confirmation)
-        kinematic = score(confirmation, "kinematic83")
-        gain = None if best is None or static is None else best - static
-        within, _ = within_margin(name, best_minimap_arm(confirmation))
-        cells = [
+        minimap = score(confirmation, "lpq_selected")
+        rows.append([
             DESCRIPTION[name][0],
             fmt(static),
-            fmt(best),
-            signed(gain),
-            signed(within),
-            fmt(kinematic),
-        ]
-        if with_floor:
-            floor = score(summary(name, floor_step), "capture_artifact")
-            margin = None if best is None or floor is None else best - floor
-            cells += [fmt(floor), signed(margin)]
-        rows.append(cells)
-
-    header = ["cohort", "static", "minimap", "$\\Delta$", "$\\Delta_w$", "kinem."]
-    spec = "lrrrrr"
-    caption = (
-        "Macro F1 at the unit level on the confirmation splits, which no model or encoding choice "
-        "ever saw. $\\Delta$ is the best minimap arm over the LPQ static trace --- the comparison "
-        "every experiment here was built on --- and where the best arm is the ResNet18 one it "
-        "also changes descriptor. $\\Delta_w$ is that same arm against the bare trace under its "
-        "\\emph{own} descriptor (\\cref{tab:within}), the part of $\\Delta$ attributable to the "
-        "encoding. \\emph{kinem.} is the 83 kinematic and pressure attributes from the same "
-        "signals"
-    )
-    if with_floor:
-        header += ["floor", "$\\Delta_\\phi$"]
-        spec = "lrrrrrrr"
-        caption += (
-            "; \\emph{floor} is the two-number acquisition classifier of \\cref{sec:floor}, "
-            "which contains no handwriting. $\\Delta_\\phi$, the margin over that floor, is the "
-            "quantity that carries evidence: the score alone does not."
-        )
-    else:
-        caption += "."
-    return tabular(header, rows, spec, caption, "tab:headline")
-
-
-def within_table() -> str:
-    """Addendum F: both descriptors, each with its own bare-trace baseline."""
-
-    rows = []
-    for name in ORDER:
-        frame = summary(name, WITHIN[name])
-        if frame is None:
-            continue
-        lpq_bare, lpq_map = score(frame, "lpq_static"), score(frame, "lpq_selected")
-        res_bare, res_map = score(frame, "resnet18_static"), score(frame, "resnet18_selected")
-        delta = None if None in (lpq_bare, res_bare) else res_bare - lpq_bare
-        rows.append(
-            [
-                DESCRIPTION[name][0],
-                fmt(lpq_bare),
-                fmt(lpq_map),
-                signed(None if None in (lpq_bare, lpq_map) else lpq_map - lpq_bare),
-                fmt(res_bare),
-                fmt(res_map),
-                signed(None if None in (res_bare, res_map) else res_map - res_bare),
-                signed(delta),
-            ]
-        )
+            fmt(minimap),
+            signed(None if None in (static, minimap) else minimap - static),
+            fmt(score(confirmation, "kinematic83")),
+        ])
     return tabular(
-        ["cohort", "static", "minimap", "$\\Delta$", "static", "minimap", "$\\Delta$",
-         "descr."],
+        ["cohort", "static", "minimap", "$\\Delta_{\\mathrm{dyn}}$", "kinem."],
         rows,
-        "lrrrrrrr",
-        "Each descriptor against its own bare trace, on the confirmation splits: the first three "
-        "columns LPQ, the next three the frozen ResNet18, each $\\Delta$ a minimap arm minus the "
-        "static trace \\emph{under the same descriptor and model grid}. \\emph{descr.}\\ is the "
-        "remaining ingredient of the headline margin --- the identical bare trace, read by the "
-        "backbone instead of by LPQ. Only the backbone's static arm is new; the other three "
-        "reproduce \\cref{tab:headline} exactly, on the same splits. Hypotheses, thresholds and "
-        "the cohorts that can decompose into anything were registered before the run "
-        "(addendum~F).",
-        "tab:within",
-        groups=(
-            " & \\multicolumn{3}{c}{LPQ} & \\multicolumn{3}{c}{frozen ResNet18} & \\\\\n"
-            "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}\n"
-        ),
+        "lrrrr",
+        "Participant macro F1 on the confirmation splits, which no model or encoding choice ever "
+        "saw. \\emph{static} is the bare trace and \\emph{minimap} the encoding selected inside "
+        "each training set, both read by the same LPQ descriptor on the same folds, so "
+        "$\\Delta_{\\mathrm{dyn}}$ is attributable to the painted channel and to nothing else. "
+        "\\emph{kinem.}\\ is the 83 kinematic and pressure attributes computed from the same "
+        "signals, a fixed tuple with no per-cohort conditionals; it is the second estimand's "
+        "comparator and not a baseline for the first. These are single-partition draws: "
+        "\\cref{tab:withinseeds} gives the same margins over twenty fresh partitions and "
+        "\\cref{tab:equivalence} reads them against the equivalence margin. "
+        "$^{\\dagger}$\\textsc{ParkinsonHW} is its clean sub-cohort, 36 patients from the second "
+        "release plus the 15 controls, of 76.",
+        "tab:headline",
     )
+
+
+#: ``within_table`` was the full study's side-by-side of LPQ against the frozen backbone. With the
+#: backbone out of scope its LPQ half is ``headline_table`` exactly, so it is not generated here;
+#: git history holds it for the follow-up paper.
 
 
 def controls_table() -> str:
@@ -391,39 +337,35 @@ def controls_table() -> str:
 
 
 def diagramo_table() -> str:
+    """The within-cohort task contrast, under the one descriptor this paper reports."""
+
     names = {"all14": "all 14 tasks", "graphomotor": "graphomotor (10)", "writing": "writing (4)"}
     rows = []
     for key in DIAGRAMO_TASK_SETS:
         step = "e4_confirmation" if key == "all14" else f"e4_{key}"
-        floor_step = "d1_capture_floor" if key == "all14" else f"d1_floor_{key}"
         frame = summary("diagramo", step)
         if frame is None:
             continue
-        floor_frame = summary("diagramo", floor_step)
         static = score(frame, "lpq_static")
-        best = best_minimap(frame)
-        rows.append(
-            [
-                names[key],
-                fmt(static),
-                fmt(score(frame, "lpq_selected")),
-                fmt(score(frame, "resnet18_selected")),
-                signed(None if best is None or static is None else best - static),
-                fmt(score(floor_frame, "capture_artifact")),
-                fmt(score(floor_frame, "acquisition_nuisance")),
-            ]
-        )
+        minimap = score(frame, "lpq_selected")
+        rows.append([
+            names[key],
+            fmt(static),
+            fmt(minimap),
+            signed(None if None in (static, minimap) else minimap - static),
+        ])
     return tabular(
-        ["task set", "static", "LPQ", "ResNet18", "$\\Delta$ best", "floor", "nuisance"],
+        ["task set", "static", "minimap", "$\\Delta_{\\mathrm{dyn}}$"],
         rows,
-        "lrrrrrr",
+        "lrrr",
         "The contrast inside DiaGraMo: the same children, the same tablet, the same session. Ten "
-        "tasks impose the target figure, four do not, and the direction was registered before the "
-        "splits were drawn. It came out backwards, and the \\emph{nuisance} column --- six "
-        "acquisition descriptors, no handwriting in them --- shows why that outcome cannot be "
-        "read as evidence about pen dynamics.",
+        "tasks impose the target figure and four do not, and the direction was registered before "
+        "the splits were drawn. It came out backwards --- the tasks that impose the figure carry "
+        "the smaller margin --- which is one of the two within-cohort results that refuse the "
+        "registered task property. Columns are LPQ throughout, as everywhere in this paper, so "
+        "each row is a margin attributable to the painted channel.",
         "tab:diagramo",
-        width="wide",
+        width="tight",
     )
 
 
@@ -442,7 +384,7 @@ def signature_table() -> str:
         "lrrr",
         "SVC2004 skilled-forgery verification, writer-independent, single held-out split. "
         "Reported apart from \\cref{tab:headline} because this cohort has no participant "
-        "endpoint\\iffloor{} and no acquisition floor\\fi: a forger and a genuine signer are not "
+        "endpoint: a forger and a genuine signer are not "
         "two groups of "
         "people. It is the cleanest case of a label the shape cannot carry, since the forgery "
         "copies the shape on purpose, and the static trace sits at chance while every encoding "
@@ -465,63 +407,19 @@ SPLIT_NOISE["parkinsonhw"] = "parkinsonhw-clean"
 DESCRIPTOR_OF = {"lpq_selected": "LPQ", "resnet18_selected": "ResNet18"}
 
 
-def splitnoise_table(with_floor: bool = True) -> str:
-    path = ROOT / "runs" / "addendum_g_table.csv"
-    if not path.exists():
-        return ""
-    frame = pd.read_csv(path).set_index("cohort")
-    rows, full = [], None
-    for name in ORDER:
-        key = SPLIT_NOISE[name]
-        if key not in frame.index:
-            continue
-        row = frame.loc[key]
-        rows.append([
-            DESCRIPTION[name][0],
-            DESCRIPTOR_OF.get(str(row["arm"]), str(row["arm"])),
-            signed(float(row["reported_delta"])),
-            signed(float(row["seed_mean"])),
-            f"{float(row['seed_sd']):.3f}",
-            f"[{signed(float(row['p05']))}, {signed(float(row['p95']))}]",
-            f"{float(row['half_width']):.3f}",
-        ])
-    if not rows:
-        return ""
-    if "parkinsonhw" in frame.index:
-        full = float(frame.loc["parkinsonhw", "half_width"])
-    extra = (
-        f" $^{{\\dagger}}$As in \\cref{{tab:headline}}, \\textsc{{ParkinsonHW}} is read on its "
-        f"clean sub-cohort; the full release, which \\cref{{{WHY_SUBCOHORT[with_floor]}}} excludes, measures "
-        f"{full:.3f}." if full is not None else ""
-    )
-    return tabular(
-        ["cohort", "descriptor", "reported $\\Delta$", "seed mean", "sd", "5th--95th",
-         "half-width"],
-        rows,
-        "llrrrcr",
-        "Split noise, measured rather than assumed (Addendum G). The confirmation design re-run "
-        "on twenty fresh master seeds per cohort, features reused so that only the fold "
-        "assignment varies, and the minimap arm held at the one that cohort's confirmation "
-        "reported so that no seed can re-select it. \\emph{Half-width} is half the 5th--95th "
-        "interval, which is the quantity the $\\pm 0.03$ band of \\cref{sec:protocol} asserts "
-        "without measuring: it is too narrow on \\textsc{Zhu} and \\textsc{ParkinsonHW} and "
-        "conservative elsewhere, and it tracks the size of the smaller class rather than the "
-        "cohort." + extra + " Two reported margins fall outside their own interval: "
-        "\\textsc{Character Trajectories} above it by $0.001$, which 853 units make almost "
-        "unavoidable, and \\textsc{Drot\\'ar--Dobe\\v{s}} below it by $0.006$, the one case with "
-        "substance. The reported numbers are not replaced by any column here; the rule for "
-        "reading them was fixed before the seeds ran.",
-        "tab:splitnoise",
-        width="wide",
-    )
+#: ``splitnoise_table`` reported each cohort's split-to-split noise on the arm that cohort's
+#: confirmation published, which on four of the six is the frozen backbone. The within-descriptor
+#: equivalent over the same twenty partitions is ``withinseeds_table``, which now carries the
+#: half-width the margin of 0.03 is justified from. Only that one is generated here.
 
 
 def withinseeds_table() -> str:
-    """Addendum M: the within-descriptor margins on twenty seeds instead of one.
+    """Addenda G and M: the within-descriptor margin over twenty fresh partitions.
 
-    \\cref{tab:within} reports one draw of the confirmation partition. This reports the same two
-    quantities across addendum G's twenty fresh master seeds, which is the treatment
-    \\cref{tab:splitnoise} already gives the across-descriptor margin.
+    This is the table the margin of 0.03 is justified from. ``headline_table`` reports one draw of
+    the confirmation partition; here the same quantity is re-measured on twenty fresh master
+    seeds, features reused so that only the fold assignment varies and no seed can re-select the
+    encoding.
     """
 
     path = ROOT / "runs" / "addendum_m_table.csv"
@@ -534,47 +432,38 @@ def withinseeds_table() -> str:
         if key not in frame.index:
             continue
         row = frame.loc[key]
-        cells = [DESCRIPTION[name][0]]
-        for descriptor in ("lpq", "resnet18"):
-            cells += [
-                signed(float(row[f"{descriptor}_confirmation"])),
-                signed(float(row[f"{descriptor}_mean"])),
-                f"[{signed(float(row[f'{descriptor}_p05']))}, "
-                f"{signed(float(row[f'{descriptor}_p95']))}]",
-            ]
-        rows.append(cells)
+        low, high = float(row["lpq_p05"]), float(row["lpq_p95"])
+        rows.append([
+            DESCRIPTION[name][0],
+            signed(float(row["lpq_confirmation"])),
+            signed(float(row["lpq_mean"])),
+            f"{float(row['lpq_sd']):.3f}",
+            f"[{signed(low)}, {signed(high)}]",
+            f"{(high - low) / 2:.3f}",
+        ])
     if not rows:
         return ""
     return tabular(
-        ["cohort", "one draw", "seed mean", "5th--95th", "one draw", "seed mean", "5th--95th"],
+        ["cohort", "one draw", "seed mean", "sd", "5th--95th", "half-width"],
         rows,
-        "lrrcrrc",
-        "The within-descriptor margins of \\cref{tab:within} across twenty fresh master seeds "
-        "(Addendum M), beside the single confirmation draw that \\cref{tab:within} reports. The "
-        "partitions are addendum G's, reused so that only the fold assignment varies; the LPQ "
-        "columns read arms those runs already carried, and only the backbone's static arm was "
-        "added, paired against addendum G's own minimap arm under the identical partition. That "
-        "pairing was checked rather than assumed: across 140 cohort--seed pairs the two runs "
-        "agree on \\texttt{lpq\\_static} to zero. Under LPQ the margin stays above $+0.03$ on "
-        "both cohorts that carry it, so the encoding effect is not an artefact of one partition "
-        "--- but both published values sit above their seed mean, and \\textsc{Zhu}'s $+0.109$ "
-        "lies above its own 95th percentile, so the seed interval rather than the draw is the "
-        "quantity to read. Under the backbone the margin stays inside $\\pm 0.03$ on the two "
-        "cohorts the decomposition was claimed for, and leaves it in opposite directions on "
-        "\\textsc{PaHaW} ($+0.035$, positive under all twenty partitions) and "
-        "\\textsc{Drot\\'ar--Dobe\\v{s}} ($-0.042$, negative under all twenty), "
-        # The restricted paper has no floor to name, so the clause switches inside the caption
-        # rather than through a second generated file: only this one phrase differs.
-        "\\iffloor both cohorts whose every arm sits at or below its acquisition floor"
-        "\\else both cohorts where no arm beats the explicit kinematic baseline\\fi. "
-        "Hypotheses, thresholds and the "
-        "order of execution were fixed before the run.",
+        "lrrrcr",
+        "The within-descriptor margin of \\cref{tab:headline} re-measured on twenty fresh master "
+        "seeds (Addenda G and M). The partitions differ in nothing but the fold assignment: the "
+        "features are reused and the encoding is held at the one that cohort's confirmation "
+        "selected, so no seed can re-pick it. \\emph{half-width} is half the 5th--95th interval, "
+        "and it is the quantity the $\\pm 0.03$ margin of \\cref{sec:protocol} is measured from "
+        "rather than assumed. Here it runs from $0.002$ to $0.046$, too narrow on two cohorts "
+        "and conservative on the rest, which is why one declared value is used everywhere "
+        "instead of each cohort's own; the declared $0.03$ was fixed in advance from addendum G's "
+        "measurement over the arm each cohort's confirmation published, which spanned $0.0021$ to "
+        "$0.0556$, and it has not been re-derived from the narrower range above. The margin stays above $+0.03$ on both cohorts that carry it, so the "
+        "effect is not an artefact of one partition --- but both published draws sit above their "
+        "seed mean, and \\textsc{Zhu}'s $+0.109$ lies above its own 95th percentile, so the seed "
+        "interval and not the draw is the quantity to read. The pairing behind these columns was "
+        "checked rather than assumed: across 140 cohort--seed pairs the runs agree on "
+        "\\texttt{lpq\\_static} to zero. Hypotheses, thresholds and the order of execution were "
+        "fixed before the run.",
         "tab:withinseeds",
-        groups=(
-            " & \\multicolumn{3}{c}{LPQ $\\Delta_w$} "
-            "& \\multicolumn{3}{c}{frozen ResNet18 $\\Delta_w$} \\\\\n"
-            "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}\n"
-        ),
         width="wide",
     )
 
@@ -636,32 +525,21 @@ def across_table() -> str:
     )
 
 
-def pooled_table(with_floor: bool = True) -> str:
+def pooled_table() -> str:
     """Addendum H, pooled: the random-effects summary, its heterogeneity, and the moderator.
 
-    ``with_floor=False`` keeps only the rows that pool all six cohorts, because the other two
-    are defined by a floor the restricted paper never introduces.
+    Only the rows that pool all six cohorts under LPQ. The backbone rows and the above-the-floor
+    subsets belong to questions this paper does not ask, and a subset defined by a floor it never
+    introduces cannot be named here.
     """
 
     path = ACROSS / "pooled.csv"
     if not path.exists():
         return ""
     frame = pd.read_csv(path)
-    label = {
-        "lpq:all six": "LPQ, all six",
-        "lpq:all six, seed weights": "LPQ, all six, seed weights",
-        "lpq:above floor": "LPQ, above the floor",
-        "lpq:above floor, seed weights": "LPQ, above the floor, seed weights",
-        "resnet18:all six": "ResNet18, all six",
-        "resnet18:above floor": "ResNet18, above the floor",
-    }
-    wanted = ("lpq:all six", "lpq:all six, seed weights", "lpq:above floor",
-              "lpq:above floor, seed weights", "resnet18:all six", "resnet18:above floor")
-    if not with_floor:
-        # The restricted paper has no floor, so the subsets defined by it cannot be named there.
-        wanted = ("lpq:all six", "lpq:all six, seed weights", "resnet18:all six")
+    label = {"lpq:all six": "all six", "lpq:all six, seed weights": "all six, seed weights"}
     rows = []
-    for key in wanted:
+    for key in ("lpq:all six", "lpq:all six, seed weights"):
         row = frame[frame["set"] == key]
         if not len(row):
             continue
@@ -681,23 +559,20 @@ def pooled_table(with_floor: bool = True) -> str:
     moderator = load_json(ACROSS / "moderator.json")
     exact = moderator["permutation"][0]
     caption = (
-        "Pooling the six margins, and why the pooled number is the wrong summary (Addendum~H). "
-        "Random effects by REML with a Hartung--Knapp interval, fixed in the protocol before the "
-        "run because the method-of-moments estimator is biased downward at six studies. "
-        "$\\hat\\tau$ is the between-cohort standard deviation and the last column is the "
-        "prediction interval for a new cohort. The declared threshold was $\\hat\\tau \\ge 0.03$ "
-        "with $I^2 \\ge 50\\,\\%$: the LPQ rows meet it and the backbone rows do not, so under a "
-        "frozen ImageNet descriptor the six cohorts are \\emph{one} effect"
-        + (" and above the floor that effect is $+0.001$" if with_floor else "")
-        + ". \\emph{DL} is DerSimonian--Laird beside the declared estimator, printed because on "
-        # Row positions, so the restricted table (which drops the two above-the-floor rows) must
-        # not inherit a sentence that points at a row it no longer has.
-        + ("the first and third rows" if with_floor else "the first row")
-        + " the $\\hat\\tau$ arm of that threshold is met "
-        "by REML and not by DL, so "
-        + ("those two verdicts rest" if with_floor else "that verdict rests")
-        + " on an estimator choice made in advance; "
-        "$I^2$ and $Q$ do not depend on it, and they are what the conclusion rests on. "
+        "Pooling the six within-descriptor margins, and why the pooled number is the wrong "
+        "summary (Addendum~H). Random effects by REML with a Hartung--Knapp interval, fixed in "
+        "the protocol before the run because the method-of-moments estimator is biased downward "
+        "at six studies. $\\hat\\tau$ is the between-cohort standard deviation and the last "
+        "column the prediction interval for a seventh cohort of this format. The declared "
+        "threshold was $\\hat\\tau \\ge 0.03$ with $I^2 \\ge 50\\,\\%$, and both rows meet it: "
+        "the cohorts disagree by more than their own standard errors explain, so the pooled "
+        "$+0.017$ summarises nothing that exists in any one of them. The second row re-weights by "
+        "the seed variability of \\cref{tab:withinseeds} and moves the estimate to $+0.030$, "
+        "which is reported because it is the sensitivity that moves it most and still does not "
+        "clear its own interval. \\emph{DL} is DerSimonian--Laird beside the declared estimator, "
+        "printed because on the first row the $\\hat\\tau$ arm of the threshold is met by REML "
+        "and not by DL, so that verdict rests on an estimator choice made in advance; $I^2$ and "
+        "$Q$ do not depend on it, and they are what the conclusion rests on. "
         "The moderator of \\cref{sec:when} --- whether the task fixes the figure --- is worth "
         f"${moderator['coefficient']:+.3f}$ and leaves ${moderator['tau_residual']:.3f}$ of the "
         f"${moderator['tau_unconditional']:.3f}$ heterogeneity; its assignment of two cohorts to "
@@ -1108,7 +983,7 @@ def training_table() -> str:
         "its density. Both addenda declared the same bar before the first fit --- $+0.05$ "
         "participant macro F1 over K1, in at least two cohorts, reproduced on fresh exploratory "
         "seeds --- and \\textbf{it was met in none}, so no arm of this phase enters any pooled "
-        "estimate, hypothesis ledger\\iffloor{} or floor comparison\\fi{} in this paper. These "
+        "estimate or hypothesis ledger in this paper. These "
         "numbers are not comparable cell by cell with "
         "\\cref{tab:headline,tab:within,tab:backbone}: those are the confirmation partition, "
         "which no script of this phase opened, and these fit one network per outer fold over all "
@@ -1216,30 +1091,21 @@ def equivalence_table() -> str:
 
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
+    # Exactly the tables main-transfer.tex inputs, and nothing else. The full study's others
+    # --- the task-level layer, the frozen backbone, the exploratory training phases, the
+    # acquisition floor and the two-descriptor side-by-sides --- are out of this paper's scope,
+    # so generating them would put files in tables/ that no \\input reaches and that report more
+    # than the text claims. Their builders are still here for the follow-up paper.
     for name, builder in (
         ("funnel", screening_table),
-        ("tasks", tasks_table),
-        ("cohorts", cohorts_table),
         ("headline", headline_table),
-        ("within", within_table),
-        ("across", across_table),
-        ("pooled", pooled_table),
-        ("tasklevel", tasklevel_table),
-        ("taskpooled", taskpooled_table),
+        ("withinseeds", withinseeds_table),
         ("controls", controls_table),
         ("equivalence", equivalence_table),
         ("diagramo", diagramo_table),
+        ("across", across_table),
+        ("pooled", pooled_table),
         ("signature", signature_table),
-        ("splitnoise", splitnoise_table),
-        ("withinseeds", withinseeds_table),
-        ("backbone", backbone_table),
-        ("training", training_table),
-        # For main-restricted.tex, which leaves the acquisition floor out of the paper entirely.
-        ("cohorts-restricted", lambda: cohorts_table(with_floor=False)),
-        ("splitnoise-restricted", lambda: splitnoise_table(with_floor=False)),
-        ("tasks-restricted", lambda: tasks_table(with_floor=False)),
-        ("headline-restricted", lambda: headline_table(with_floor=False)),
-        ("pooled-restricted", lambda: pooled_table(with_floor=False)),
     ):
         text = builder()
         if not text:
