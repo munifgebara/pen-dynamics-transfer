@@ -2422,3 +2422,87 @@ the reproducibility package finds the hypothesis and the reason its section is a
 hypothesis alone. With H6 out, the mechanism evidence of the submission rests entirely on the
 spatial controls, which raises rather than lowers the priority of running them on the clean
 ParkinsonHW sub-cohort and on confirmation splits.
+
+## Addendum O — the spatial controls on the clean ParkinsonHW sub-cohort (written 2026-12-16, before the run)
+
+The narrowed manuscript rests its mechanism claim on the spatial controls alone, because the
+null-channel probe left its scope. Those controls have never been run where the manuscript reports
+its result. They ran on the **screening** partition, and on ParkinsonHW they ran on the **full
+release**, whose sampling period separates the classes, rather than on the `new_dataset` PD plus
+controls sub-cohort that every other number in the paper uses. Reporting a control from one cohort
+beside an effect from another is the kind of mismatch a careful reader finds in a table footnote, so
+this addendum declares the missing run before it happens.
+
+**What runs.** Step E2 of `scripts/h3_selection_controls.py`, unchanged in its rendering, its feature
+extraction, its selection rule and its tuning folds, on:
+
+- the rows of the clean sub-cohort, selected by the rule addendum C2 fixed: `source_dir` is the
+  positive source, or the label is the negative one;
+- the **confirmation** design, master seed 20261219, five repeats of five outer folds and three
+  inner folds, built over those participants only;
+- four arms: `static:authentic`, `selected:authentic`, `selected:circular_shift` and
+  `selected:joint_permutation`.
+
+Nothing else changes. The controlled images are the ones already rendered for this corpus; no
+renderer parameter, no candidate grid and no seed other than the design's is touched. The output
+goes to `runs/parkinsonhw/c3_clean_controls/`.
+
+**H26, declared with its direction and threshold.** If the margin on this sub-cohort is positional,
+then destroying the correspondence between position along the stroke and the value painted there
+must remove it. H26 requires **both** control arms to fall to within $\pm 0.03$ of
+`static:authentic` on the participant endpoint, while `selected:authentic` stays at least $0.03$
+above it. Any other pattern fails H26, and the failure is reported.
+
+Three ways this can fail, all of which are results and none of which is a reason to re-run:
+`selected:authentic` may not carry a margin on the confirmation partition of this sub-cohort, in
+which case the control has no target and H26 fails for the reason H4 failed under the backbone; a
+control may fall **below** the static baseline rather than to it, which would say the controlled
+image is worse than no channel at all; or a control may keep the margin, which would say the
+classifier reads the channel's distribution and not its position, and would remove the manuscript's
+mechanism claim entirely.
+
+**Stop rule.** One run, four arms, one sub-cohort, one design. No second seed, no other corpus, no
+variant of the control. If H26 fails, the manuscript reports that it failed; it does not acquire a
+different control.
+
+## Addendum P — corpus-level equivalence for the first estimand, and the scope of the task-property test (written 2026-12-16)
+
+Two decisions the narrowed manuscript needs, neither of which is a new experiment.
+
+**P1, the equivalence reading of the within-descriptor margin.** Addendum~N declared the equivalence
+procedure for the handcrafted contrast. The same procedure is needed for the first estimand, the
+selected minimap minus the static image under the same descriptor, and no addendum has declared it:
+addendum~I declared equivalence at **slot** level, over a family the narrowed paper no longer
+carries, and a verdict computed on a slot does not transfer to a corpus. The procedure is the one
+addendum~I fixed and addendum~N restates: the $90\,\%$ bootstrap percentile interval of the paired
+margin, participant as the resampling unit, the same resampler and seed as the stored $95\,\%$
+intervals, read against $\delta = 0.03$ with the four declared outcomes, and MDE$_{80}$ beside every
+inconclusive one. Holm over the six corpora for the two-sided test; the equivalence outcomes
+uncorrected and reported as such.
+
+The same honesty clause as addendum~N applies and is repeated rather than referenced. The point
+estimates and the stored $95\,\%$ intervals of this contrast have been read, many times, in the
+full study. This is pre-registration of a **procedure** over frozen artefacts, and the guarantee is
+the commit order, not blindness. The expected outcome is declared so that it can fail: we expect
+*inconclusive* on most corpora, because the MDE$_{80}$ of five of the six already exceeds the margin,
+and an *equivalent* verdict anywhere other than Character Trajectories would be a surprise.
+
+**P2, the task-property test, and why no new analysis is written for it.** The narrowed manuscript
+asks what the two corpora carrying the margin have in common, and its candidate answer is the
+registered property, whether the task fixes the figure. Checked while planning this work: only
+**two** corpora admit a within-corpus contrast of that property, PaHaW with one figure-imposed slot
+against seven, and DiaGraMo with ten against four. Every other corpus is of one kind throughout.
+
+That is exactly the configuration addendum~I's restricted permutation was built for, and it has
+already run: the property is entered with corpus fixed effects, re-labelled only inside corpora,
+giving $\binom{8}{1}\binom{14}{10} = 8{,}008$ assignments enumerated exactly. The coefficient is
+$-0.0090$ and $3{,}128$ assignments are at least as extreme, exact $p = 0.391$ against an attainable
+minimum of $0.00012$. H14 failed; H15, the null, held.
+
+No new test is written, because a new one would be the same test. What this addendum records is the
+**scope decision**: that result is carried into the narrowed manuscript as the within-corpus evidence
+about the property, while the thirty-slot layer it was computed inside is not. The manuscript must
+say that the test is a within-corpus contrast estimated from two corpora, that it is the registered
+one, and that it failed. Carrying a failed registration forward while dropping the layer around it
+is reported here so that it cannot look like a choice made after seeing which way it pointed: it
+points against the paper's own candidate explanation.
