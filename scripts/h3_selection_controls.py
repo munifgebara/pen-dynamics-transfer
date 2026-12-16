@@ -226,8 +226,13 @@ def run(
     cohort: Cohort,
     step: str = "e2_selection",
     task_subset: tuple[int, ...] | None = None,
+    splits: dict | None = None,
 ) -> None:
-    """E2 on one cohort, optionally restricted to a subset of task slots."""
+    """E2 on one cohort, optionally restricted to a subset of task slots.
+
+    `splits` overrides the screening partition, which is what addendum O needs: the same four
+    arms over a sub-cohort and a different design. Left None, the behaviour is unchanged.
+    """
 
     started = time.perf_counter()
     out = cohort.out_dir(step)
@@ -235,7 +240,7 @@ def run(
     for control in ("circular_shift", "joint_permutation"):
         control_features(cohort, control)
 
-    splits = load_json(cohort.out_dir("splits") / "screening.json")
+    splits = splits or load_json(cohort.out_dir("splits") / "screening.json")
     dynamic = [name for name in cohort.encodings if ENCODING_SIGNALS[name]]
     arms = [("authentic", "static"), ("authentic", "selected")]
     if len(dynamic) > 1:

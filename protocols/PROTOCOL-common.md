@@ -2506,3 +2506,46 @@ say that the test is a within-corpus contrast estimated from two corpora, that i
 one, and that it failed. Carrying a failed registration forward while dropping the layer around it
 is reported here so that it cannot look like a choice made after seeing which way it pointed: it
 points against the paper's own candidate explanation.
+
+## Addendum O closed — H26 fails, and the mechanism claim does not survive the move (2026-12-16, right after the run)
+
+The run declared above has happened, once, as declared. `runs/parkinsonhw/c3_clean_controls/`.
+On the clean sub-cohort and the confirmation splits, participant macro F1:
+
+| arm | score | over `static:authentic` |
+|---|---|---|
+| `static:authentic` | 0.7568 | |
+| `selected:authentic` | 0.8432 | $+0.0864$ |
+| `selected:circular_shift` | 0.7985 | $+0.0418$ |
+| `selected:joint_permutation` | 0.8693 | $+0.1125$ |
+
+**H26 fails, and it fails in the third of the three ways the addendum named.** The circular shift
+does not return the score to the static level: it keeps about half the margin, $+0.0418$, which is
+outside the $\pm 0.03$ band H26 required it to fall into. The joint permutation does not merely keep
+the margin, it **exceeds the authentic arm**, $0.8693$ against $0.8432$, so on this sub-cohort the
+controlled image is the better image.
+
+What this costs. The manuscript's mechanism claim is that displacing the painted values along each
+stroke removes the gain and returns the score to the static image, and that therefore the gain is
+positional. On the screening partition of the **full release** that is what happened: $0.738$ down
+to $0.637$ against a static baseline of $0.640$. On the sub-cohort and the partition where the
+paper reports its result, it does not happen. Since H6 left the paper's scope with the null-channel
+probe, the manuscript now has **no surviving mechanism evidence for its headline effect**.
+
+Two honest qualifications, neither of which rescues the claim. First, two things differ between the
+two runs, the cohort and the partition, so this does not establish which of them the old result
+depended on; a screening-partition control on the clean sub-cohort would separate them, and is not
+run here because addendum~O's stop rule forbids a second run and because the question it would
+answer is not the one the paper asks. Second, the selection differs by arm, as it must, since the
+encoding is chosen inside training on whichever features that arm has: the authentic and permuted
+arms both choose `speed_pressure_altitude` in nineteen of twenty-five folds, while the shifted arm
+spreads over three encodings. That is the pipeline behaving as declared, not an artefact.
+
+None of this is re-run, re-seeded or re-scoped. The margin itself is untouched: `selected:authentic`
+is $+0.0864$ over the static image here, which is the number the paper already reports. What has
+gone is the account of **why**.
+
+The manuscript is to be corrected accordingly: the mechanism sentences in the abstract, the
+introduction's contribution list, the results, the discussion and the conclusions all assert the
+control removes the gain, and all of them are now wrong for the cohort they are about. The paper
+reports an effect it cannot explain, and says so.
