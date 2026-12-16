@@ -352,18 +352,39 @@ def controls_table() -> str:
                 signed(None if static is None or selected is None else selected - static),
             ]
         )
+    # Addendum O: the same four arms where the paper actually reports its ParkinsonHW result.
+    repeat = summary("parkinsonhw", "c3_clean_controls")
+    if repeat is not None:
+        static = score(repeat, "static:authentic")
+        selected = score(repeat, "selected:authentic")
+        rows.append(["\\midrule\n\\multicolumn{6}{l}{\\emph{the same four arms on the clean "
+                     "sub-cohort, confirmation splits (Addendum O)}}"])
+        rows.append([
+            DESCRIPTION["parkinsonhw"][0],
+            fmt(static),
+            fmt(selected),
+            fmt(score(repeat, "selected:circular_shift")),
+            fmt(score(repeat, "selected:joint_permutation")),
+            signed(None if static is None or selected is None else selected - static),
+        ])
+
     return tabular(
         ["cohort", "static", "minimap", "shift", "permuted", "$\\Delta$"],
         rows,
         "lrrrrr",
         "Spatial controls on the LPQ selection arm. Both destroy only the correspondence between "
         "position along the stroke and signal value, leaving the ink, the contact mask and every "
-        "per-stroke marginal identical. Every column is from the same screening-split run, so "
-        "each control reads directly against the \\emph{static} baseline beside it: in the two "
-        "cohorts with a gain, both return the minimap to that baseline. $^{\\ddagger}$This step "
-        "predates the sub-cohort restriction and runs on the full ParkinsonHW release, so its "
-        "scores are not comparable with \\cref{tab:headline}; the comparison that matters is "
-        "within the row.",
+        "per-stroke marginal identical. Each control reads against the \\emph{static} baseline "
+        "beside it, from the same run. \\textbf{The upper block does not hold where the paper "
+        "reports its result.} On the screening partition of the full \\textsc{ParkinsonHW} "
+        "release the shift returns the minimap to its static baseline; on the clean sub-cohort "
+        "and the confirmation partition, which is the cohort and the partition of "
+        "\\cref{tab:headline}, it keeps about half the margin and the joint permutation scores "
+        "\\emph{above} the authentic minimap. H26 therefore fails, and this paper reports a "
+        "margin it cannot explain. Two things differ between the blocks, the cohort and the "
+        "partition, so neither is isolated here. $^{\\ddagger}$Upper block, full "
+        "\\textsc{ParkinsonHW} release: not comparable with \\cref{tab:headline}, and the "
+        "comparison that matters is within the row.",
         "tab:controls",
         width="tight",
     )
@@ -1107,6 +1128,92 @@ def training_table() -> str:
     )
 
 
+#: The cohort keys addendum P1 writes, against the keys this generator orders by.
+EQUIVALENCE_KEY = {"parkinsonhw": "parkinsonhw_clean", "zhu": "zhu", "diagramo": "diagramo",
+                   "drotar": "drotar", "pahaw": "pahaw", "chartraj": "chartraj"}
+
+#: The two estimands, in the order the paper asks them, with the block heading each gets.
+ESTIMAND_BLOCKS = (
+    # Kept short: a multicolumn heading does not wrap, so a long one widens the whole table.
+    ("delta_dyn", "$\\Delta_{\\mathrm{dyn}}$: minimap against the static image"),
+    ("delta_hand", "$\\Delta_{\\mathrm{hand}}$: minimap against \\texttt{kinematic83}"),
+)
+
+
+def equivalence_table() -> str:
+    """Addenda N and P1: the four declared outcomes, per cohort, for both estimands.
+
+    The verdicts are read from the 90 % interval of the confirmation partition, which is where
+    the registration put them. That is **not** the twenty-seed mean the headline table reports,
+    and the caption says so, because a reader who attaches a verdict to the wrong estimate has
+    been misled by the layout rather than by the statistics.
+    """
+
+    path = ROOT / "runs" / "across_cohorts" / "equivalence_corpus.csv"
+    if not path.exists():
+        return ""
+    frame = pd.read_csv(path)
+    rows, counts = [], {}
+    for index, (estimand, heading) in enumerate(ESTIMAND_BLOCKS):
+        block = frame[frame.estimand == estimand].set_index("cohort")
+        if block.empty:
+            continue
+        lead = "\\midrule\n" if index else ""
+        rows.append([lead + "\\multicolumn{8}{l}{\\emph{" + heading + "}}"])
+        for name in ORDER:
+            key = EQUIVALENCE_KEY[name]
+            if key not in block.index:
+                continue
+            row = block.loc[key]
+            rows.append([
+                # No dagger here: the caption carries the sub-cohort note in words instead.
+                DESCRIPTION[name][0].replace("$^{\\dagger}$", ""),
+                str(int(row["n_units"])),
+                signed(float(row["delta"])),
+                f"[{signed(float(row['ci90_low']))}, {signed(float(row['ci90_high']))}]",
+                f"{float(row['p_holm']):.3f}",
+                str(row["outcome"]),
+                f"{float(row['mde80']):.3f}",
+                str(int(row["n_to_resolve_delta"])),
+            ])
+        counts[estimand] = block.outcome.value_counts().to_dict()
+
+    if not rows:
+        return ""
+
+    def phrase(key: str) -> str:
+        order = ("superior", "equivalent", "inferior", "inconclusive")
+        got = counts.get(key, {})
+        return ", ".join(f"{got[name]} {name}" for name in order if got.get(name))
+
+    return tabular(
+        ["cohort", "$n$", "$\\hat\\Delta$", "90\\,\\% interval", "$p_{\\mathrm{Holm}}$",
+         "outcome", "MDE$_{80}$", "$n$ for $\\delta$"],
+        rows,
+        "lrrcrlrr",
+        "The four declared outcomes, assigned once, at cohort level (Addenda N and P1). Each "
+        "verdict is read from the $90\\,\\%$ bootstrap percentile interval of the paired margin "
+        "against the fixed margin $\\delta = 0.03$: \\emph{superior} when the lower bound clears "
+        "$+\\delta$, \\emph{inferior} when the upper bound falls below $-\\delta$, "
+        "\\emph{equivalent} when the whole interval lies inside the band, and "
+        "\\emph{inconclusive} otherwise. For $\\Delta_{\\mathrm{dyn}}$: " + phrase("delta_dyn")
+        + ". For $\\Delta_{\\mathrm{hand}}$: " + phrase("delta_hand")
+        + ". \\textbf{These margins are the confirmation partition's, which is where the "
+        "registration placed the test; they are not the twenty-seed means of "
+        "\\cref{tab:withinseeds}, and the two differ by as much as $0.039$.} An inconclusive "
+        "row is a statement about precision and never about sameness: MDE$_{80}$ is the smallest "
+        "margin that cohort could have detected with $80\\,\\%$ power, and it exceeds "
+        "$\\delta$ in every such row. The last column extrapolates from that one standard error "
+        "the participants the cohort would need to resolve $\\delta$; it is arithmetic, not a "
+        "simulation. Holm runs inside each estimand over the six cohorts, on the two-sided test "
+        "only; the equivalence outcomes are read from intervals and are uncorrected, as "
+        "registered. \\textsc{ParkinsonHW} is read on its clean sub-cohort, as everywhere else "
+        "in this paper.",
+        "tab:equivalence",
+        width="wide",
+    )
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     for name, builder in (
@@ -1120,6 +1227,7 @@ def main() -> None:
         ("tasklevel", tasklevel_table),
         ("taskpooled", taskpooled_table),
         ("controls", controls_table),
+        ("equivalence", equivalence_table),
         ("diagramo", diagramo_table),
         ("signature", signature_table),
         ("splitnoise", splitnoise_table),
