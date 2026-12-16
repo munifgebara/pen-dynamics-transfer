@@ -2346,3 +2346,79 @@ five of six, with Zhu named as the exception. Nothing else in the closure moves 
 every frozen arm in all six targets, the bar was still cleared in zero cohorts, the second trigger
 still did not fire, and `floor_crossings` is still empty, since no cohort crosses a floor it did not
 already clear with K1.
+
+## Addendum N — the equivalence reading of the handcrafted contrast (written 2026-12-16, with the point estimates already seen)
+
+The manuscript is being narrowed to one question: whether the minimap improves on the static image
+under the same descriptor, and how near it comes to the handcrafted feature set. The second half of
+that question is an equivalence question, and this addendum declares how it will be answered, before
+any table or sentence of the simplified manuscript exists.
+
+**What was already registered.** The contrast `lpq_selected - kinematic83` on the participant
+endpoint is not new. It belongs to the declared contrast family of the confirmation step and is
+stored with a bootstrap 95 % interval, a p-value and its Holm-adjusted partner, in
+`runs/<cohort>/e4_confirmation/contrasts.csv` for five cohorts and in
+`runs/parkinsonhw/c2_clean_confirmation/contrasts.csv` for the clean ParkinsonHW sub-cohort.
+
+**What is not registered, and is declared here.** Applying the equivalence procedure to that
+contrast. Addendum I declared equivalence against a margin for the within-descriptor margin at slot
+level only. Reading the handcrafted contrast the same way is a new analysis of frozen artefacts.
+
+**The honesty clause, which is the point of this addendum.** The stored point estimates and 95 %
+intervals of this contrast were read on 16 December 2026, while the simplification was being
+planned, before this addendum was written. Approximate 90 % intervals were derived from them by hand
+under a normal approximation, and the four outcomes below were assigned from those approximations in
+conversation. This addendum therefore pre-registers a procedure that is already partly anticipated.
+It is not a blind analysis and must not be described as one. What it does guarantee is the commit
+order, that the inputs are frozen run artefacts no later step can change, and that the procedure is
+fixed in writing before the manuscript takes a number from it. The precedent is addendum M's
+treatment of M1, which was declared under the same limitation.
+
+**The analysis, fully specified.**
+
+- Endpoint: participant macro F1, the primary endpoint everywhere in this study.
+- Contrast: `lpq_selected - kinematic83`, on the confirmation splits named above. No screening split
+  enters, and no other arm pair.
+- Interval: 90 % bootstrap percentile, the resampling unit the participant, the same resampler and
+  the same seed that produced the stored 95 % intervals. The hand-derived normal approximations are
+  discarded and do not appear in the manuscript.
+- Margin: 0.03, the band measured in G1 and used for every equivalence claim in this study.
+- Four outcomes, as in addendum I. Superior when the lower bound exceeds +0.03. Inferior when the
+  upper bound falls below -0.03. Equivalent when the whole interval lies inside the band.
+  Inconclusive otherwise.
+- Power: MDE80 = 2.80 x SE, reported beside every inconclusive outcome, never omitted.
+- Multiplicity: Holm over the six cohorts for the two-sided test, which is the declared family. The
+  equivalence outcomes are reported per cohort without correction, and the manuscript says so.
+- Sample size: the participants needed to resolve the margin are reported as
+  n x (MDE80 / 0.03)^2, which is arithmetic under a fixed scaling of the standard error with the
+  square root of n. It is an extrapolation, not a power simulation, and the manuscript says that too.
+
+**Stop rule.** Nothing is fitted. No arm, cohort, seed, descriptor or endpoint enters this analysis
+beyond the list above. An extension is a new dated addendum.
+
+**Declared limitation, which the manuscript must carry.** An inconclusive outcome is not equivalence.
+Where the interval is wider than the band, the finding is that the cohort cannot resolve the margin,
+and no sentence of the manuscript may convert that into a claim that the two representations are
+equal, comparable, on a par, or near one another. The same prohibition covers the discussion, where
+practical considerations may be stated as practical considerations and must be labelled as not
+following from the estimates.
+
+## H6 is out of scope for this submission (noted 2026-12-16)
+
+H6, the null-channel probe on Zhu, was registered in addendum E, ran as declared and held: the real
+speed channel is worth +0.109 over the bare trace under LPQ, while the best of the three
+information-free channels reaches +0.029, inside the measured band. That result stands and the run
+stays where it is, in `runs/zhu/n1_null_channel`, `n1_null_screening` and `n1_null_confirmation`.
+
+It is not reported in the Applied Sciences submission. Two reasons, both recorded because dropping a
+result that favours the method is unusual enough to need one. A co-author read the probe as weak
+evidence. And the spatial control that remains covers the same objection more directly: the circular
+shift preserves the colour histogram and every per-stroke marginal exactly, so it is already a
+varying channel with identical statistics, and it returns the score to the static baseline.
+
+This is a scope decision, not a selection. The favourable result is the one being left out, the
+addendum that registered it stays public, and the consequence is recorded here so that a reader of
+the reproducibility package finds the hypothesis and the reason its section is absent rather than the
+hypothesis alone. With H6 out, the mechanism evidence of the submission rests entirely on the
+spatial controls, which raises rather than lowers the priority of running them on the clean
+ParkinsonHW sub-cohort and on confirmation splits.
