@@ -2549,3 +2549,51 @@ The manuscript is to be corrected accordingly: the mechanism sentences in the ab
 introduction's contribution list, the results, the discussion and the conclusions all assert the
 control removes the gain, and all of them are now wrong for the cohort they are about. The paper
 reports an effect it cannot explain, and says so.
+
+## Addendum P1 closed — the four outcomes, assigned once, for both estimands (2026-12-16)
+
+`scripts/m5_equivalence.py`, output in `runs/across_cohorts/equivalence_corpus.csv`. Nothing was
+fitted: every number re-slices the archived predictions of the runs the paper already reports from,
+with the stored bootstrap seed, the stored randomisation seed and the stored resampler. The 90 %
+percentile pair is the only thing that is new.
+
+**The first estimand**, the selected minimap minus the static image under the same descriptor, read
+from the addendum~F runs:
+
+| corpus | $\hat\Delta$ | 90 % interval | outcome |
+|---|---|---|---|
+| ParkinsonHW, clean | $+0.086$ | $[+0.012, +0.160]$ | inconclusive |
+| Zhu et al. | $+0.109$ | $[+0.047, +0.175]$ | **superior** |
+| DiaGraMo | $-0.021$ | $[-0.044, +0.001]$ | inconclusive |
+| Drotár–Dobeš | $+0.010$ | $[-0.020, +0.041]$ | inconclusive |
+| PaHaW | $+0.002$ | $[-0.037, +0.040]$ | inconclusive |
+| Character Trajectories | $+0.008$ | $[+0.005, +0.011]$ | **equivalent** |
+
+One superior, one equivalent, four inconclusive. **The second estimand**, the same minimap minus
+`kinematic83`, read from the confirmation runs: DiaGraMo $-0.079$, $[-0.124, -0.034]$, **inferior**;
+Character Trajectories $-0.009$, $[-0.014, -0.004]$, **equivalent**; the other four inconclusive,
+Zhu the nearest miss at $[-0.196, -0.027]$, whose upper bound clears $-\delta$ by $0.003$. Holm
+inside each family of six: for the first estimand Zhu $0.031$ and Character Trajectories $0.0006$
+survive; for the second, DiaGraMo and Character Trajectories at $0.023$.
+
+**The prediction P1 made was right in five rows of six and wrong in the sixth**, which is recorded
+because the addendum declared it so that it could fail. We expected inconclusive on most corpora and
+said an equivalent verdict anywhere but Character Trajectories would be a surprise; there was none.
+The hand-derived normal approximations used in conversation on 16 December put Zhu at *inferior*,
+and the bootstrap puts it at *inconclusive*. Those approximations are discarded, as addendum~N said
+they would be, and this is the reason the addendum insisted the procedure be the arbiter.
+
+**A presentational hazard the manuscript must handle, not hide.** The verdicts above are computed
+where the registration put them, on the confirmation partition. The manuscript leads with the mean
+over the twenty fresh partitions of addendum~G, and the two estimates of the same quantity differ:
+Zhu is $+0.109$ on the confirmation split against $+0.070$ over twenty, and Drotár–Dobeš is $+0.010$
+against $+0.032$. Neither is wrong and neither replaces the other — the twenty-seed mean is the more
+stable point estimate, the confirmation split is the registered inferential artefact and the only
+one with a declared interval. The manuscript must print both, say which number each verdict belongs
+to, and never let a reader attach *superior* to a number it was not computed from.
+
+Required participants to resolve the margin at each corpus's own measured precision, first estimand:
+$908$, $765$, $447$, $365$, $368$, $30$. These supersede any earlier figure; they are an
+extrapolation from one standard error, as addendum~N insisted the column be labelled, and they
+differ by one participant from the values in `runs/across_cohorts/power.csv` only because that file
+rounds where this one takes the ceiling.
