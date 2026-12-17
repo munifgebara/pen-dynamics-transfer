@@ -1,29 +1,13 @@
-# Gravações das bases (não são nossas para redistribuir): conteúdo fora, instruções dentro
+# Corpus recordings (third-party data, not ours to redistribute): contents out, instructions in
 data/*
 !data/README.md
-# Minimapas gerados, features, predições, checkpoints, logs
+# Generated minimaps, features, predictions, checkpoints, logs
 runs/*
 !runs/.gitkeep
-# Ambiente local
+# Local environment
 .venv/
 __pycache__/
 *.egg-info/
 *.pyc
-# Vinculo (junction) somente leitura para a pasta dos ZIPs das bases:
-# os arquivos originais nunca entram neste repositorio
+# Read-only link to the folder holding the original corpus archives
 datasets/
-# Subprodutos do LaTeX: o PDF e os auxiliares sao recompilaveis a partir de paper/main.tex
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.log
-paper/*.out
-paper/*.pdf
-# Folhas de estilo do ICML como foram baixadas (os .sty/.bst usados estao em paper/)
-paper/style/
-# A figura de exemplos traz tracos de gravacoes que nao sao nossas para redistribuir;
-# x6_paper_figure.py a reconstroi a partir de runs/
-paper/figures/
-
-# pacote para os coautores: binarios gerados, nao versionados
-docs/outbox/
