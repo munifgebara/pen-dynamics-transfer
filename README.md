@@ -1,30 +1,51 @@
-# PDM2 — Pseudodynamic minimaps beyond PaHaW
+# Do pen-dynamics image encodings transfer across handwriting corpora?
 
-Extensão experimental do artigo de minimapas pseudodinâmicos (VISAPP 2027) para outras bases de
-escrita manual dinâmica: ParkinsonHW, Zhu et al., DiaGraMo, Drotár–Dobeš, NewHandPD e SVC2004.
+Code, dated protocols and aggregate results for the article *"Do Pen-Dynamics Image Encodings
+Transfer Across Handwriting Corpora? A Replication Study Using Diverse Handwriting Datasets"*
+(M. Gebara Jr., J. G. S. Souza, I. S. Wiese, A. F. R. Cordeiro, Y. M. G. Costa, Á. Sánchez),
+submitted to *Applied Sciences* (MDPI).
 
-A mesma construção de imagem, o mesmo descritor LPQ, o mesmo protocolo separado por participante
-e as mesmas linhas de base neurais do artigo, aplicados a coortes independentes — que é exatamente
-o que os pareceristas do VISAPP pediram e o que a seção de trabalhos futuros promete.
+The study takes the pseudodynamic minimap, an image encoding that paints per-sample pen dynamics
+(speed, pressure, tilt) along the handwritten trace, published on the PaHaW corpus at VISAPP 2027,
+and asks whether its gain over the static image transfers to other corpora of the same data format:
+ParkinsonHW, Zhu et al., DiaGraMo, Drotár–Dobeš and Character Trajectories, with PaHaW as the
+regression control and SVC2004 as a reading and rendering check.
 
-**Comece pelos protocolos em protocols/**.
+## What is here
 
-- Método e parâmetros fixos: [docs/01-metodo-minimapas.md](docs/01-metodo-minimapas.md)
-- Protocolo de avaliação: [docs/02-protocolo-avaliacao.md](docs/02-protocolo-avaliacao.md)
-- Bases, caminhos locais e ressalvas: [docs/03-bases.md](docs/03-bases.md)
-- Plano de trabalho: [docs/05-plano-de-trabalho.md](docs/05-plano-de-trabalho.md)
+| Path | Contents |
+|---|---|
+| [protocols/](protocols/) | the registration: one common protocol and one per corpus, each written before any metric of that corpus was computed, with dated addenda whenever the plan changed. The git history is the record of that order. |
+| [protocols/screening.csv](protocols/screening.csv) | the 27 screened corpora, one row each, with the reason for every rejection |
+| [src/pdhms_restart/](src/pdhms_restart/) | the pipeline: renderers, LPQ descriptor, nested cross-validation, participant-level fusion, spatial controls, kinematic features, statistics; one reader per corpus (`data_<corpus>.py`) |
+| [scripts/](scripts/) | the runners, numbered in order of execution; see [scripts/README.md](scripts/README.md) |
+| [tests/](tests/) | the test suite |
+| [RESULTS.md](RESULTS.md), [RESULTS-tables.md](RESULTS-tables.md) | aggregate results, corpus by corpus |
+| [reference/](reference/) | read-only material: the dataset survey with SHA-256 checksums, the prior DiaGraMo study and its scripts |
 
-## O que já foi rodado
+## What is not here
 
-- **Resultados**: [RESULTS.md](RESULTS.md) — a resposta à pergunta do projeto, coorte a coorte,
-  com as tabelas numéricas em [RESULTS-tables.md](RESULTS-tables.md).
-- **Protocolos**, fixados antes de qualquer métrica: [protocols/](protocols/) — um comum e um
-  por base, com os adendos escritos quando o rumo mudou.
-- **Runners**, numerados na ordem de execução: [scripts/README.md](scripts/README.md).
+The recordings. They belong to their providers and are obtained from them; the routes are in the
+article's Data Availability Statement and in [reference/LEVANTAMENTO_DATASETS.md](reference/LEVANTAMENTO_DATASETS.md),
+and [data/README.md](data/README.md) says where each archive is extracted. Run outputs (`runs/`) and
+per-participant predictions are not published.
 
-Resumo de uma linha: o método **transfere** em Parkinson com tarefa de desenho restrita
-(Zhu et al. e a sub-coorte limpa do ParkinsonHW), **não transfere** em escrita livre de
-crianças (Drotár–Dobeš, confirmando o DiaGraMo), e o ParkinsonHW como distribuído carrega um
-marcador de aquisição que sozinho chega a 0,97 de macro F1 em parte da coorte.
+## Environment
 
-Os dados não estão aqui. `data/` traz as instruções de extração de cada base.
+Python 3.13 or later; PyTorch only for the frozen-backbone arms.
+
+```
+python -m venv .venv
+.venv/bin/python -m pip install numpy pandas scipy scikit-learn pillow matplotlib openpyxl joblib threadpoolctl
+.venv/bin/python -m pip install -e . --no-deps
+.venv/bin/python -m pytest -q
+```
+
+## Rules the study kept
+
+1. Every preprocessing, label, task and partition decision was written in a protocol before any
+   metric was read; a change of course is a dated addendum, never a rewrite.
+2. The participant is the unit: all recordings of a participant stay in the same fold.
+3. Normalisation is within each recording (5th/95th percentiles), with no dataset statistic and no
+   class information reaching the renderer.
+4. Every choice of encoding is made inside the training folds; no gain counts without fresh seeds.
